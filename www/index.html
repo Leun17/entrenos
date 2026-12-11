@@ -353,7 +353,7 @@ const OBJ={mant:{n:'Mantener peso',d:'Comer lo que gastas',f:0,pr:1.8,e:'⚖️'
   defi:{n:'Definición',d:'−15 %, bajar grasa cuidando el músculo',f:-.15,pr:2.2,e:'🔪'},reco:{n:'Recomposición',d:'−5 %, ganar músculo y perder grasa lento',f:-.05,pr:2.2,e:'🔄'},
   vol:{n:'Volumen',d:'+10 %, ganar músculo (~0.25–0.5 kg/sem)',f:.10,pr:1.8,e:'📈'}};
 const COMIDAS=[['Desayuno','🍳'],['Comida','🍽️'],['Cena','🌙'],['Snacks','🍎']];
-const ALI=(typeof ALIMENTOS!=='undefined'?ALIMENTOS:[]).map(a=>({n:a[0],kcal:a[1],p:a[2],c:a[3],g:a[4],por:a[5],pg:a[6],k:norm(a[0])}));
+const ALI=(typeof ALIMENTOS!=='undefined'?ALIMENTOS:[]).map((a,i)=>({n:a[0],kcal:a[1],p:a[2],c:a[3],g:a[4],por:a[5],pg:a[6],k:norm(a[0]),i}));
 let P=null,A={};
 function metas(pf=db.perfil){
   const bmr=10*pf.peso+6.25*pf.altura-5*pf.edad+(pf.sexo==='Hombre'?5:-161);
@@ -411,7 +411,7 @@ function pintarAli(){
   if(!A.sel){
     const ws=norm(A.q).split(/\s+/).filter(Boolean);
     const recientes=[...new Map(db.comidas.slice().reverse().map(c=>[c.n,c])).keys()].slice(0,6).map(n=>ALI.find(a=>a.n===n)).filter(Boolean);
-    const res=ws.length?ALI.filter(a=>ws.every(w=>a.k.includes(w))).sort((a,b)=>(a.k.startsWith(ws[0])?0:1)-(b.k.startsWith(ws[0])?0:1)||a.n.length-b.n.length).slice(0,25):recientes;
+    const res=ws.length?ALI.filter(a=>ws.every(w=>a.k.includes(w))).sort((a,b)=>(a.i<183?0:1)-(b.i<183?0:1)||(a.k.startsWith(ws[0])?0:1)-(b.k.startsWith(ws[0])?0:1)||a.n.length-b.n.length).slice(0,40):recientes;
     window.ALI_RES=res;
     h=`<h2>Agregar a ${A.comida}</h2><input id="qa" style="margin-top:12px" placeholder="Buscar alimento… (ej. tomate, pollo, tortilla)" autocomplete="off" value="${esc(A.q)}" oninput="A.q=this.value;pintarAli();const i=$('#qa');i.focus();i.setSelectionRange(99,99)">
     ${!ws.length&&res.length?'<div class="mut" style="margin-top:12px">Recientes</div>':''}
@@ -427,7 +427,8 @@ function pintarAli(){
     <div class="mut" style="text-align:center;margin:-4px 0 12px">${Math.round(gr)} g · grasa ${Math.round(a.g*f*10)/10} g</div>
     <button class="btn green" onclick="guardarAli()">✓ Agregar a ${A.comida}</button>`;
   }
-  $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)cerrar()"><div class="sheet">${h}</div></div>`;
+  const sh=$('#modal .sheet');if(sh&&$('#modal .modal').dataset.ali){sh.innerHTML=h}
+  else $('#modal').innerHTML=`<div class="modal" data-ali="1" onclick="if(event.target===this)cerrar()"><div class="sheet">${h}</div></div>`;
   if(!A.sel&&!A.q)setTimeout(()=>$('#qa')?.focus(),50);
 }
 function guardarAli(){const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;if(!gr)return;
