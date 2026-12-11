@@ -192,6 +192,7 @@ function vEjercicio(){
         <div class="ctr"><button onclick="paso('reps',-1)">−</button><button onclick="paso('reps',1)">+</button></div></div>
     </div>
     <button class="btn green" style="margin-top:14px" onclick="addSerie()">✓ Guardar serie ${hoyS.length+1}</button>
+    ${db.descanso?`<button class="btn ghost" style="margin-top:10px" onclick="iniciarTimer(db.descanso);vib(20)">⏱️ Iniciar descanso · ${Math.floor(db.descanso/60)}:${String(db.descanso%60).padStart(2,'0')}</button>`:''}
   </div>
   <div class="card"><div class="row"><h2 class="grow">Hoy</h2><span class="mut">${hoyS.reduce((a,x)=>a+x.peso*x.reps,0)} kg volumen</span></div>
     ${hoyS.length?hoyS.map((x,n)=>`<div class="set"><div class="n">${n+1}</div><div class="grow"><b>${x.peso} kg</b> × ${x.reps} reps ${x.pr?'<span class="pr">🏆 RÉCORD</span>':''}</div><button class="x" onclick="borrarReg(${x.k})">✕</button></div>`).join(''):'<div class="mut" style="padding:10px 0">Aún no registras series hoy</div>'}
@@ -233,7 +234,7 @@ function vAjustes(){
   <div class="card"><h2>🎨 Tema</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">${TEMAS.map(([k,nm,bg,cd,ac,a2])=>`<button onclick="ponerTema('${k}')" style="background:${bg};border:2px solid ${(localStorage.getItem('tema')||'oscuro')===k?ac:'transparent'};border-radius:18px;padding:12px;text-align:left">
     <div style="background:${cd};border-radius:10px;padding:8px;display:flex;gap:6px;align-items:center"><span style="width:18px;height:18px;border-radius:50%;background:${ac}"></span><span style="width:18px;height:18px;border-radius:50%;background:${a2}"></span><span style="flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,${ac},${a2})"></span></div>
     <div style="color:${k==='claro'?'#171a23':'#eef1f7'};font-weight:700;font-size:14px;margin-top:8px">${nm}</div></button>`).join('')}</div></div>
-  <div class="card"><h2>⏱️ Descanso entre series</h2><div class="mut">Se inicia solo al guardar una serie</div>
+  <div class="card"><h2>⏱️ Descanso entre series</h2><div class="mut">Se inicia con el botón "Iniciar descanso" en cada ejercicio</div>
   <div class="chips">${[0,60,90,120,180].map(s=>`<button class="${db.descanso===s?'on':''}" onclick="db.descanso=${s};save();render()">${s?(s>=60?s/60+' min':s+'s').replace('.5 min',':30 min'):'Apagado'}</button>`).join('')}</div></div>
   <div class="card"><div class="row"><div class="grow"><h2>💊 Registrar creatina</h2><div class="mut">Muestra el recordatorio diario en Nutrición y en el widget</div></div>
   <button class="icon" style="width:54px;background:${db.creaOn?'var(--acc2)':'var(--card2)'}" onclick="db.creaOn=!db.creaOn;save();render()">${db.creaOn?'ON':'OFF'}</button></div></div>
@@ -252,7 +253,7 @@ function addSerie(){
   const e=rut(S.rut).ejercicios[S.ej],p=+S.peso,r=+S.reps;if(!(r>0&&r<1000&&p>=0&&p<2000&&isFinite(p))){alert('Revisa el peso y las repeticiones');return}
   const pr=p>record(e)&&regs(e).length>0;
   db.registros.push({ej:e,peso:p,reps:r,fecha:hoy(),pr});save();vib(pr?[60,40,60]:30);
-  if(db.descanso)iniciarTimer(db.descanso);render();
+  render();
 }
 function iniciarTimer(s){T.end=Date.now()+s*1000;clearInterval(T.iv);T.iv=setInterval(tick,250);tick()}
 function tick(){const left=Math.ceil((T.end-Date.now())/1000);
