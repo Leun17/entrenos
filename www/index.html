@@ -95,7 +95,7 @@ if(!db){db={rutinas:[
   {id:2,nombre:'Espalda y bíceps',emoji:'🏋️',ejercicios:['Dominadas','Remo con barra','Jalón al pecho','Curl con barra']},
   {id:3,nombre:'Pierna',emoji:'🦵',ejercicios:['Sentadilla','Prensa','Peso muerto rumano','Extensión de cuádriceps','Pantorrilla']}],
   registros:[],descanso:90};}
-db.cardio=db.cardio||[];db.comidas=db.comidas||[];db.pesos=db.pesos||[];
+db.cardio=db.cardio||[];db.comidas=db.comidas||[];db.misAli=db.misAli||[];db.pesos=db.pesos||[];
 let S={view:'inicio',rut:null,ej:null,edit:false,chartEj:null};
 let T={end:0,iv:null};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
@@ -353,7 +353,8 @@ const OBJ={mant:{n:'Mantener peso',d:'Comer lo que gastas',f:0,pr:1.8,e:'⚖️'
   defi:{n:'Definición',d:'−15 %, bajar grasa cuidando el músculo',f:-.15,pr:2.2,e:'🔪'},reco:{n:'Recomposición',d:'−5 %, ganar músculo y perder grasa lento',f:-.05,pr:2.2,e:'🔄'},
   vol:{n:'Volumen',d:'+10 %, ganar músculo (~0.25–0.5 kg/sem)',f:.10,pr:1.8,e:'📈'}};
 const COMIDAS=[['Desayuno','🍳'],['Comida','🍽️'],['Cena','🌙'],['Snacks','🍎']];
-const ALI=(typeof ALIMENTOS!=='undefined'?ALIMENTOS:[]).map((a,i)=>({n:a[0],kcal:a[1],p:a[2],c:a[3],g:a[4],por:a[5],pg:a[6],k:norm(a[0]),i}));
+const ALI=(typeof ALIMENTOS!=='undefined'?ALIMENTOS:[]).map((a,i)=>({n:a[0],kcal:a[1],p:a[2],c:a[3],g:a[4],por:a[5],pg:a[6],k:norm(a[0]),i:i+1000}));
+const ALI_MIOS=()=>db.misAli.map(a=>({...a,k:norm(a.n+' '+(a.marca||'')),i:0}));
 let P=null,A={};
 function metas(pf=db.perfil){
   const bmr=10*pf.peso+6.25*pf.altura-5*pf.edad+(pf.sexo==='Hombre'?5:-161);
@@ -408,18 +409,22 @@ function vNutricion(){
 function abrirAli(cm){A={comida:cm,sel:null,q:'',modo:'por',cant:1};pintarAli()}
 function pintarAli(){
   let h;
-  if(!A.sel){
+  if(A.cargando){h=`<div class="empty"><div>🔎</div>Buscando producto ${esc(A.cargando)}…</div>`}
+  else if(A.manual){h=formManual()}
+  else if(!A.sel){
     const ws=norm(A.q).split(/\s+/).filter(Boolean);
-    const recientes=[...new Map(db.comidas.slice().reverse().map(c=>[c.n,c])).keys()].slice(0,6).map(n=>ALI.find(a=>a.n===n)).filter(Boolean);
-    const res=ws.length?ALI.filter(a=>ws.every(w=>a.k.includes(w))).sort((a,b)=>(a.i<183?0:1)-(b.i<183?0:1)||(a.k.startsWith(ws[0])?0:1)-(b.k.startsWith(ws[0])?0:1)||a.n.length-b.n.length).slice(0,40):recientes;
+    const recientes=[...new Map(db.comidas.slice().reverse().map(c=>[c.n,c])).keys()].slice(0,6).map(n=>ALI_MIOS().find(a=>a.n===n)||ALI.find(a=>a.n===n)).filter(Boolean);
+    const res=ws.length?[...ALI_MIOS(),...ALI].filter(a=>ws.every(w=>a.k.includes(w))).sort((a,b)=>(a.i<1183?0:1)-(b.i<1183?0:1)||(a.k.startsWith(ws[0])?0:1)-(b.k.startsWith(ws[0])?0:1)||a.n.length-b.n.length).slice(0,40):recientes;
     window.ALI_RES=res;
-    h=`<h2>Agregar a ${A.comida}</h2><input id="qa" style="margin-top:12px" placeholder="Buscar alimento… (ej. tomate, pollo, tortilla)" autocomplete="off" value="${esc(A.q)}" oninput="A.q=this.value;pintarAli();const i=$('#qa');i.focus();i.setSelectionRange(99,99)">
+    h=`<h2>Agregar a ${A.comida}</h2>
+    <div class="row" style="margin-top:12px"><button class="btn" style="padding:12px" onclick="escanear()">📷 Escanear código</button><button class="btn ghost" style="padding:12px" onclick="A.sel=null;A.manual={n:'',kcal:'',p:'',c:'',g:'',pg:''};pintarAli()">✍️ Manual</button></div>
+    <input id="qa" style="margin-top:12px" placeholder="Buscar alimento… (ej. tomate, pollo, tortilla)" autocomplete="off" value="${esc(A.q)}" oninput="A.q=this.value;pintarAli();const i=$('#qa');i.focus();i.setSelectionRange(99,99)">
     ${!ws.length&&res.length?'<div class="mut" style="margin-top:12px">Recientes</div>':''}
-    ${res.map((a,i)=>`<div class="ex" style="padding:11px 14px" onclick="A.sel=ALI_RES[${i}];A.modo='por';A.cant=1;pintarAli()"><div class="grow"><div>${esc(a.n)}</div><div class="mut">${a.kcal} kcal por 100 g · 1 ${esc(a.por)} = ${a.pg} g</div></div><span style="color:var(--acc)">›</span></div>`).join('')}
+    ${res.map((a,i)=>`<div class="ex" style="padding:11px 14px" onclick="A.sel=ALI_RES[${i}];A.modo='por';A.cant=1;pintarAli()"><div class="grow"><div>${a.codigo?'📦 ':''}${esc(a.n)}${a.marca?` <span class="mut">· ${esc(a.marca)}</span>`:''}</div><div class="mut">${a.kcal} kcal por 100 g · 1 ${esc(a.por)} = ${a.pg} g</div></div><span style="color:var(--acc)">›</span></div>`).join('')}
     ${ws.length&&!res.length?'<div class="mut" style="padding:14px 4px">No encontré ese alimento. Prueba con otra palabra.</div>':''}`;
   }else{
     const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;
-    h=`<button class="back" onclick="A.sel=null;pintarAli()">‹ Buscar</button><h2>${esc(a.n)}</h2>
+    h=`<button class="back" onclick="A.sel=null;pintarAli()">‹ Buscar</button><h2>${esc(a.n)}</h2>${a.marca?`<div class="mut">${esc(a.marca)}</div>`:''}
     <div class="chips"><button class="${A.modo==='por'?'on':''}" onclick="A.modo='por';A.cant=1;pintarAli()">Por ${esc(a.por)}</button><button class="${A.modo==='g'?'on':''}" onclick="A.modo='g';A.cant=100;pintarAli()">En gramos</button></div>
     <div class="stepper" style="margin-top:12px"><div class="lbl">${A.modo==='por'?esc(a.por)+'s':'Gramos'}</div><input class="val" type="number" inputmode="decimal" value="${A.cant}" onchange="A.cant=Math.max(0,+this.value);pintarAli()">
     <div class="ctr"><button onclick="A.cant=Math.max(0,Math.round((A.cant-${A.modo==='por'?0.5:10})*10)/10);pintarAli()">−</button><button onclick="A.cant=Math.round((A.cant+${A.modo==='por'?0.5:10})*10)/10;pintarAli()">+</button></div></div>
@@ -434,6 +439,50 @@ function pintarAli(){
 function guardarAli(){const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;if(!gr)return;
   db.comidas.push({fecha:hoy(),comida:A.comida,n:a.n,cant:A.modo==='por'?`${A.cant} ${a.por} (${Math.round(gr)} g)`:`${Math.round(gr)} g`,kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f});
   save();vib(30);cerrar();render()}
+// ===== Escáner de código de barras =====
+async function escanear(){
+  const C=window.Capacitor,nativo=C&&C.isNativePlatform&&C.isNativePlatform();
+  if(!nativo){const c=prompt('Escribe el código de barras:');if(c)buscarCodigo(c.trim());return}
+  const BS=(C.Plugins&&C.Plugins.BarcodeScanner)||C.registerPlugin('BarcodeScanner');
+  try{
+    const {available}=await BS.isGoogleBarcodeScannerModuleAvailable();
+    if(!available){await BS.installGoogleBarcodeScannerModule();alert('Preparando el escáner por primera vez. Espera unos segundos y vuelve a tocar "Escanear".');return}
+    const {barcodes}=await BS.scan({formats:['EAN_13','EAN_8','UPC_A','UPC_E','CODE_128']});
+    if(barcodes&&barcodes.length)buscarCodigo(barcodes[0].rawValue);
+  }catch(e){if(!/cancel/i.test(e.message||''))alert('No se pudo abrir la cámara: '+(e.message||e))}
+}
+async function buscarCodigo(code){
+  const mio=db.misAli.find(a=>a.codigo===code);
+  if(mio){A.sel={...mio};A.modo='por';A.cant=1;A.manual=null;pintarAli();return}
+  A.cargando=code;pintarAli();
+  try{
+    const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_es,brands,nutriments,serving_quantity,serving_size,quantity`);
+    const j=await r.json();A.cargando=null;
+    const pr=j.product,nu=pr&&pr.nutriments||{};
+    const nombre=pr?(pr.product_name_es||pr.product_name||'').trim():'';
+    const kcal=nu['energy-kcal_100g']??(nu['energy_100g']?nu['energy_100g']/4.184:null);
+    if(!pr||kcal==null){A.manual={n:nombre,marca:pr&&pr.brands?pr.brands.split(',')[0]:'',kcal:'',p:'',c:'',g:'',pg:pr&&pr.serving_quantity||'',codigo:code,
+      aviso:pr?'Encontré el producto pero sin datos nutricionales. Cópialos de la etiqueta (por 100 g).':'Este producto aún no está en la base. Captúralo una vez con la etiqueta y la próxima vez que lo escanees aparecerá solo.'};pintarAli();return}
+    const pg=+pr.serving_quantity||0;
+    const a={n:nombre||('Producto '+code),marca:pr.brands?pr.brands.split(',')[0].trim():'',kcal:Math.round(kcal),p:+(nu.proteins_100g||0).toFixed(1),c:+(nu.carbohydrates_100g||0).toFixed(1),g:+(nu.fat_100g||0).toFixed(1),
+      por:pg?'porción':'paquete',pg:pg||(parseFloat(pr.quantity)||100),codigo:code};
+    db.misAli=db.misAli.filter(x=>x.codigo!==code);db.misAli.push(a);save();
+    A.sel={...a};A.modo='por';A.cant=1;vib(40);pintarAli();
+  }catch(e){A.cargando=null;alert('Sin conexión a internet. Intenta de nuevo o captúralo manual.');pintarAli()}
+}
+function formManual(){const m=A.manual;
+  const f=(k,l,t='number')=>`<div style="flex:1"><div class="mut" style="margin:8px 0 4px">${l}</div><input ${t==='number'?'type="number" inputmode="decimal"':''} value="${esc(m[k]??'')}" oninput="A.manual.${k}=this.value"></div>`;
+  return `<button class="back" onclick="A.manual=null;pintarAli()">‹ Buscar</button><h2>${m.codigo?'📦 Producto nuevo':'✍️ Alimento manual'}</h2>
+  ${m.aviso?`<div class="mut" style="margin-top:6px">${m.aviso}</div>`:''}${m.codigo?`<div class="mut" style="margin-top:4px">Código: ${esc(m.codigo)}</div>`:''}
+  ${f('n','Nombre','text')}${f('marca','Marca (opcional)','text')}
+  <div class="mut" style="margin-top:14px"><b style="color:var(--txt)">Por cada 100 g</b> (viene en la tabla nutrimental)</div>
+  <div class="row" style="gap:8px">${f('kcal','Calorías')}${f('p','Proteína g')}</div><div class="row" style="gap:8px">${f('c','Carbos g')}${f('g','Grasa g')}</div>
+  ${f('pg','Tamaño de porción en g (opcional)')}
+  <button class="btn green" style="margin-top:16px" onclick="guardarManual()">Guardar y continuar</button>`}
+function guardarManual(){const m=A.manual;if(!m.n.trim()||m.kcal===''){alert('Pon al menos el nombre y las calorías');return}
+  const a={n:m.n.trim(),marca:(m.marca||'').trim(),kcal:+m.kcal,p:+m.p||0,c:+m.c||0,g:+m.g||0,por:'porción',pg:+m.pg||100,codigo:m.codigo||''};
+  if(a.codigo)db.misAli=db.misAli.filter(x=>x.codigo!==a.codigo);db.misAli.push(a);save();
+  A.manual=null;A.sel={...a};A.modo='por';A.cant=1;pintarAli()}
 render();
 </script>
 </body>
