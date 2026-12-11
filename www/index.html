@@ -289,10 +289,17 @@ function crearRutina(){const n=$('#nrN').value.trim();if(!n)return;const id=Date
 function confirmar(t,m,ok){window._ok=ok;$('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)cerrar()"><div class="sheet"><h2>${t}</h2><div class="mut" style="margin:6px 0 16px">${m}</div>
   <button class="btn" style="background:var(--warn);box-shadow:none" onclick="cerrar();_ok()">Sí, eliminar</button><button class="btn ghost" style="margin-top:10px" onclick="cerrar()">Cancelar</button></div></div>`}
 function cerrar(){$('#modal').innerHTML=''}
-function exportar(){const data=JSON.stringify(db),name='entrenos-'+hoy()+'.json';
-  const f=new File([data],name,{type:'application/json'});
-  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Respaldo Entrenos'}).catch(()=>{});
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click()}}
+async function exportar(){const data=JSON.stringify(db),name='entrenos-respaldo-'+hoy()+'.json',C=window.Capacitor;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()){
+    const FS=(C.Plugins&&C.Plugins.Filesystem)||C.registerPlugin('Filesystem'),SH=(C.Plugins&&C.Plugins.Share)||C.registerPlugin('Share');
+    let guardado=false;
+    try{await FS.writeFile({path:'Entrenos/'+name,data,directory:'DOCUMENTS',encoding:'utf8',recursive:true});guardado=true}catch(e){}
+    try{const {uri}=await FS.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});
+      if(guardado)alert('✓ Respaldo guardado en Documentos › Entrenos\n\nAhora elige dónde mandar una copia (Drive, WhatsApp…) para tenerlo seguro fuera del celular.');
+      await SH.share({title:'Respaldo Entrenos',text:'Respaldo de mi app Entrenos ('+hoy()+')',files:[uri],dialogTitle:'Guardar respaldo en…'});
+    }catch(e){if(!/cancel/i.test(e.message||''))alert(guardado?'✓ Respaldo guardado en Documentos › Entrenos':'No se pudo exportar: '+(e.message||e))}
+    return}
+  const f=new File([data],name,{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click()}
 function importar(inp){const f=inp.files[0];if(!f)return;if(f.size>20e6)return alert('Archivo demasiado grande');f.text().then(t=>{let d;try{d=limpiarDB(JSON.parse(t))}catch{return alert('Archivo inválido')}
   confirmar('¿Reemplazar tus datos con este respaldo?','Se borrará lo que tienes ahora en la app.',()=>{db=d;save();go('inicio');alert('Respaldo importado ✓')})})}
 // ===== Coach IA =====
