@@ -420,7 +420,8 @@ function pintarAli(){
     const res=ws.length?[...ALI_MIOS(),...ALI].filter(a=>ws.every(w=>a.k.includes(w))).sort((a,b)=>(a.i<1183?0:1)-(b.i<1183?0:1)||(a.k.startsWith(ws[0])?0:1)-(b.k.startsWith(ws[0])?0:1)||a.n.length-b.n.length).slice(0,40):recientes;
     window.ALI_RES=res;
     h=`${A.buscIng?`<button class="back" onclick="A.buscIng=false;pintarAli()">‹ Receta</button><h2>Agregar ingrediente</h2>`:`<div class="row"><h2 class="grow">Agregar a ${A.comida}</h2><button style="background:none;color:var(--mut);font-size:13px;padding:4px" onclick="A.manual={n:'',kcal:'',p:'',c:'',g:'',pg:''};pintarAli()">✍️ manual</button></div>`}
-    ${A.buscIng?'':`<div class="row" style="margin-top:12px"><button class="btn" style="padding:12px" onclick="escanear()">📷 Escanear</button><button class="btn" style="padding:12px;background:linear-gradient(135deg,#ff8a4c,#ffc542);box-shadow:0 8px 24px #ff8a4c40" onclick="A.verRec=true;pintarAli()">🍲 Recetas</button></div>`}
+    ${A.buscIng?'':`<div class="row" style="margin-top:12px"><button class="btn" style="padding:12px" onclick="escanear()">📷 Escanear</button><button class="btn" style="padding:12px;background:linear-gradient(135deg,#ff8a4c,#ffc542);box-shadow:0 8px 24px #ff8a4c40" onclick="A.verRec=true;pintarAli()">🍲 Recetas</button></div>
+    <div class="row" style="justify-content:center;gap:18px;margin-top:8px"><button style="background:none;color:var(--mut);font-size:13px" onclick="const c=prompt('Escribe los números del código de barras:');if(c)buscarCodigo(c.replace(/\\D/g,''))">⌨️ Teclear código</button><button style="background:none;color:var(--mut);font-size:13px" onclick="A.manual={n:'',kcal:'',p:'',c:'',g:'',pg:''};leerTabla()">📸 Leer tabla nutrimental</button></div>`}
     <input id="qa" style="margin-top:12px" placeholder="Buscar alimento… (ej. tomate, pollo, tortilla)" autocomplete="off" value="${esc(A.q)}" oninput="A.q=this.value;pintarAli();const i=$('#qa');i.focus();i.setSelectionRange(99,99)">
     ${!ws.length&&res.length?'<div class="mut" style="margin-top:12px">Recientes</div>':''}
     ${res.map((a,i)=>`<div class="ex" style="padding:11px 14px" onclick="A.sel=ALI_RES[${i}];A.modo='por';A.cant=1;pintarAli()"><div class="grow"><div>${a.codigo?'📦 ':''}${esc(a.n)}${a.marca?` <span class="mut">· ${esc(a.marca)}</span>`:''}</div><div class="mut">${a.kcal} kcal por 100 g · 1 ${esc(a.por)} = ${a.pg} g</div></div><span style="color:var(--acc)">›</span></div>`).join('')}
@@ -451,7 +452,7 @@ async function escanear(){
   try{
     const {available}=await BS.isGoogleBarcodeScannerModuleAvailable();
     if(!available){await BS.installGoogleBarcodeScannerModule();alert('Preparando el escáner por primera vez. Espera unos segundos y vuelve a tocar "Escanear".');return}
-    const {barcodes}=await BS.scan({formats:['EAN_13','EAN_8','UPC_A','UPC_E','CODE_128']});
+    const {barcodes}=await BS.scan();
     if(barcodes&&barcodes.length)buscarCodigo(barcodes[0].rawValue);
   }catch(e){if(!/cancel/i.test(e.message||''))alert('No se pudo abrir la cámara: '+(e.message||e))}
 }
@@ -478,6 +479,8 @@ function formManual(){const m=A.manual;
   const f=(k,l,t='number')=>`<div style="flex:1"><div class="mut" style="margin:8px 0 4px">${l}</div><input ${t==='number'?'type="number" inputmode="decimal"':''} value="${esc(m[k]??'')}" oninput="A.manual.${k}=this.value"></div>`;
   return `<button class="back" onclick="A.manual=null;pintarAli()">‹ Buscar</button><h2>${m.codigo?'📦 Producto nuevo':'✍️ Alimento manual'}</h2>
   ${m.aviso?`<div class="mut" style="margin-top:6px">${m.aviso}</div>`:''}${m.codigo?`<div class="mut" style="margin-top:4px">Código: ${esc(m.codigo)}</div>`:''}
+  <button class="btn" style="margin-top:12px;padding:12px" onclick="leerTabla()">📸 Tomar foto de la tabla nutrimental</button>
+  ${m.ocr?`<div class="mut" style="margin-top:8px;color:var(--acc2)">${m.ocr}</div>`:''}
   ${f('n','Nombre','text')}${f('marca','Marca (opcional)','text')}
   <div class="mut" style="margin-top:14px"><b style="color:var(--txt)">Por cada 100 g</b> (viene en la tabla nutrimental)</div>
   <div class="row" style="gap:8px">${f('kcal','Calorías')}${f('p','Proteína g')}</div><div class="row" style="gap:8px">${f('c','Carbos g')}${f('g','Grasa g')}</div>
@@ -527,6 +530,47 @@ function usarReceta(){const r=A.recSel,t=totRec(r),f=A.cant/(r.porciones||1);
    <div class="ctr"><button onclick="A.cant=Math.max(0.5,A.cant-0.5);pintarAli()">−</button><button onclick="A.cant+=0.5;pintarAli()">+</button></div></div>
   <div class="stats" style="margin-top:12px"><div class="stat"><b>${Math.round(t.kcal*f)}</b><span>kcal</span></div><div class="stat"><b>${Math.round(t.p*f)}</b><span>proteína g</span></div><div class="stat"><b>${Math.round(t.c*f)}/${Math.round(t.g*f)}</b><span>carbos/grasa</span></div></div>
   <button class="btn green" onclick="db.comidas.push({fecha:hoy(),comida:A.comida,n:'🍲 '+A.recSel.n,cant:A.cant+' porción'+(A.cant==1?'':'es'),kcal:${t.kcal}*A.cant/${r.porciones||1},p:${t.p}*A.cant/${r.porciones||1},c:${t.c}*A.cant/${r.porciones||1},g:${t.g}*A.cant/${r.porciones||1}});save();vib(30);cerrar();render()">✓ Agregar a ${A.comida}</button>`;
+}
+// ===== Lectura de tabla nutrimental (OCR) =====
+function leerTabla(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.capture='environment';
+  inp.onchange=()=>{const f=inp.files[0];if(f)procesarTabla(f)};inp.click()}
+function aBase64(file,max=1600){return new Promise((ok,err)=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');
+  cv.width=img.width*sc;cv.height=img.height*sc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(img.src);ok(cv.toDataURL('image/jpeg',0.9))};img.onerror=err;img.src=URL.createObjectURL(file)})}
+async function procesarTabla(file){
+  const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform())){alert('Leer la tabla solo funciona en la app instalada.');return}
+  A.manual.ocr='📖 Leyendo la etiqueta…';pintarAli();
+  try{
+    const Ocr=(C.Plugins&&C.Plugins.CapacitorOcr)||C.registerPlugin('CapacitorOcr');
+    const b64=await aBase64(file);
+    const {textDetections}=await Ocr.detectText({base64:b64});
+    const lineas=(textDetections||[]).map(d=>({t:d.text,y:(d.topLeft[1]+d.bottomLeft[1])/2,x:d.topLeft[0]})).sort((a,b)=>a.y-b.y||a.x-b.x);
+    const texto=lineas.map(l=>l.t).join('\n');
+    if(texto.replace(/\s/g,'').length<15)throw new Error('No se alcanzó a leer texto. Toma la foto más cerca, derecha y con buena luz.');
+    A.manual.ocr='🤖 Interpretando la tabla…';pintarAli();
+    let d=null;try{d=await interpretarIA(texto)}catch(e){}
+    if(!d)d=interpretarLocal(texto);
+    const m=A.manual,r1=v=>v==null||isNaN(v)?'':Math.round(v*10)/10;
+    if(d.kcal!=null)m.kcal=Math.round(d.kcal);m.p=r1(d.p)||m.p;m.c=r1(d.c)||m.c;m.g=r1(d.g)||m.g;if(d.pg)m.pg=Math.round(d.pg);if(d.n&&!m.n)m.n=d.n;
+    m.ocr=d.kcal!=null?'✓ Tabla leída. Revisa que los números coincidan con la etiqueta y guarda.':'⚠️ No encontré las calorías. Revisa la foto o captúralas a mano.';
+    vib(40);pintarAli();
+  }catch(e){A.manual.ocr='⚠️ '+(e.message||'No se pudo leer la tabla');pintarAli()}
+}
+async function interpretarIA(texto){
+  const prompt=`Este es el texto (OCR, puede tener errores) de una tabla nutrimental de un producto:\n"""\n${texto.slice(0,3000)}\n"""\nDevuelve SOLO un JSON con los valores POR CADA 100 g (o 100 ml). Si la tabla solo trae valores por porción, conviértelos a 100 g usando el tamaño de porción. Usa la energía en kcal (no kJ). Carbohidratos = hidratos de carbono disponibles/totales. Formato exacto: {"nombre":string|null,"porcion_g":number|null,"kcal":number|null,"proteina":number|null,"carbos":number|null,"grasa":number|null}`;
+  const key=localStorage.getItem('gemKey');let out;
+  if(key){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}]})});
+    const j=await r.json();out=j.candidates[0].content.parts.map(p=>p.text).join('')}
+  else{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'user',content:prompt}],private:true})});
+    const j=await r.json();out=j.choices[0].message.content}
+  const o=JSON.parse(out.slice(out.indexOf('{'),out.lastIndexOf('}')+1));
+  if(o.kcal==null)return null;
+  return {n:o.nombre,pg:o.porcion_g,kcal:+o.kcal,p:+o.proteina,c:+o.carbos,g:+o.grasa};
+}
+function interpretarLocal(texto){
+  const L=texto.split('\n'),num=s=>{const m=(s||'').replace(/,/g,'.').match(/(\d+(?:\.\d+)?)/);return m?+m[1]:null};
+  const busca=re=>{for(let i=0;i<L.length;i++)if(re.test(norm(L[i]))){const n=num(L[i].replace(/^[^\d]*/,''));if(n!=null)return n;const n2=num(L[i+1]);if(n2!=null)return n2}return null};
+  let kcal=null;const mk=norm(texto).match(/(\d+(?:[.,]\d+)?)\s*kcal/);if(mk)kcal=+mk[1].replace(',','.');
+  return {kcal,p:busca(/prote/),c:busca(/hidratos de carbono|carbohidrat/),g:busca(/grasas? total|lipidos|grasas?\b/),pg:busca(/porcion|tamano de la porcion/)};
 }
 render();
 </script>
