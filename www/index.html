@@ -43,7 +43,7 @@ input:focus{border-color:var(--acc)}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
 .stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
 .tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;background:#151922ee;backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:6px;z-index:5}
-.tabs button{flex:1;background:none;padding:10px 0;border-radius:16px;color:var(--mut);font-size:12px;font-weight:600}
+.tabs button{flex:1;background:none;padding:10px 0;border-radius:16px;color:var(--mut);font-size:11px;font-weight:600}
 .tabs button i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
 .tabs button.on{background:var(--card2);color:var(--txt)}
 .timer{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);background:linear-gradient(135deg,var(--acc),#9d7bff);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:6;box-shadow:0 10px 30px #0008}
@@ -65,6 +65,12 @@ svg text{fill:var(--mut);font-size:10px}
 @keyframes bl{50%{opacity:.2}}
 .composer{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);display:flex;gap:8px;z-index:4}
 .composer input{border-radius:18px;background:#1c2230f2;backdrop-filter:blur(10px)}
+.ring{position:relative;width:150px;height:150px;margin:0 auto}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.bar{height:8px;background:var(--card2);border-radius:9px;overflow:hidden;margin-top:6px}.bar div{height:100%;border-radius:9px;transition:width .4s}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);border:2px solid transparent;border-radius:16px;padding:13px 14px;margin-top:8px}
+.opt.on{border-color:var(--acc);background:#7c5cff22}.opt small{display:block;color:var(--mut);margin-top:2px}
+.sheet{max-height:88vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -74,10 +80,12 @@ svg text{fill:var(--mut);font-size:10px}
 <nav class="tabs">
   <button data-t="inicio" onclick="go('inicio')"><i>🏠</i>Inicio</button>
   <button data-t="progreso" onclick="go('progreso')"><i>📈</i>Progreso</button>
+  <button data-t="nutricion" onclick="go('nutricion')"><i>🥗</i>Nutrición</button>
   <button data-t="coach" onclick="go('coach')"><i>🤖</i>Coach</button>
   <button data-t="ajustes" onclick="go('ajustes')"><i>⚙️</i>Ajustes</button>
 </nav>
 <script src="ejercicios.js"></script>
+<script src="alimentos.js"></script>
 <script>
 const KEY='entrenos-v2';
 const EMOJIS=['💪','🦵','🏋️','🔥','🤸','🏃','⚡','🎯'];
@@ -87,7 +95,7 @@ if(!db){db={rutinas:[
   {id:2,nombre:'Espalda y bíceps',emoji:'🏋️',ejercicios:['Dominadas','Remo con barra','Jalón al pecho','Curl con barra']},
   {id:3,nombre:'Pierna',emoji:'🦵',ejercicios:['Sentadilla','Prensa','Peso muerto rumano','Extensión de cuádriceps','Pantorrilla']}],
   registros:[],descanso:90};}
-db.cardio=db.cardio||[];
+db.cardio=db.cardio||[];db.comidas=db.comidas||[];db.pesos=db.pesos||[];
 let S={view:'inicio',rut:null,ej:null,edit:false,chartEj:null};
 let T={end:0,iv:null};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
@@ -104,12 +112,13 @@ const hechoHoy=ej=>db.registros.some(r=>r.ej===ej&&r.fecha===hoy());
 function go(v,extra={}){S={...S,view:v,...extra};window.scrollTo(0,0);render()}
 
 function render(){
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))));
-  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,coach:vCoach,cardio:vCardio})[S.view]();
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='nutricion'&&S.view==='perfil')));
+  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,coach:vCoach,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil})[S.view]();
   if(S.view==='coach'){const c=$('#chat');if(c)window.scrollTo(0,document.body.scrollHeight)}
 }
 
 function vInicio(){
+  if(!db.perfil&&!db.perfilOmitido){S.view='perfil';S.desde='inicio';return vPerfil()}
   const dias=new Set(db.registros.map(r=>r.fecha));
   const semana=[...dias].filter(f=>(Date.now()-new Date(f))/864e5<7).length;
   const h=new Date().getHours();
@@ -280,7 +289,8 @@ function contexto(){
   const rs=db.registros.slice(-60).map(r=>`${r.fecha} ${r.ej}: ${r.peso}kg x ${r.reps}`).join('\n');
   const ru=db.rutinas.map(r=>`${r.nombre}: ${r.ejercicios.join(', ')}`).join('\n');
   const ca=db.cardio.slice(-20).map(c=>`${c.fecha} ${c.act}: ${c.min} min${c.km?', '+c.km+' km':''}, intensidad ${c.int}`).join('\n');
-  return `\n\nCardio reciente:\n${ca||'(sin cardio)'}\nFecha de hoy: ${hoy()}.\nRutinas del usuario:\n${ru||'(ninguna)'}\nÚltimas series registradas:\n${rs||'(sin registros)'}`;
+  const pf=db.perfil?(()=>{const m=metas();return `\nPerfil: ${db.perfil.sexo}, ${db.perfil.edad} años, ${db.perfil.peso} kg, ${db.perfil.altura} cm, entrena ${db.perfil.dias} días/sem, objetivo ${OBJ[db.perfil.obj].n}. Meta diaria: ${m.kcal} kcal, ${m.p} g proteína, ${m.c} g carbos, ${m.g} g grasa. Hoy lleva: ${Math.round(totDia().kcal)} kcal, ${Math.round(totDia().p)} g proteína.`})():'';
+  return pf+`\n\nCardio reciente:\n${ca||'(sin cardio)'}\nFecha de hoy: ${hoy()}.\nRutinas del usuario:\n${ru||'(ninguna)'}\nÚltimas series registradas:\n${rs||'(sin registros)'}`;
 }
 const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#+\s*(.+)$/gm,'<b>$1</b>').replace(/^\s*[-*]\s+/gm,'• ');
 function vCoach(){
@@ -337,6 +347,92 @@ function vCardio(){
   <div class="card"><h2>Anteriores</h2>${prev.length?prev.map(c=>`<div class="set"><div class="n">${em(c.act)}</div><div class="grow"><b>${esc(c.act)}</b> · ${c.min} min${c.km?' · '+c.km+' km':''}<div class="mut">${fmtF(c.fecha)} · ${c.int}${c.km&&c.min?' · '+(Math.round(c.km/c.min*600)/10)+' km/h':''}</div></div></div>`).join(''):'<div class="mut" style="padding:10px 0">Aún no hay sesiones anteriores</div>'}</div>`;
 }
 function addCardio(){if(!(+C.min>0))return;db.cardio.push({act:C.act,min:+C.min,km:C.km?+C.km:0,int:C.int,fecha:hoy()});C.km='';save();vib(30);render()}
+// ===== Nutrición =====
+const ACT=[['Sedentaria','Oficina, escuela, casi todo el día sentado',1.2],['Ligera','Trabajo de pie o caminas bastante',1.3],['Activa','Trabajo físico (cargar, construcción, repartir)',1.45]];
+const OBJ={mant:{n:'Mantener peso',d:'Comer lo que gastas',f:0,pr:1.8,e:'⚖️'},def:{n:'Déficit (bajar peso)',d:'−20 %, bajar ~0.5–0.8 kg por semana',f:-.20,pr:2.0,e:'📉'},
+  defi:{n:'Definición',d:'−15 %, bajar grasa cuidando el músculo',f:-.15,pr:2.2,e:'🔪'},reco:{n:'Recomposición',d:'−5 %, ganar músculo y perder grasa lento',f:-.05,pr:2.2,e:'🔄'},
+  vol:{n:'Volumen',d:'+10 %, ganar músculo (~0.25–0.5 kg/sem)',f:.10,pr:1.8,e:'📈'}};
+const COMIDAS=[['Desayuno','🍳'],['Comida','🍽️'],['Cena','🌙'],['Snacks','🍎']];
+const ALI=(typeof ALIMENTOS!=='undefined'?ALIMENTOS:[]).map(a=>({n:a[0],kcal:a[1],p:a[2],c:a[3],g:a[4],por:a[5],pg:a[6],k:norm(a[0])}));
+let P=null,A={};
+function metas(pf=db.perfil){
+  const bmr=10*pf.peso+6.25*pf.altura-5*pf.edad+(pf.sexo==='Hombre'?5:-161);
+  const fac=Math.min(1.9,ACT[pf.act][2]+pf.dias*0.065);
+  const tdee=bmr*fac,o=OBJ[pf.obj],minK=pf.sexo==='Hombre'?1500:1200;
+  const kcal=Math.max(minK,Math.round(tdee*(1+o.f)/10)*10);
+  const p=Math.round(pf.peso*o.pr),g=Math.round(Math.max(pf.peso*0.8,kcal*0.22/9)),c=Math.max(0,Math.round((kcal-p*4-g*9)/4));
+  return {bmr:Math.round(bmr),tdee:Math.round(tdee),kcal,p,c,g,fac};
+}
+function vPerfil(){
+  if(!P)P=db.perfil?{...db.perfil}:{sexo:'Hombre',edad:25,peso:70,altura:170,act:0,dias:3,obj:'mant'};
+  const prim=!db.perfil,m=metas(P);
+  const num=(k,l,st,u)=>`<div class="stepper"><div class="lbl">${l}</div><input class="val" style="font-size:30px" type="number" inputmode="decimal" value="${P[k]}" onchange="P.${k}=+this.value;render()"><div class="mut" style="margin:-2px 0 6px">${u}</div>
+    <div class="ctr"><button onclick="P.${k}=Math.max(1,Math.round((P.${k}-${st})*10)/10);render()">−</button><button onclick="P.${k}=Math.round((P.${k}+${st})*10)/10;render()">+</button></div></div>`;
+  return `${prim?'':`<button class="back" onclick="P=null;go('nutricion')">‹ Nutrición</button>`}
+  <h1>${prim?'¡Bienvenido! 👋':'Tu perfil'}</h1><div class="sub">${prim?'Cuéntame de ti para calcular cuántas calorías necesitas al día':'Actualiza tus datos y tu objetivo'}</div>
+  <div class="card"><h2>Sexo</h2><div class="chips">${['Hombre','Mujer'].map(x=>`<button class="${P.sexo===x?'on':''}" onclick="P.sexo='${x}';render()">${x==='Hombre'?'♂️':'♀️'} ${x}</button>`).join('')}</div>
+  <div class="row" style="gap:8px;margin-top:14px">${num('edad','Edad',1,'años')}${num('peso','Peso',0.5,'kg')}${num('altura','Estatura',1,'cm')}</div></div>
+  <div class="card"><h2>Actividad diaria</h2><div class="mut">Sin contar el gym</div>${ACT.map((a,i)=>`<button class="opt ${P.act===i?'on':''}" onclick="P.act=${i};render()"><b>${a[0]}</b><small>${a[1]}</small></button>`).join('')}</div>
+  <div class="card"><h2>¿Cuántos días entrenas por semana?</h2><div class="chips">${[0,1,2,3,4,5,6,7].map(d=>`<button class="${P.dias===d?'on':''}" style="min-width:44px" onclick="P.dias=${d};render()">${d}</button>`).join('')}</div></div>
+  <div class="card"><h2>Objetivo</h2>${Object.entries(OBJ).map(([k,o])=>`<button class="opt ${P.obj===k?'on':''}" onclick="P.obj='${k}';render()"><b>${o.e} ${o.n}</b><small>${o.d}</small></button>`).join('')}</div>
+  <div class="card" style="background:linear-gradient(135deg,#7c5cff26,#22d3a614)"><div class="mut">Tu meta diaria estimada</div>
+   <div style="font-size:40px;font-weight:800">${m.kcal} <span style="font-size:16px;color:var(--mut)">kcal</span></div>
+   <div class="row" style="margin-top:6px"><div><b style="color:#ff7a9a">${m.p} g</b><div class="mut">Proteína</div></div><div><b style="color:#ffc542">${m.c} g</b><div class="mut">Carbos</div></div><div><b style="color:#22d3a6">${m.g} g</b><div class="mut">Grasa</div></div></div>
+   <div class="mut" style="margin-top:10px;font-size:12px">Metabolismo basal ${m.bmr} kcal (fórmula Mifflin-St Jeor) × factor de actividad ${m.fac.toFixed(2)} = gasto diario ${m.tdee} kcal. Es una estimación: ajústala según cómo cambie tu peso en 2–3 semanas.</div></div>
+  <button class="btn" onclick="guardarPerfil()">${prim?'Empezar 🚀':'Guardar'}</button>
+  ${prim?`<button class="btn ghost" style="margin-top:10px" onclick="db.perfilOmitido=true;save();P=null;go('inicio')">Ahora no</button>`:''}`;
+}
+function guardarPerfil(){const nuevo=!db.perfil;if(!db.perfil||db.perfil.peso!==P.peso)regPeso(P.peso);db.perfil={...P};P=null;save();go(nuevo&&S.desde==='inicio'?'inicio':'nutricion')}
+function regPeso(kg){db.pesos=db.pesos.filter(x=>x.fecha!==hoy());db.pesos.push({fecha:hoy(),kg:+kg});if(db.perfil)db.perfil.peso=+kg;save()}
+function totDia(f=hoy()){return db.comidas.filter(c=>c.fecha===f).reduce((t,c)=>({kcal:t.kcal+c.kcal,p:t.p+c.p,c:t.c+c.c,g:t.g+c.g}),{kcal:0,p:0,c:0,g:0})}
+function vNutricion(){
+  if(!db.perfil)return vPerfil();
+  const m=metas(),t=totDia(),rest=m.kcal-t.kcal,pct=Math.min(1,t.kcal/m.kcal),R=62,L=2*Math.PI*R;
+  const bar=(l,v,mx,col)=>`<div style="flex:1"><div class="mut">${l}</div><b>${Math.round(v)}</b><span class="mut">/${mx} g</span><div class="bar"><div style="width:${Math.min(100,v/mx*100)}%;background:${col}"></div></div></div>`;
+  const hoyC=db.comidas.map((c,k)=>({...c,k})).filter(c=>c.fecha===hoy());
+  const pz=db.pesos.slice(-8);
+  return `<div class="row"><div class="grow"><h1>Nutrición 🥗</h1><div class="sub" style="margin:0">${OBJ[db.perfil.obj].e} ${OBJ[db.perfil.obj].n}</div></div><button class="icon" onclick="go('perfil')">👤</button></div>
+  <div class="card" style="margin-top:14px"><div class="ring"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="#1c2230" stroke-width="12"/>
+   <circle cx="75" cy="75" r="${R}" fill="none" stroke="${rest<0?'#ff5c7a':'url(#rg)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-pct)}" transform="rotate(-90 75 75)" style="transition:stroke-dashoffset .5s"/>
+   <defs><linearGradient id="rg"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3a6"/></linearGradient></defs></svg>
+   <div class="c"><div><div style="font-size:30px;font-weight:800">${Math.abs(Math.round(rest))}</div><div class="mut">${rest<0?'kcal de más':'kcal restantes'}</div></div></div></div>
+   <div class="row" style="justify-content:space-around;text-align:center;margin:8px 0 14px"><div><b>${m.kcal}</b><div class="mut">meta</div></div><div><b>${Math.round(t.kcal)}</b><div class="mut">consumidas</div></div></div>
+   <div class="row" style="gap:14px">${bar('Proteína',t.p,m.p,'#ff7a9a')}${bar('Carbos',t.c,m.c,'#ffc542')}${bar('Grasa',t.g,m.g,'#22d3a6')}</div></div>
+  ${COMIDAS.map(([cm,e])=>{const it=hoyC.filter(c=>c.comida===cm),kc=it.reduce((a,c)=>a+c.kcal,0);
+    return `<div class="card"><div class="row"><h2 class="grow">${e} ${cm}</h2><span class="mut">${Math.round(kc)} kcal</span><button class="icon" style="width:34px;height:34px;background:var(--acc)" onclick="abrirAli('${cm}')">＋</button></div>
+    ${it.map(c=>`<div class="set"><div class="grow"><b>${esc(c.n)}</b><div class="mut">${esc(c.cant)} · ${Math.round(c.kcal)} kcal · P ${Math.round(c.p)} g</div></div><button class="x" onclick="db.comidas.splice(${c.k},1);save();render()">✕</button></div>`).join('')}</div>`}).join('')}
+  <div class="card"><div class="row"><h2 class="grow">⚖️ Peso corporal</h2><b>${db.perfil.peso} kg</b></div>
+   <div class="row" style="margin-top:10px"><input id="pesoHoy" type="number" inputmode="decimal" step="0.1" placeholder="Peso de hoy (kg)"><button class="icon" style="background:var(--acc)" onclick="const v=+$('#pesoHoy').value;if(v>0){regPeso(v);render()}">✓</button></div>
+   ${pz.length>1?`<div class="mut" style="margin-top:10px">${pz.map(x=>`${fmtF(x.fecha)}: <b style="color:var(--txt)">${x.kg}</b>`).join(' · ')}</div><div class="mut" style="margin-top:6px">Cambio: ${(pz[pz.length-1].kg-pz[0].kg>0?'+':'')+Math.round((pz[pz.length-1].kg-pz[0].kg)*10)/10} kg</div>`:'<div class="mut" style="margin-top:8px">Pésate 1 vez por semana en ayunas para ver tu tendencia</div>'}</div>`;
+}
+function abrirAli(cm){A={comida:cm,sel:null,q:'',modo:'por',cant:1};pintarAli()}
+function pintarAli(){
+  let h;
+  if(!A.sel){
+    const ws=norm(A.q).split(/\s+/).filter(Boolean);
+    const recientes=[...new Map(db.comidas.slice().reverse().map(c=>[c.n,c])).keys()].slice(0,6).map(n=>ALI.find(a=>a.n===n)).filter(Boolean);
+    const res=ws.length?ALI.filter(a=>ws.every(w=>a.k.includes(w))).sort((a,b)=>(a.k.startsWith(ws[0])?0:1)-(b.k.startsWith(ws[0])?0:1)||a.n.length-b.n.length).slice(0,25):recientes;
+    window.ALI_RES=res;
+    h=`<h2>Agregar a ${A.comida}</h2><input id="qa" style="margin-top:12px" placeholder="Buscar alimento… (ej. tomate, pollo, tortilla)" autocomplete="off" value="${esc(A.q)}" oninput="A.q=this.value;pintarAli();const i=$('#qa');i.focus();i.setSelectionRange(99,99)">
+    ${!ws.length&&res.length?'<div class="mut" style="margin-top:12px">Recientes</div>':''}
+    ${res.map((a,i)=>`<div class="ex" style="padding:11px 14px" onclick="A.sel=ALI_RES[${i}];A.modo='por';A.cant=1;pintarAli()"><div class="grow"><div>${esc(a.n)}</div><div class="mut">${a.kcal} kcal por 100 g · 1 ${esc(a.por)} = ${a.pg} g</div></div><span style="color:var(--acc)">›</span></div>`).join('')}
+    ${ws.length&&!res.length?'<div class="mut" style="padding:14px 4px">No encontré ese alimento. Prueba con otra palabra.</div>':''}`;
+  }else{
+    const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;
+    h=`<button class="back" onclick="A.sel=null;pintarAli()">‹ Buscar</button><h2>${esc(a.n)}</h2>
+    <div class="chips"><button class="${A.modo==='por'?'on':''}" onclick="A.modo='por';A.cant=1;pintarAli()">Por ${esc(a.por)}</button><button class="${A.modo==='g'?'on':''}" onclick="A.modo='g';A.cant=100;pintarAli()">En gramos</button></div>
+    <div class="stepper" style="margin-top:12px"><div class="lbl">${A.modo==='por'?esc(a.por)+'s':'Gramos'}</div><input class="val" type="number" inputmode="decimal" value="${A.cant}" onchange="A.cant=Math.max(0,+this.value);pintarAli()">
+    <div class="ctr"><button onclick="A.cant=Math.max(0,Math.round((A.cant-${A.modo==='por'?0.5:10})*10)/10);pintarAli()">−</button><button onclick="A.cant=Math.round((A.cant+${A.modo==='por'?0.5:10})*10)/10;pintarAli()">+</button></div></div>
+    <div class="stats" style="margin-top:12px"><div class="stat"><b>${Math.round(a.kcal*f)}</b><span>kcal</span></div><div class="stat"><b>${Math.round(a.p*f*10)/10}</b><span>proteína g</span></div><div class="stat"><b>${Math.round(a.c*f*10)/10}</b><span>carbos g</span></div></div>
+    <div class="mut" style="text-align:center;margin:-4px 0 12px">${Math.round(gr)} g · grasa ${Math.round(a.g*f*10)/10} g</div>
+    <button class="btn green" onclick="guardarAli()">✓ Agregar a ${A.comida}</button>`;
+  }
+  $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)cerrar()"><div class="sheet">${h}</div></div>`;
+  if(!A.sel&&!A.q)setTimeout(()=>$('#qa')?.focus(),50);
+}
+function guardarAli(){const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;if(!gr)return;
+  db.comidas.push({fecha:hoy(),comida:A.comida,n:a.n,cant:A.modo==='por'?`${A.cant} ${a.por} (${Math.round(gr)} g)`:`${Math.round(gr)} g`,kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f});
+  save();vib(30);cerrar();render()}
 render();
 </script>
 </body>
