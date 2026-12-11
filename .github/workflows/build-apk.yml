@@ -1,7 +1,7 @@
 name: Construir APK
 on:
   push:
-    branches: [main]
+    branches: [main, 'pendiente-*']
   workflow_dispatch:
 permissions:
   contents: write
@@ -28,6 +28,8 @@ jobs:
           r='<receiver android:name=".NutriWidget" android:exported="true" android:label="Entrenos · Nutrición"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_nutri_info"/></receiver><receiver android:name=".NutriSimple" android:exported="true" android:label="Entrenos · Calorías"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_simple_info"/></receiver>'
           s=s.replace('</application>',r+'</application>')
           s=s.replace('android:allowBackup="true"','android:allowBackup="false"')
+          s=s.replace('<application','<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.VIBRATE"/>\n    <application',1)
+          s=s.replace('</application>','<receiver android:name=".RestReceiver" android:exported="false"/></application>')
           open(p,'w').write(s)
           EOF
           npx capacitor-assets generate --android --iconBackgroundColor '#0b0d12' --splashBackgroundColor '#0b0d12'
@@ -62,7 +64,15 @@ jobs:
             ./gradlew assembleDebug
             cp app/build/outputs/apk/debug/app-debug.apk ../Entrenos.apk
           fi
+      - name: Guardar APK de prueba (sin publicar)
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Entrenos-prueba
+          path: Entrenos.apk
+          retention-days: 7
       - name: Publicar descarga
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}

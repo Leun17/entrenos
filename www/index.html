@@ -235,7 +235,10 @@ function vAjustes(){
     <div style="background:${cd};border-radius:10px;padding:8px;display:flex;gap:6px;align-items:center"><span style="width:18px;height:18px;border-radius:50%;background:${ac}"></span><span style="width:18px;height:18px;border-radius:50%;background:${a2}"></span><span style="flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,${ac},${a2})"></span></div>
     <div style="color:${k==='claro'?'#171a23':'#eef1f7'};font-weight:700;font-size:14px;margin-top:8px">${nm}</div></button>`).join('')}</div></div>
   <div class="card"><h2>⏱️ Descanso entre series</h2><div class="mut">Se inicia con el botón "Iniciar descanso" en cada ejercicio</div>
-  <div class="chips">${[0,60,90,120,180].map(s=>`<button class="${db.descanso===s?'on':''}" onclick="db.descanso=${s};save();render()">${s?(s>=60?s/60+' min':s+'s').replace('.5 min',':30 min'):'Apagado'}</button>`).join('')}</div></div>
+  <div class="chips">${[0,60,90,120,180].map(s=>`<button class="${db.descanso===s?'on':''}" onclick="db.descanso=${s};save();RT&&RT.config({secs:${s}||90}).catch(()=>{});render()">${s?(s>=60?s/60+' min':s+'s').replace('.5 min',':30 min'):'Apagado'}</button>`).join('')}</div></div>
+  <div class="card"><div class="row"><div class="grow"><h2>🔒 Descanso en pantalla de bloqueo</h2><div class="mut">Notificación con temporizador que puedes iniciar sin desbloquear. Suena una alarma al terminar.</div></div>
+  <button class="icon" style="width:54px;background:${db.notifDescanso!==false?'var(--acc2)':'var(--card2)'}" onclick="db.notifDescanso=db.notifDescanso===false;save();if(db.notifDescanso===false){RT&&RT.hide()}else{activarNotif()}render()">${db.notifDescanso!==false?'ON':'OFF'}</button></div>
+  ${RT&&db.notifDescanso!==false?`<div id="rtEstado" class="mut" style="margin-top:10px">Revisando permisos…</div>`:''}</div>
   <div class="card"><div class="row"><div class="grow"><h2>💊 Registrar creatina</h2><div class="mut">Muestra el recordatorio diario en Nutrición y en el widget</div></div>
   <button class="icon" style="width:54px;background:${db.creaOn?'var(--acc2)':'var(--card2)'}" onclick="db.creaOn=!db.creaOn;save();render()">${db.creaOn?'ON':'OFF'}</button></div></div>
   <div class="card"><h2>💾 Respaldo</h2><div class="mut" style="margin-bottom:12px">Guarda una copia por si cambias de celular</div>
@@ -255,11 +258,12 @@ function addSerie(){
   db.registros.push({ej:e,peso:p,reps:r,fecha:hoy(),pr});save();vib(pr?[60,40,60]:30);
   render();
 }
-function iniciarTimer(s){T.end=Date.now()+s*1000;clearInterval(T.iv);T.iv=setInterval(tick,250);tick()}
+function iniciarTimer(s,nativo=true){T.end=Date.now()+s*1000;clearInterval(T.iv);T.iv=setInterval(tick,250);tick();if(nativo&&RT&&db.notifDescanso!==false)RT.start({secs:s}).catch(()=>{})}
+function verTimer(fin){T.end=fin;clearInterval(T.iv);T.iv=setInterval(tick,250);tick()}
 function tick(){const left=Math.ceil((T.end-Date.now())/1000);
   if(left<=0){clearInterval(T.iv);$('#timer').innerHTML='';vib([200,100,200]);return}
   $('#timer').innerHTML=`<div class="timer"><span style="font-size:22px">⏱️</span><div class="grow"><div style="font-size:12px;opacity:.8">Descanso</div><b>${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b></div>
-  <button onclick="T.end+=15000">+15s</button><button onclick="T.end=0">Saltar</button></div>`}
+  <button onclick="T.end+=15000;RT&&RT.add({secs:15}).catch(()=>{})">+15s</button><button onclick="T.end=0;RT&&RT.stop().catch(()=>{})">Saltar</button></div>`}
 function borrarReg(k){db.registros.splice(k,1);save();render()}
 function addEj(nombre){const v=(nombre||$('#nuevoEj').value).trim();if(!v)return;const a=rut(S.rut).ejercicios;
   if(a.includes(v)){vib(80);return}a.push(v);save();vib(20);render();setTimeout(()=>$('#nuevoEj')?.focus(),0)}
@@ -663,6 +667,18 @@ leerWidget().then(ch=>{if(ch)render();syncWidget()});
 const TEMAS=[['oscuro','Oscuro morado','#0b0d12','#1c2230','#7c5cff','#22d3a6'],['claro','Claro','#f3f4f8','#ffffff','#6a4cf5','#10b48a'],['rosa','Grafito rosa','#111113','#25252b','#ff4d97','#5ee6c8'],['oceano','Océano','#071218','#132a35','#14a8e0','#3ee0a8']];
 function ponerTema(k){localStorage.setItem('tema',k);document.documentElement.dataset.tema=k;const t=TEMAS.find(x=>x[0]===k);document.querySelector('meta[name=theme-color]').content=t[2];vib(15);render()}
 (()=>{const t=TEMAS.find(x=>x[0]===(localStorage.getItem('tema')||'oscuro'));if(t)document.querySelector('meta[name=theme-color]').content=t[2]})();
+// ===== Descanso en pantalla de bloqueo (notificación nativa) =====
+const RT=(()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;return (C.Plugins&&C.Plugins.RestTimer)||C.registerPlugin('RestTimer')})();
+async function activarNotif(){if(!RT||db.notifDescanso===false||!db.descanso)return;try{await RT.pedirNotificaciones();await RT.show({secs:db.descanso})}catch(e){}}
+async function estadoRT(){const el=document.getElementById('rtEstado');if(!el||!RT)return;try{const r=await RT.get();
+  el.innerHTML=(r.notificaciones?'✅ Notificaciones permitidas':'⚠️ Notificaciones bloqueadas · <a href="#" onclick="RT.abrirAjustesApp();return false" style="color:var(--acc)">Permitir</a>')+'<br>'+
+   (r.exacta?'✅ Alarma exacta permitida':'⚠️ La alarma puede sonar unos segundos tarde · <a href="#" onclick="RT.abrirAjustesAlarma();return false" style="color:var(--acc)">Permitir alarmas</a>')+
+   '<br><span style="font-size:12px">En Xiaomi: Ajustes › Apps › Entrenos › Ahorro de batería › <b>Sin restricciones</b>, y en Notificaciones activa <b>Pantalla de bloqueo</b>.</span>'}catch(e){}}
+async function sincronizarRT(){if(!RT)return;try{const r=await RT.get();if(r.fin>Date.now()){if(Math.abs((T.end||0)-r.fin)>1500)verTimer(r.fin)}else if(T.end>Date.now()){T.end=0}}catch(e){}}
+const _render0=render;render=function(){_render0();if(S.view==='ajustes')estadoRT()};
+const _go0=go;go=function(v,extra){const antes=S.view;_go0(v,extra);if(RT&&(v==='rutina'||v==='ejercicio')&&antes!=='rutina'&&antes!=='ejercicio')activarNotif()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sincronizarRT();if(S.view==='ajustes')estadoRT()}});
+sincronizarRT();
 render();
 </script>
 </body>
