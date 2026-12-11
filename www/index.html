@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#0b0d12">
 <title>Entrenos</title>
 <style>
-:root{--bg:#0b0d12;--card:#151922;--card2:#1c2230;--line:#262d3d;--txt:#eef1f7;--mut:#8a93a8;--acc:#7c5cff;--acc2:#22d3a6;--warn:#ff5c7a;--gold:#ffc542}
+:root{--bg:#0b0d12;--card:#151922;--card2:#1c2230;--line:#262d3d;--txt:#eef1f7;--mut:#8a93a8;--acc:#7c5cff;--accL:#9d7bff;--acc2:#22d3a6;--warn:#ff5c7a;--gold:#ffc542;--water:#4cc3ff;--nav:#151922ee;--strong:#c9b8ff}
+html[data-tema=claro]{--bg:#f3f4f8;--card:#ffffff;--card2:#eef0f5;--line:#e1e4ec;--txt:#171a23;--mut:#6b7385;--acc:#6a4cf5;--accL:#8b72ff;--acc2:#10b48a;--water:#1fa2e8;--nav:#ffffffee;--strong:#5b3fe0}
+html[data-tema=rosa]{--bg:#111113;--card:#1a1a1e;--card2:#25252b;--line:#33333b;--txt:#f4f1f4;--mut:#9d98a4;--acc:#ff4d97;--accL:#ff85b8;--acc2:#5ee6c8;--water:#7cc8ff;--nav:#1a1a1eee;--strong:#ffa6cb}
+html[data-tema=oceano]{--bg:#071218;--card:#0d1d26;--card2:#132a35;--line:#1d3a48;--txt:#e9f6fb;--mut:#86a3b0;--acc:#14a8e0;--accL:#4fd0ff;--acc2:#3ee0a8;--water:#5fd3ff;--nav:#0d1d26ee;--strong:#9fe3ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 html,body{margin:0;background:var(--bg);color:var(--txt);overscroll-behavior:none}
 body{padding:calc(env(safe-area-inset-top) + 16px) 16px 110px}
@@ -18,15 +21,15 @@ h2{font-size:17px;margin:0;font-weight:700}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 button{font:inherit;border:0;cursor:pointer;color:var(--txt);transition:transform .1s,opacity .2s}
 button:active{transform:scale(.96)}
-.btn{background:linear-gradient(135deg,var(--acc),#9d7bff);padding:15px 18px;border-radius:16px;font-weight:700;font-size:16px;width:100%;box-shadow:0 8px 24px #7c5cff40}
-.btn.green{background:linear-gradient(135deg,#16b88f,var(--acc2));box-shadow:0 8px 24px #22d3a640}
+.btn{background:linear-gradient(135deg,var(--acc),var(--accL));padding:15px 18px;border-radius:16px;font-weight:700;font-size:16px;width:100%;box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 25%,transparent)}
+.btn.green{background:linear-gradient(135deg,color-mix(in srgb,var(--acc2) 80%,#000),var(--acc2));box-shadow:0 8px 24px color-mix(in srgb,var(--acc2) 25%,transparent)}
 .btn.ghost{background:var(--card2);box-shadow:none;border:1px solid var(--line)}
 .icon{background:var(--card2);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:none}
 input{font:inherit;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;width:100%;outline:none}
 input:focus{border-color:var(--acc)}
 .row{display:flex;gap:10px;align-items:center}.grow{flex:1;min-width:0}
 .rut{display:flex;align-items:center;gap:14px}
-.rut .em{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#7c5cff33,#22d3a622)}
+.rut .em{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 20%,transparent),color-mix(in srgb,var(--acc2) 14%,transparent))}
 .pill{display:inline-block;background:var(--card2);color:var(--mut);border-radius:99px;padding:4px 10px;font-size:12px;margin:6px 4px 0 0}
 .ex{display:flex;align-items:center;gap:12px;padding:14px;background:var(--card2);border-radius:16px;margin-top:10px}
 .ex.done{opacity:.55}.ex .chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;flex:none}
@@ -42,11 +45,11 @@ input:focus{border-color:var(--acc)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
 .stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
-.tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;background:#151922ee;backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:6px;z-index:5}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;background:var(--nav);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:6px;z-index:5}
 .tabs button{flex:1;background:none;padding:10px 0;border-radius:16px;color:var(--mut);font-size:11px;font-weight:600}
 .tabs button i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
 .tabs button.on{background:var(--card2);color:var(--txt)}
-.timer{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);background:linear-gradient(135deg,var(--acc),#9d7bff);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:6;box-shadow:0 10px 30px #0008}
+.timer{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);background:linear-gradient(135deg,var(--acc),var(--accL));border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:6;box-shadow:0 10px 30px #0008}
 .timer b{font-size:26px;font-variant-numeric:tabular-nums}.timer button{background:#ffffff26;border-radius:12px;padding:8px 12px;font-weight:700}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chips button{background:var(--card2);border-radius:99px;padding:8px 14px;font-size:14px}
@@ -59,21 +62,29 @@ svg text{fill:var(--mut);font-size:10px}
 .msg{max-width:85%;padding:12px 14px;border-radius:18px;margin:8px 0;line-height:1.45;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
 .msg.u{background:var(--acc);margin-left:auto;border-bottom-right-radius:6px}
 .msg.a{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
-.msg.a b{color:#c9b8ff}
+.msg.a b{color:var(--strong)}
 .dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mut);margin:0 2px;animation:bl 1s infinite}
 .dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
 @keyframes bl{50%{opacity:.2}}
 .composer{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);display:flex;gap:8px;z-index:4}
-.composer input{border-radius:18px;background:#1c2230f2;backdrop-filter:blur(10px)}
+.composer input{border-radius:18px;background:color-mix(in srgb,var(--card2) 95%,transparent);backdrop-filter:blur(10px)}
 .ring{position:relative;width:150px;height:150px;margin:0 auto}
 .ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
 .bar{height:8px;background:var(--card2);border-radius:9px;overflow:hidden;margin-top:6px}.bar div{height:100%;border-radius:9px;transition:width .4s}
 .opt{display:block;width:100%;text-align:left;background:var(--card2);border:2px solid transparent;border-radius:16px;padding:13px 14px;margin-top:8px}
-.opt.on{border-color:var(--acc);background:#7c5cff22}.opt small{display:block;color:var(--mut);margin-top:2px}
+.opt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}.opt small{display:block;color:var(--mut);margin-top:2px}
 .sheet{max-height:88vh;overflow:auto}
+.vaso{flex:1;max-width:36px;cursor:pointer;transition:transform .15s}.vaso:active{transform:scale(.88)}
+.vaso.ll{filter:drop-shadow(0 3px 6px color-mix(in srgb,var(--water) 40%,transparent))}
+.ola{animation:ola 2.4s linear infinite}.ola2{animation:ola 3.6s linear infinite reverse}
+@keyframes ola{from{transform:translateX(0)}to{transform:translateX(45px)}}
+.vaso .ola{animation:olaS 1.6s linear infinite}@keyframes olaS{from{transform:translateX(0)}to{transform:translateX(20px)}}
+html[data-tema=claro] .btn.ghost{color:var(--txt)}
+html[data-tema=claro] .tabs button.on{color:var(--acc)}
 </style>
 </head>
 <body>
+<script>document.documentElement.dataset.tema=localStorage.getItem("tema")||"oscuro"</script>
 <div id="app"></div>
 <div id="timer"></div>
 <div id="modal"></div>
@@ -196,10 +207,10 @@ function grafica(e){
   const W=320,H=150,P=24,vs=pts.map(p=>p[1]),mn=Math.min(...vs),mx=Math.max(...vs),rg=mx-mn||1;
   const xy=pts.map((p,i)=>[P+i*(W-2*P)/(pts.length-1),H-P-(p[1]-mn)/rg*(H-2*P)]);
   const line=xy.map(p=>p.join(',')).join(' ');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7c5cff" stop-opacity=".45"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></linearGradient></defs>
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".45"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
   <polygon points="${P},${H-P} ${line} ${xy[xy.length-1][0]},${H-P}" fill="url(#g)"/>
-  <polyline points="${line}" fill="none" stroke="#9d7bff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-  ${xy.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${vs[i]===mx?'#ffc542':'#22d3a6'}"/><text x="${p[0]}" y="${p[1]-9}" text-anchor="middle">${vs[i]}</text>`).join('')}
+  <polyline points="${line}" fill="none" stroke="var(--accL)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  ${xy.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${vs[i]===mx?'var(--gold)':'var(--acc2)'}"/><text x="${p[0]}" y="${p[1]-9}" text-anchor="middle">${vs[i]}</text>`).join('')}
   <text x="${P}" y="${H-6}">${fmtF(pts[0][0])}</text><text x="${W-P}" y="${H-6}" text-anchor="end">${fmtF(pts[pts.length-1][0])}</text></svg>`;
 }
 
@@ -219,6 +230,9 @@ function vProgreso(){
 
 function vAjustes(){
   return `<h1>Ajustes</h1><div class="sub">Tus datos se guardan solo en este celular</div>
+  <div class="card"><h2>🎨 Tema</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">${TEMAS.map(([k,nm,bg,cd,ac,a2])=>`<button onclick="ponerTema('${k}')" style="background:${bg};border:2px solid ${(localStorage.getItem('tema')||'oscuro')===k?ac:'transparent'};border-radius:18px;padding:12px;text-align:left">
+    <div style="background:${cd};border-radius:10px;padding:8px;display:flex;gap:6px;align-items:center"><span style="width:18px;height:18px;border-radius:50%;background:${ac}"></span><span style="width:18px;height:18px;border-radius:50%;background:${a2}"></span><span style="flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,${ac},${a2})"></span></div>
+    <div style="color:${k==='claro'?'#171a23':'#eef1f7'};font-weight:700;font-size:14px;margin-top:8px">${nm}</div></button>`).join('')}</div></div>
   <div class="card"><h2>⏱️ Descanso entre series</h2><div class="mut">Se inicia solo al guardar una serie</div>
   <div class="chips">${[0,60,90,120,180].map(s=>`<button class="${db.descanso===s?'on':''}" onclick="db.descanso=${s};save();render()">${s?(s>=60?s/60+' min':s+'s').replace('.5 min',':30 min'):'Apagado'}</button>`).join('')}</div></div>
   <div class="card"><div class="row"><div class="grow"><h2>💊 Registrar creatina</h2><div class="mut">Muestra el recordatorio diario en Nutrición y en el widget</div></div>
@@ -379,7 +393,7 @@ function vPerfil(){
   <div class="card"><h2>Actividad diaria</h2><div class="mut">Sin contar el gym</div>${ACT.map((a,i)=>`<button class="opt ${P.act===i?'on':''}" onclick="P.act=${i};render()"><b>${a[0]}</b><small>${a[1]}</small></button>`).join('')}</div>
   <div class="card"><h2>¿Cuántos días entrenas por semana?</h2><div class="chips">${[0,1,2,3,4,5,6,7].map(d=>`<button class="${P.dias===d?'on':''}" style="min-width:44px" onclick="P.dias=${d};render()">${d}</button>`).join('')}</div></div>
   <div class="card"><h2>Objetivo</h2>${Object.entries(OBJ).map(([k,o])=>`<button class="opt ${P.obj===k?'on':''}" onclick="P.obj='${k}';render()"><b>${o.e} ${o.n}</b><small>${o.d}</small></button>`).join('')}</div>
-  <div class="card" style="background:linear-gradient(135deg,#7c5cff26,#22d3a614)"><div class="mut">Tu meta diaria estimada</div>
+  <div class="card" style="background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 15%,transparent),color-mix(in srgb,var(--acc2) 8%,transparent))"><div class="mut">Tu meta diaria estimada</div>
    <div style="font-size:40px;font-weight:800">${m.kcal} <span style="font-size:16px;color:var(--mut)">kcal</span></div>
    <div class="row" style="margin-top:6px"><div><b style="color:#ff7a9a">${m.p} g</b><div class="mut">Proteína</div></div><div><b style="color:#ffc542">${m.c} g</b><div class="mut">Carbos</div></div><div><b style="color:#22d3a6">${m.g} g</b><div class="mut">Grasa</div></div></div>
    <div class="mut" style="margin-top:10px;font-size:12px">Metabolismo basal ${m.bmr} kcal (fórmula Mifflin-St Jeor) × factor de actividad ${m.fac.toFixed(2)} = gasto diario ${m.tdee} kcal. Es una estimación: ajústala según cómo cambie tu peso en 2–3 semanas.</div></div>
@@ -396,9 +410,9 @@ function vNutricion(){
   const hoyC=db.comidas.map((c,k)=>({...c,k})).filter(c=>c.fecha===hoy());
   const pz=db.pesos.slice(-8);
   return `<div class="row"><div class="grow"><h1>Nutrición 🥗</h1><div class="sub" style="margin:0">${OBJ[db.perfil.obj].e} ${OBJ[db.perfil.obj].n}</div></div><button class="icon" onclick="go('perfil')">👤</button></div>
-  <div class="card" style="margin-top:14px"><div class="ring"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="#1c2230" stroke-width="12"/>
-   <circle cx="75" cy="75" r="${R}" fill="none" stroke="${rest<0?'#ff5c7a':'url(#rg)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-pct)}" transform="rotate(-90 75 75)" style="transition:stroke-dashoffset .5s"/>
-   <defs><linearGradient id="rg"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3a6"/></linearGradient></defs></svg>
+  <div class="card" style="margin-top:14px"><div class="ring"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="var(--card2)" stroke-width="12"/>
+   <circle cx="75" cy="75" r="${R}" fill="none" stroke="${rest<0?'var(--warn)':'url(#rg)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-pct)}" transform="rotate(-90 75 75)" style="transition:stroke-dashoffset .5s"/>
+   <defs><linearGradient id="rg"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="var(--acc2)"/></linearGradient></defs></svg>
    <div class="c"><div><div style="font-size:30px;font-weight:800">${Math.abs(Math.round(rest))}</div><div class="mut">${rest<0?'kcal de más':'kcal restantes'}</div></div></div></div>
    <div class="row" style="justify-content:space-around;text-align:center;margin:8px 0 14px"><div><b>${m.kcal}</b><div class="mut">meta</div></div><div><b>${Math.round(t.kcal)}</b><div class="mut">consumidas</div></div></div>
    <div class="row" style="gap:14px">${bar('Proteína',t.p,m.p,'#ff7a9a')}${bar('Carbos',t.c,m.c,'#ffc542')}${bar('Grasa',t.g,m.g,'#22d3a6')}</div></div>
@@ -600,13 +614,30 @@ function limpiarDB(d){
 const metaAgua=()=>Math.max(8,Math.round(((db.perfil&&db.perfil.peso)||70)*35/250));
 function rachaCrea(){let n=0;const d=new Date();if(!db.crea[hoy()])d.setDate(d.getDate()-1);
   for(;;){const f=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!db.crea[f])break;n++;d.setDate(d.getDate()-1)}return n}
-function tarjetaAgua(){const a=db.agua[hoy()]||0,m=metaAgua(),c=!!db.crea[hoy()],r=rachaCrea();
-  return `<div class="card"><div class="row"><h2 class="grow">💧 Agua</h2><span class="mut">${a}/${m} vasos · ${(a*0.25).toFixed(2).replace(/\.?0+$/,'')} L</span></div>
-  <div style="display:flex;gap:5px;margin:12px 0">${Array.from({length:Math.max(m,a)},(_,i)=>`<div onclick="db.agua[hoy()]=${i<a?i:i+1};save();render()" style="flex:1;max-width:34px;height:38px;border-radius:6px 6px 10px 10px;border:2px solid ${i<a?'#4cc3ff':'var(--line)'};background:${i<a?'linear-gradient(#4cc3ff55,#4cc3ffcc)':'none'};cursor:pointer"></div>`).join('')}</div>
-  <div class="row"><button class="btn ghost" style="padding:10px" onclick="db.agua[hoy()]=Math.max(0,${a}-1);save();render()">− vaso</button><button class="btn" style="padding:10px;background:linear-gradient(135deg,#2a9df4,#4cc3ff);box-shadow:none" onclick="db.agua[hoy()]=${a}+1;save();vib(20);render()">＋ vaso (250 ml)</button></div>
+function vasoSVG(lleno,i){return `<svg viewBox="0 0 40 52" class="vaso ${lleno?'ll':''}" onclick="db.agua[hoy()]=${lleno?i:i+1};save();vib(15);render()">
+  <defs><clipPath id="vc${i}"><path d="M6 6 L34 6 L30 47 Q30 49 28 49 L12 49 Q10 49 10 47 Z"/></clipPath></defs>
+  <g clip-path="url(#vc${i})">${lleno?`<rect x="0" y="14" width="40" height="40" fill="var(--water)" opacity=".85"/><path class="ola" d="M-20 15 Q-10 11 0 15 T20 15 T40 15 T60 15 V20 H-20Z" fill="var(--water)"/>`:''}</g>
+  <path d="M6 6 L34 6 L30 47 Q30 49 28 49 L12 49 Q10 49 10 47 Z" fill="none" stroke="${lleno?'var(--water)':'var(--line)'}" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M10 11 L12 40" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/></svg>`}
+function tarjetaAgua(){const a=db.agua[hoy()]||0,m=metaAgua(),c=!!db.crea[hoy()],r=rachaCrea(),pct=Math.min(1,a/m),L=(a*0.25).toFixed(2).replace(/\.?0+$/,'');
+  const nivel=96-pct*84;
+  return `<div class="card"><div class="row" style="gap:16px;align-items:center">
+   <svg viewBox="0 0 90 110" width="92" height="112" style="flex:none">
+    <defs><clipPath id="bot"><path d="M28 6 h34 v10 q0 4 4 8 q12 12 12 28 v44 q0 12 -12 12 h-42 q-12 0 -12 -12 v-44 q0 -16 12 -28 q4 -4 4 -8z"/></clipPath>
+    <linearGradient id="agG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--water)" stop-opacity=".95"/><stop offset="1" stop-color="var(--water)" stop-opacity=".55"/></linearGradient></defs>
+    <g clip-path="url(#bot)"><rect x="0" y="0" width="90" height="110" fill="var(--card2)"/>
+     <g style="transform:translateY(${nivel}px);transition:transform .8s cubic-bezier(.3,1.4,.5,1)"><path class="ola2" d="M-90 0 Q-67 -6 -45 0 T0 0 T45 0 T90 0 T135 0 T180 0 V120 H-90Z" fill="url(#agG)"/><path class="ola" d="M-90 3 Q-67 -2 -45 3 T0 3 T45 3 T90 3 T135 3 T180 3 V120 H-90Z" fill="var(--water)" opacity=".5"/></g></g>
+    <path d="M28 6 h34 v10 q0 4 4 8 q12 12 12 28 v44 q0 12 -12 12 h-42 q-12 0 -12 -12 v-44 q0 -16 12 -28 q4 -4 4 -8z" fill="none" stroke="var(--water)" stroke-opacity=".7" stroke-width="2.5"/>
+    <rect x="26" y="2" width="38" height="7" rx="3" fill="var(--water)" opacity=".9"/>
+    <text x="45" y="72" text-anchor="middle" style="fill:var(--txt);font-size:17px;font-weight:800">${Math.round(pct*100)}%</text></svg>
+   <div class="grow"><h2>💧 Agua</h2><div style="font-size:28px;font-weight:800;margin-top:4px">${L} <span class="mut" style="font-size:15px;font-weight:600">/ ${m*0.25} L</span></div>
+    <div class="mut">${a} de ${m} vasos${a>=m?' · <b style="color:var(--acc2)">¡Meta cumplida! 🎉</b>':''}</div></div></div>
+  <div style="display:flex;gap:4px;margin:14px 0 12px">${Array.from({length:Math.max(m,a)},(_,i)=>vasoSVG(i<a,i)).join('')}</div>
+  <div class="row"><button class="btn ghost" style="padding:10px;flex:0 0 76px" onclick="db.agua[hoy()]=Math.max(0,${a}-1);save();render()">−</button><button class="btn" style="padding:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--water) 75%,#000),var(--water));box-shadow:0 8px 20px color-mix(in srgb,var(--water) 30%,transparent)" onclick="db.agua[hoy()]=${a}+1;save();vib(20);render()">＋ Vaso de 250 ml</button></div>
   ${db.creaOn?`<div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><div class="grow"><h2>💊 Creatina</h2><div class="mut">${c?'Tomada hoy ✓':'Pendiente hoy (3–5 g)'}${r>1?` · 🔥 ${r} días seguidos`:''}</div></div>
    <button class="icon" style="width:auto;padding:0 16px;background:${c?'var(--acc2)':'var(--acc)'};color:${c?'#000':'#fff'};font-weight:700" onclick="if(db.crea[hoy()])delete db.crea[hoy()];else db.crea[hoy()]=true;save();vib(30);render()">${c?'✓ Tomada':'Marcar'}</button></div>`:''}</div>`;
 }
+
 // ===== Widget (sincronización) =====
 const WB=(()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;return (C.Plugins&&C.Plugins.WidgetBridge)||C.registerPlugin('WidgetBridge')})();
 async function leerWidget(){if(!WB)return false;try{const {data}=await WB.get();const w=JSON.parse(data||'{}');
@@ -620,6 +651,10 @@ window.syncWidget=()=>{if(!WB)return;clearTimeout(_wt);_wt=setTimeout(async()=>{
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){if(await leerWidget())render();syncWidget()}});
 try{db=limpiarDB(db);localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
 leerWidget().then(ch=>{if(ch)render();syncWidget()});
+// ===== Temas =====
+const TEMAS=[['oscuro','Oscuro morado','#0b0d12','#1c2230','#7c5cff','#22d3a6'],['claro','Claro','#f3f4f8','#ffffff','#6a4cf5','#10b48a'],['rosa','Grafito rosa','#111113','#25252b','#ff4d97','#5ee6c8'],['oceano','Océano','#071218','#132a35','#14a8e0','#3ee0a8']];
+function ponerTema(k){localStorage.setItem('tema',k);document.documentElement.dataset.tema=k;const t=TEMAS.find(x=>x[0]===k);document.querySelector('meta[name=theme-color]').content=t[2];vib(15);render()}
+(()=>{const t=TEMAS.find(x=>x[0]===(localStorage.getItem('tema')||'oscuro'));if(t)document.querySelector('meta[name=theme-color]').content=t[2]})();
 render();
 </script>
 </body>

@@ -53,6 +53,7 @@ public class NutriWidget extends AppWidgetProvider {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = m.getAppWidgetIds(new ComponentName(c, NutriWidget.class));
         for (int id : ids) pintar(c, m, id);
+        NutriSimple.refrescar(c);
     }
 
     @Override

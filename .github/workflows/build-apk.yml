@@ -25,7 +25,7 @@ jobs:
           python3 - <<'EOF'
           p='android/app/src/main/AndroidManifest.xml'
           s=open(p).read()
-          r='<receiver android:name=".NutriWidget" android:exported="true" android:label="Entrenos · Nutrición"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_nutri_info"/></receiver>'
+          r='<receiver android:name=".NutriWidget" android:exported="true" android:label="Entrenos · Nutrición"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_nutri_info"/></receiver><receiver android:name=".NutriSimple" android:exported="true" android:label="Entrenos · Calorías"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_simple_info"/></receiver>'
           s=s.replace('</application>',r+'</application>')
           s=s.replace('android:allowBackup="true"','android:allowBackup="false"')
           open(p,'w').write(s)
