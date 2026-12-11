@@ -77,6 +77,7 @@ svg text{fill:var(--mut);font-size:10px}
   <button data-t="coach" onclick="go('coach')"><i>🤖</i>Coach</button>
   <button data-t="ajustes" onclick="go('ajustes')"><i>⚙️</i>Ajustes</button>
 </nav>
+<script src="ejercicios.js"></script>
 <script>
 const KEY='entrenos-v2';
 const EMOJIS=['💪','🦵','🏋️','🔥','🤸','🏃','⚡','🎯'];
@@ -144,7 +145,7 @@ function vRutina(){
       <div class="grow"><b>${esc(e)}</b><div class="mut">${d?`${nh} series hoy`:u?`Última vez: ${u.peso} kg × ${u.reps}`:'Sin registros aún'}</div></div>
       ${S.edit?`<button class="x" style="color:var(--warn)" onclick="borrarEj(${i})">🗑</button>`:'<span class="mut">›</span>'}</div>`;
   });
-  o+=`<div class="row" style="margin-top:12px"><input id="nuevoEj" placeholder="Agregar ejercicio…" onkeydown="event.key==='Enter'&&addEj()"><button class="icon" style="background:var(--acc)" onclick="addEj()">＋</button></div></div>`;
+  o+=`<div class="row" style="margin-top:12px"><input id="nuevoEj" placeholder="Buscar ejercicio… (ej. press, curl, sentadilla)" autocomplete="off" oninput="sugerir(this.value)" onkeydown="event.key==='Enter'&&addEj()"><button class="icon" style="background:var(--acc)" onclick="addEj()">＋</button></div><div id="sug"></div></div>`;
   if(S.edit)o+=`<button class="btn ghost" style="color:var(--warn)" onclick="borrarRut()">Eliminar rutina</button>`;
   return o;
 }
@@ -230,7 +231,21 @@ function tick(){const left=Math.ceil((T.end-Date.now())/1000);
   $('#timer').innerHTML=`<div class="timer"><span style="font-size:22px">⏱️</span><div class="grow"><div style="font-size:12px;opacity:.8">Descanso</div><b>${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b></div>
   <button onclick="T.end+=15000">+15s</button><button onclick="T.end=0">Saltar</button></div>`}
 function borrarReg(k){db.registros.splice(k,1);save();render()}
-function addEj(){const v=$('#nuevoEj').value.trim();if(!v)return;rut(S.rut).ejercicios.push(v);save();render();setTimeout(()=>$('#nuevoEj')?.focus(),0)}
+function addEj(nombre){const v=(nombre||$('#nuevoEj').value).trim();if(!v)return;const a=rut(S.rut).ejercicios;
+  if(a.includes(v)){vib(80);return}a.push(v);save();vib(20);render();setTimeout(()=>$('#nuevoEj')?.focus(),0)}
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const CAT=(typeof CATALOGO!=='undefined'?CATALOGO:[]).map(c=>({n:c[0],g:c[1],e:c[2],s:c[3],k:norm(c.join(' '))}));
+function sugerir(q){
+  const box=$('#sug');const ws=norm(q).split(/\s+/).filter(Boolean);
+  if(!ws.length){box.innerHTML='';return}
+  const ya=rut(S.rut).ejercicios;
+  const res=CAT.filter(c=>ws.every(w=>c.k.includes(w))&&!ya.includes(c.n))
+    .map(c=>({...c,sc:(norm(c.n).startsWith(ws[0])?0:norm(c.n).includes(ws[0])?1:2)})).sort((a,b)=>a.sc-b.sc||a.n.length-b.n.length).slice(0,8);
+  const hl=t=>{let h=esc(t);ws.forEach(w=>{const i=norm(h).indexOf(w);if(i>=0&&!h.slice(0,i+w.length).includes('<'))h=h.slice(0,i)+'<b style="color:var(--acc2)">'+h.slice(i,i+w.length)+'</b>'+h.slice(i+w.length)});return h};
+  box.innerHTML=res.map((c,i)=>`<div class="ex" style="padding:11px 14px" onclick="addEj(CAT_RES[${i}])"><div class="grow"><div>${hl(c.n)}</div><div class="mut">${esc(c.g)} · ${esc(c.e)}</div></div><span style="color:var(--acc);font-size:20px">＋</span></div>`).join('')
+    +(res.length?'':`<div class="mut" style="padding:12px 4px">No está en el catálogo. Toca ＋ para agregar "<b>${esc(q)}</b>" tal cual.</div>`);
+  window.CAT_RES=res.map(c=>c.n);
+}
 function mover(i,d){const a=rut(S.rut).ejercicios,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
 function borrarEj(i){confirmar('¿Quitar este ejercicio de la rutina?','Tu historial se conserva.',()=>{rut(S.rut).ejercicios.splice(i,1);save();render()})}
 function borrarRut(){confirmar('¿Eliminar esta rutina?','Tu historial se conserva.',()=>{db.rutinas=db.rutinas.filter(r=>r.id!==S.rut);save();go('inicio')})}
