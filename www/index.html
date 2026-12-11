@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>Entrenos</title>
+<style>
+:root{--bg:#0b0d12;--card:#151922;--card2:#1c2230;--line:#262d3d;--txt:#eef1f7;--mut:#8a93a8;--acc:#7c5cff;--acc2:#22d3a6;--warn:#ff5c7a;--gold:#ffc542}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--txt);overscroll-behavior:none}
+body{padding:calc(env(safe-area-inset-top) + 16px) 16px 110px}
+h1{font-size:28px;margin:4px 0 2px;font-weight:800;letter-spacing:-.5px}
+h2{font-size:17px;margin:0;font-weight:700}
+.sub{color:var(--mut);font-size:14px;margin-bottom:18px}
+.mut{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+button{font:inherit;border:0;cursor:pointer;color:var(--txt);transition:transform .1s,opacity .2s}
+button:active{transform:scale(.96)}
+.btn{background:linear-gradient(135deg,var(--acc),#9d7bff);padding:15px 18px;border-radius:16px;font-weight:700;font-size:16px;width:100%;box-shadow:0 8px 24px #7c5cff40}
+.btn.green{background:linear-gradient(135deg,#16b88f,var(--acc2));box-shadow:0 8px 24px #22d3a640}
+.btn.ghost{background:var(--card2);box-shadow:none;border:1px solid var(--line)}
+.icon{background:var(--card2);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:none}
+input{font:inherit;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;width:100%;outline:none}
+input:focus{border-color:var(--acc)}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1;min-width:0}
+.rut{display:flex;align-items:center;gap:14px}
+.rut .em{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#7c5cff33,#22d3a622)}
+.pill{display:inline-block;background:var(--card2);color:var(--mut);border-radius:99px;padding:4px 10px;font-size:12px;margin:6px 4px 0 0}
+.ex{display:flex;align-items:center;gap:12px;padding:14px;background:var(--card2);border-radius:16px;margin-top:10px}
+.ex.done{opacity:.55}.ex .chk{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;flex:none}
+.ex.done .chk{background:var(--acc2);border-color:var(--acc2);color:#000}
+.stepper{background:var(--card2);border-radius:18px;padding:12px;text-align:center;flex:1}
+.stepper .lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+.stepper .val{font-size:38px;font-weight:800;margin:4px 0;background:none;border:0;width:100%;text-align:center;padding:0}
+.stepper .ctr{display:flex;gap:8px}.stepper .ctr button{flex:1;background:var(--card);border-radius:12px;padding:12px;font-size:22px;font-weight:700}
+.set{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.set:last-child{border:0}.set .n{width:30px;height:30px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--mut)}
+.pr{color:var(--gold);font-size:12px;font-weight:700}
+.x{background:none;color:var(--mut);font-size:18px;padding:4px 8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
+.stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
+.tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;background:#151922ee;backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:6px;z-index:5}
+.tabs button{flex:1;background:none;padding:10px 0;border-radius:16px;color:var(--mut);font-size:12px;font-weight:600}
+.tabs button i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
+.tabs button.on{background:var(--card2);color:var(--txt)}
+.timer{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);background:linear-gradient(135deg,var(--acc),#9d7bff);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:6;box-shadow:0 10px 30px #0008;animation:in .2s}
+.timer b{font-size:26px;font-variant-numeric:tabular-nums}.timer button{background:#ffffff26;border-radius:12px;padding:8px 12px;font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips button{background:var(--card2);border-radius:99px;padding:8px 14px;font-size:14px}
+.chips button.on{background:var(--acc)}
+.empty{text-align:center;padding:30px 10px;color:var(--mut)}.empty div{font-size:44px;margin-bottom:8px}
+svg text{fill:var(--mut);font-size:10px}
+.back{background:none;color:var(--mut);padding:0;margin-bottom:10px;font-size:15px}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;z-index:10;animation:in .2s}
+.sheet{background:var(--card);width:100%;border-radius:26px 26px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px);border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="timer"></div>
+<div id="modal"></div>
+<nav class="tabs">
+  <button data-t="inicio" onclick="go('inicio')"><i>🏠</i>Inicio</button>
+  <button data-t="progreso" onclick="go('progreso')"><i>📈</i>Progreso</button>
+  <button data-t="ajustes" onclick="go('ajustes')"><i>⚙️</i>Ajustes</button>
+</nav>
+<script>
+const KEY='entrenos-v2';
+const EMOJIS=['💪','🦵','🏋️','🔥','🤸','🏃','⚡','🎯'];
+let db=JSON.parse(localStorage.getItem(KEY)||'null');
+if(!db){db={rutinas:[
+  {id:1,nombre:'Pecho y tríceps',emoji:'💪',ejercicios:['Press banca','Press inclinado mancuernas','Aperturas','Fondos','Extensión de tríceps']},
+  {id:2,nombre:'Espalda y bíceps',emoji:'🏋️',ejercicios:['Dominadas','Remo con barra','Jalón al pecho','Curl con barra']},
+  {id:3,nombre:'Pierna',emoji:'🦵',ejercicios:['Sentadilla','Prensa','Peso muerto rumano','Extensión de cuádriceps','Pantorrilla']}],
+  registros:[],descanso:90};}
+let S={view:'inicio',rut:null,ej:null,edit:false,chartEj:null};
+let T={end:0,iv:null};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtF=f=>{const [y,m,d]=f.split('-');return d+'/'+m};
+const vib=ms=>navigator.vibrate&&navigator.vibrate(ms);
+const rut=id=>db.rutinas.find(r=>r.id===id);
+const regs=ej=>db.registros.filter(r=>r.ej===ej);
+const ultimo=ej=>{const r=regs(ej);return r[r.length-1]};
+const record=ej=>Math.max(0,...regs(ej).map(r=>r.peso));
+const hechoHoy=ej=>db.registros.some(r=>r.ej===ej&&r.fecha===hoy());
+function go(v,extra={}){S={...S,view:v,...extra};window.scrollTo(0,0);render()}
+
+function render(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio'].includes(S.view))));
+  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes})[S.view]();
+}
+
+function vInicio(){
+  const dias=new Set(db.registros.map(r=>r.fecha));
+  const semana=[...dias].filter(f=>(Date.now()-new Date(f))/864e5<7).length;
+  const h=new Date().getHours();
+  let o=`<h1>${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} 👋</h1><div class="sub">¿Qué toca entrenar hoy?</div>
+  <div class="stats"><div class="stat"><b>${semana}</b><span>días esta semana</span></div>
+  <div class="stat"><b>${dias.size}</b><span>entrenos totales</span></div>
+  <div class="stat"><b>${db.registros.length}</b><span>series</span></div></div>`;
+  db.rutinas.forEach(r=>{
+    const n=r.ejercicios.filter(hechoHoy).length;
+    o+=`<div class="card rut" onclick="go('rutina',{rut:${r.id},edit:false})"><div class="em">${r.emoji}</div>
+    <div class="grow"><h2>${esc(r.nombre)}</h2><div class="mut">${r.ejercicios.length} ejercicios${n?` · <span style="color:var(--acc2)">${n} hechos hoy</span>`:''}</div></div><span class="mut" style="font-size:22px">›</span></div>`;
+  });
+  o+=`<button class="btn ghost" onclick="nuevaRutina()">＋ Nueva rutina</button>`;
+  return o;
+}
+
+function vRutina(){
+  const r=rut(S.rut);if(!r)return go('inicio');
+  const done=r.ejercicios.filter(hechoHoy).length,tot=r.ejercicios.length;
+  let o=`<button class="back" onclick="go('inicio')">‹ Rutinas</button>
+  <div class="row"><div class="grow"><h1>${r.emoji} ${esc(r.nombre)}</h1></div><button class="icon" onclick="S.edit=!S.edit;render()">${S.edit?'✓':'✏️'}</button></div>
+  <div class="sub">${done}/${tot} ejercicios completados hoy</div>
+  <div style="height:8px;background:var(--card2);border-radius:9px;overflow:hidden;margin-bottom:14px"><div style="height:100%;width:${tot?done/tot*100:0}%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s"></div></div>`;
+  if(S.edit){
+    o+=`<div class="card"><div class="mut">Nombre</div><input value="${esc(r.nombre)}" onchange="rut(${r.id}).nombre=this.value;save()">
+    <div class="chips">${EMOJIS.map(e=>`<button class="${e===r.emoji?'on':''}" onclick="rut(${r.id}).emoji='${e}';save();render()">${e}</button>`).join('')}</div></div>`;
+  }
+  o+='<div class="card" style="padding:6px 12px 14px">';
+  if(!tot)o+='<div class="empty"><div>📝</div>Agrega tu primer ejercicio</div>';
+  r.ejercicios.forEach((e,i)=>{
+    const u=ultimo(e),d=hechoHoy(e),nh=db.registros.filter(x=>x.ej===e&&x.fecha===hoy()).length;
+    o+=`<div class="ex ${d?'done':''}" ${S.edit?'':`onclick="go('ejercicio',{ej:${i}})"`}>
+      ${S.edit?`<div class="row" style="flex-direction:column;gap:2px"><button class="x" onclick="mover(${i},-1)">▲</button><button class="x" onclick="mover(${i},1)">▼</button></div>`:`<div class="chk">${d?'✓':''}</div>`}
+      <div class="grow"><b>${esc(e)}</b><div class="mut">${d?`${nh} series hoy`:u?`Última vez: ${u.peso} kg × ${u.reps}`:'Sin registros aún'}</div></div>
+      ${S.edit?`<button class="x" style="color:var(--warn)" onclick="borrarEj(${i})">🗑</button>`:'<span class="mut">›</span>'}</div>`;
+  });
+  o+=`<div class="row" style="margin-top:12px"><input id="nuevoEj" placeholder="Agregar ejercicio…" onkeydown="event.key==='Enter'&&addEj()"><button class="icon" style="background:var(--acc)" onclick="addEj()">＋</button></div></div>`;
+  if(S.edit)o+=`<button class="btn ghost" style="color:var(--warn)" onclick="borrarRut()">Eliminar rutina</button>`;
+  return o;
+}
+
+function vEjercicio(){
+  const r=rut(S.rut),e=r.ejercicios[S.ej],u=ultimo(e),pr=record(e);
+  const hoyS=db.registros.map((x,k)=>({...x,k})).filter(x=>x.ej===e&&x.fecha===hoy());
+  const prev=regs(e).filter(x=>x.fecha!==hoy());
+  const ultFecha=prev.length?prev[prev.length-1].fecha:null;
+  const ultSes=ultFecha?prev.filter(x=>x.fecha===ultFecha):[];
+  const sig=r.ejercicios[S.ej+1];
+  if(S.peso==null){S.peso=u?u.peso:20;S.reps=u?u.reps:10}
+  return `<button class="back" onclick="S.peso=null;go('rutina')">‹ ${esc(r.nombre)}</button>
+  <h1>${esc(e)}</h1><div class="sub">${pr?`🏆 Récord: ${pr} kg`:'Primera vez, ¡a darle!'}</div>
+  <div class="card">
+    <div class="row" style="gap:10px">
+      <div class="stepper"><div class="lbl">Peso kg</div><input class="val" type="number" inputmode="decimal" value="${S.peso}" onchange="S.peso=+this.value">
+        <div class="ctr"><button onclick="paso('peso',-2.5)">−</button><button onclick="paso('peso',2.5)">+</button></div></div>
+      <div class="stepper"><div class="lbl">Reps</div><input class="val" type="number" inputmode="numeric" value="${S.reps}" onchange="S.reps=+this.value">
+        <div class="ctr"><button onclick="paso('reps',-1)">−</button><button onclick="paso('reps',1)">+</button></div></div>
+    </div>
+    <button class="btn green" style="margin-top:14px" onclick="addSerie()">✓ Guardar serie ${hoyS.length+1}</button>
+  </div>
+  <div class="card"><div class="row"><h2 class="grow">Hoy</h2><span class="mut">${hoyS.reduce((a,x)=>a+x.peso*x.reps,0)} kg volumen</span></div>
+    ${hoyS.length?hoyS.map((x,n)=>`<div class="set"><div class="n">${n+1}</div><div class="grow"><b>${x.peso} kg</b> × ${x.reps} reps ${x.pr?'<span class="pr">🏆 RÉCORD</span>':''}</div><button class="x" onclick="borrarReg(${x.k})">✕</button></div>`).join(''):'<div class="mut" style="padding:10px 0">Aún no registras series hoy</div>'}
+  </div>
+  ${ultSes.length?`<div class="card"><h2>Última sesión <span class="mut">· ${fmtF(ultFecha)}</span></h2>${ultSes.map((x,n)=>`<div class="set"><div class="n">${n+1}</div><div class="grow">${x.peso} kg × ${x.reps}</div></div>`).join('')}</div>`:''}
+  ${prev.length>1||hoyS.length&&prev.length?`<div class="card"><h2>Progreso</h2>${grafica(e)}</div>`:''}
+  ${sig?`<button class="btn ghost" onclick="S.peso=null;go('ejercicio',{ej:${S.ej+1}})">Siguiente: ${esc(sig)} ›</button>`:''}`;
+}
+
+function grafica(e){
+  const por={};regs(e).forEach(r=>{por[r.fecha]=Math.max(por[r.fecha]||0,r.peso)});
+  const pts=Object.entries(por).sort().slice(-12);if(pts.length<2)return '<div class="mut">Necesitas al menos 2 días registrados</div>';
+  const W=320,H=150,P=24,vs=pts.map(p=>p[1]),mn=Math.min(...vs),mx=Math.max(...vs),rg=mx-mn||1;
+  const xy=pts.map((p,i)=>[P+i*(W-2*P)/(pts.length-1),H-P-(p[1]-mn)/rg*(H-2*P)]);
+  const line=xy.map(p=>p.join(',')).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7c5cff" stop-opacity=".45"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></linearGradient></defs>
+  <polygon points="${P},${H-P} ${line} ${xy[xy.length-1][0]},${H-P}" fill="url(#g)"/>
+  <polyline points="${line}" fill="none" stroke="#9d7bff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  ${xy.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${vs[i]===mx?'#ffc542':'#22d3a6'}"/><text x="${p[0]}" y="${p[1]-9}" text-anchor="middle">${vs[i]}</text>`).join('')}
+  <text x="${P}" y="${H-6}">${fmtF(pts[0][0])}</text><text x="${W-P}" y="${H-6}" text-anchor="end">${fmtF(pts[pts.length-1][0])}</text></svg>`;
+}
+
+function vProgreso(){
+  const ejs=[...new Set(db.registros.map(r=>r.ej))];
+  if(!ejs.length)return '<h1>Progreso</h1><div class="empty"><div>📈</div>Cuando registres series aquí verás tu evolución</div>';
+  if(!S.chartEj||!ejs.includes(S.chartEj))S.chartEj=ejs[ejs.length-1];
+  const e=S.chartEj,rs=regs(e);
+  const dias=[...new Set(db.registros.map(r=>r.fecha))].sort().reverse().slice(0,8);
+  return `<h1>Progreso</h1><div class="sub">Tu evolución ejercicio por ejercicio</div>
+  <div class="chips" style="margin:0 0 12px">${ejs.map(x=>`<button class="${x===e?'on':''}" onclick="S.chartEj='${esc(x).replace(/'/g,"\\'")}';render()">${esc(x)}</button>`).join('')}</div>
+  <div class="stats"><div class="stat"><b>${record(e)}</b><span>récord kg</span></div><div class="stat"><b>${Math.max(...rs.map(r=>r.reps))}</b><span>máx reps</span></div><div class="stat"><b>${rs.length}</b><span>series</span></div></div>
+  <div class="card"><h2>Peso máximo por día</h2>${grafica(e)}</div>
+  <div class="card"><h2>Entrenos recientes</h2>${dias.map(f=>{const rr=db.registros.filter(r=>r.fecha===f);const ej=[...new Set(rr.map(r=>r.ej))];
+    return `<div class="set"><div class="n" style="width:auto;padding:0 8px">${fmtF(f)}</div><div class="grow"><b>${rr.length} series</b><div class="mut">${esc(ej.join(', '))}</div></div></div>`}).join('')}</div>`;
+}
+
+function vAjustes(){
+  return `<h1>Ajustes</h1><div class="sub">Tus datos se guardan solo en este celular</div>
+  <div class="card"><h2>⏱️ Descanso entre series</h2><div class="mut">Se inicia solo al guardar una serie</div>
+  <div class="chips">${[0,60,90,120,180].map(s=>`<button class="${db.descanso===s?'on':''}" onclick="db.descanso=${s};save();render()">${s?(s>=60?s/60+' min':s+'s').replace('.5 min',':30 min'):'Apagado'}</button>`).join('')}</div></div>
+  <div class="card"><h2>💾 Respaldo</h2><div class="mut" style="margin-bottom:12px">Guarda una copia por si cambias de celular</div>
+  <button class="btn" onclick="exportar()">Exportar respaldo</button>
+  <label class="btn ghost" style="display:block;text-align:center;margin-top:10px">Importar respaldo<input type="file" accept=".json,application/json" hidden onchange="importar(this)"></label></div>
+  <div class="mut" style="text-align:center">Entrenos v2</div>`;
+}
+
+// acciones
+function paso(k,d){S[k]=Math.max(0,Math.round(((+S[k]||0)+d)*10)/10);vib(10);render()}
+function addSerie(){
+  const e=rut(S.rut).ejercicios[S.ej],p=+S.peso,r=+S.reps;if(!r)return;
+  const pr=p>record(e)&&regs(e).length>0;
+  db.registros.push({ej:e,peso:p,reps:r,fecha:hoy(),pr});save();vib(pr?[60,40,60]:30);
+  if(db.descanso)iniciarTimer(db.descanso);render();
+}
+function iniciarTimer(s){T.end=Date.now()+s*1000;clearInterval(T.iv);T.iv=setInterval(tick,250);tick()}
+function tick(){const left=Math.ceil((T.end-Date.now())/1000);
+  if(left<=0){clearInterval(T.iv);$('#timer').innerHTML='';vib([200,100,200]);return}
+  $('#timer').innerHTML=`<div class="timer"><span style="font-size:22px">⏱️</span><div class="grow"><div style="font-size:12px;opacity:.8">Descanso</div><b>${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b></div>
+  <button onclick="T.end+=15000">+15s</button><button onclick="T.end=0">Saltar</button></div>`}
+function borrarReg(k){db.registros.splice(k,1);save();render()}
+function addEj(){const v=$('#nuevoEj').value.trim();if(!v)return;rut(S.rut).ejercicios.push(v);save();render();setTimeout(()=>$('#nuevoEj')?.focus(),0)}
+function mover(i,d){const a=rut(S.rut).ejercicios,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
+function borrarEj(i){confirmar('¿Quitar este ejercicio de la rutina?','Tu historial se conserva.',()=>{rut(S.rut).ejercicios.splice(i,1);save();render()})}
+function borrarRut(){confirmar('¿Eliminar esta rutina?','Tu historial se conserva.',()=>{db.rutinas=db.rutinas.filter(r=>r.id!==S.rut);save();go('inicio')})}
+function nuevaRutina(){
+  $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)cerrar()"><div class="sheet"><h2 style="margin-bottom:12px">Nueva rutina</h2>
+  <input id="nrN" placeholder="Ej. Hombro y abdomen"><div class="chips" id="nrE">${EMOJIS.map((e,i)=>`<button class="${i?'':'on'}" onclick="document.querySelectorAll('#nrE button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${e}</button>`).join('')}</div>
+  <button class="btn" style="margin-top:16px" onclick="crearRutina()">Crear</button></div></div>`;
+  setTimeout(()=>$('#nrN').focus(),50);
+}
+function crearRutina(){const n=$('#nrN').value.trim();if(!n)return;const id=Date.now();
+  db.rutinas.push({id,nombre:n,emoji:$('#nrE .on').textContent,ejercicios:[]});save();cerrar();go('rutina',{rut:id,edit:false})}
+function confirmar(t,m,ok){window._ok=ok;$('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)cerrar()"><div class="sheet"><h2>${t}</h2><div class="mut" style="margin:6px 0 16px">${m}</div>
+  <button class="btn" style="background:var(--warn);box-shadow:none" onclick="cerrar();_ok()">Sí, eliminar</button><button class="btn ghost" style="margin-top:10px" onclick="cerrar()">Cancelar</button></div></div>`}
+function cerrar(){$('#modal').innerHTML=''}
+function exportar(){const data=JSON.stringify(db),name='entrenos-'+hoy()+'.json';
+  const f=new File([data],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Respaldo Entrenos'}).catch(()=>{});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click()}}
+function importar(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.rutinas)throw 0;db=d;save();go('inicio');alert('Respaldo importado ✓')}catch{alert('Archivo inválido')}})}
+render();
+</script>
+</body>
+</html>
