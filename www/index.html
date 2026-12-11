@@ -95,10 +95,10 @@ if(!db){db={rutinas:[
   {id:2,nombre:'Espalda y bíceps',emoji:'🏋️',ejercicios:['Dominadas','Remo con barra','Jalón al pecho','Curl con barra']},
   {id:3,nombre:'Pierna',emoji:'🦵',ejercicios:['Sentadilla','Prensa','Peso muerto rumano','Extensión de cuádriceps','Pantorrilla']}],
   registros:[],descanso:90};}
-db.cardio=db.cardio||[];db.comidas=db.comidas||[];db.misAli=db.misAli||[];db.recetas=db.recetas||[];db.pesos=db.pesos||[];
+db.cardio=db.cardio||[];db.comidas=db.comidas||[];db.misAli=db.misAli||[];db.recetas=db.recetas||[];db.agua=db.agua||{};db.crea=db.crea||{};if(db.creaOn==null)db.creaOn=true;db.pesos=db.pesos||[];
 let S={view:'inicio',rut:null,ej:null,edit:false,chartEj:null};
 let T={end:0,iv:null};
-const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));if(window.syncWidget)syncWidget()};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -221,6 +221,8 @@ function vAjustes(){
   return `<h1>Ajustes</h1><div class="sub">Tus datos se guardan solo en este celular</div>
   <div class="card"><h2>⏱️ Descanso entre series</h2><div class="mut">Se inicia solo al guardar una serie</div>
   <div class="chips">${[0,60,90,120,180].map(s=>`<button class="${db.descanso===s?'on':''}" onclick="db.descanso=${s};save();render()">${s?(s>=60?s/60+' min':s+'s').replace('.5 min',':30 min'):'Apagado'}</button>`).join('')}</div></div>
+  <div class="card"><div class="row"><div class="grow"><h2>💊 Registrar creatina</h2><div class="mut">Muestra el recordatorio diario en Nutrición y en el widget</div></div>
+  <button class="icon" style="width:54px;background:${db.creaOn?'var(--acc2)':'var(--card2)'}" onclick="db.creaOn=!db.creaOn;save();render()">${db.creaOn?'ON':'OFF'}</button></div></div>
   <div class="card"><h2>💾 Respaldo</h2><div class="mut" style="margin-bottom:12px">Guarda una copia por si cambias de celular</div>
   <button class="btn" onclick="exportar()">Exportar respaldo</button>
   <label class="btn ghost" style="display:block;text-align:center;margin-top:10px">Importar respaldo<input type="file" accept=".json,application/json" hidden onchange="importar(this)"></label></div>
@@ -402,6 +404,7 @@ function vNutricion(){
   ${COMIDAS.map(([cm,e])=>{const it=hoyC.filter(c=>c.comida===cm),kc=it.reduce((a,c)=>a+c.kcal,0);
     return `<div class="card"><div class="row"><h2 class="grow">${e} ${cm}</h2><span class="mut">${Math.round(kc)} kcal</span><button class="icon" style="width:34px;height:34px;background:var(--acc)" onclick="abrirAli('${cm}')">＋</button></div>
     ${it.map(c=>`<div class="set"><div class="grow"><b>${esc(c.n)}</b><div class="mut">${esc(c.cant)} · ${Math.round(c.kcal)} kcal · P ${Math.round(c.p)} g</div></div><button class="x" onclick="db.comidas.splice(${c.k},1);save();render()">✕</button></div>`).join('')}</div>`}).join('')}
+  ${tarjetaAgua()}
   <div class="card"><div class="row"><h2 class="grow">⚖️ Peso corporal</h2><b>${db.perfil.peso} kg</b></div>
    <div class="row" style="margin-top:10px"><input id="pesoHoy" type="number" inputmode="decimal" step="0.1" placeholder="Peso de hoy (kg)"><button class="icon" style="background:var(--acc)" onclick="const v=+$('#pesoHoy').value;if(v>0){regPeso(v);render()}">✓</button></div>
    ${pz.length>1?`<div class="mut" style="margin-top:10px">${pz.map(x=>`${fmtF(x.fecha)}: <b style="color:var(--txt)">${x.kg}</b>`).join(' · ')}</div><div class="mut" style="margin-top:6px">Cambio: ${(pz[pz.length-1].kg-pz[0].kg>0?'+':'')+Math.round((pz[pz.length-1].kg-pz[0].kg)*10)/10} kg</div>`:'<div class="mut" style="margin-top:8px">Pésate 1 vez por semana en ayunas para ver tu tendencia</div>'}</div>`;
@@ -572,6 +575,29 @@ function interpretarLocal(texto){
   let kcal=null;const mk=norm(texto).match(/(\d+(?:[.,]\d+)?)\s*kcal/);if(mk)kcal=+mk[1].replace(',','.');
   return {kcal,p:busca(/prote/),c:busca(/hidratos de carbono|carbohidrat/),g:busca(/grasas? total|lipidos|grasas?\b/),pg:busca(/porcion|tamano de la porcion/)};
 }
+// ===== Agua y creatina =====
+const metaAgua=()=>Math.max(8,Math.round(((db.perfil&&db.perfil.peso)||70)*35/250));
+function rachaCrea(){let n=0;const d=new Date();if(!db.crea[hoy()])d.setDate(d.getDate()-1);
+  for(;;){const f=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!db.crea[f])break;n++;d.setDate(d.getDate()-1)}return n}
+function tarjetaAgua(){const a=db.agua[hoy()]||0,m=metaAgua(),c=!!db.crea[hoy()],r=rachaCrea();
+  return `<div class="card"><div class="row"><h2 class="grow">💧 Agua</h2><span class="mut">${a}/${m} vasos · ${(a*0.25).toFixed(2).replace(/\.?0+$/,'')} L</span></div>
+  <div style="display:flex;gap:5px;margin:12px 0">${Array.from({length:Math.max(m,a)},(_,i)=>`<div onclick="db.agua[hoy()]=${i<a?i:i+1};save();render()" style="flex:1;max-width:34px;height:38px;border-radius:6px 6px 10px 10px;border:2px solid ${i<a?'#4cc3ff':'var(--line)'};background:${i<a?'linear-gradient(#4cc3ff55,#4cc3ffcc)':'none'};cursor:pointer"></div>`).join('')}</div>
+  <div class="row"><button class="btn ghost" style="padding:10px" onclick="db.agua[hoy()]=Math.max(0,${a}-1);save();render()">− vaso</button><button class="btn" style="padding:10px;background:linear-gradient(135deg,#2a9df4,#4cc3ff);box-shadow:none" onclick="db.agua[hoy()]=${a}+1;save();vib(20);render()">＋ vaso (250 ml)</button></div>
+  ${db.creaOn?`<div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><div class="grow"><h2>💊 Creatina</h2><div class="mut">${c?'Tomada hoy ✓':'Pendiente hoy (3–5 g)'}${r>1?` · 🔥 ${r} días seguidos`:''}</div></div>
+   <button class="icon" style="width:auto;padding:0 16px;background:${c?'var(--acc2)':'var(--acc)'};color:${c?'#000':'#fff'};font-weight:700" onclick="if(db.crea[hoy()])delete db.crea[hoy()];else db.crea[hoy()]=true;save();vib(30);render()">${c?'✓ Tomada':'Marcar'}</button></div>`:''}</div>`;
+}
+// ===== Widget (sincronización) =====
+const WB=(()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;return (C.Plugins&&C.Plugins.WidgetBridge)||C.registerPlugin('WidgetBridge')})();
+async function leerWidget(){if(!WB)return false;try{const {data}=await WB.get();const w=JSON.parse(data||'{}');
+  if(w.fecha===hoy()&&w.widgetMod){db.agua[hoy()]=w.agua||0;if(w.crea)db.crea[hoy()]=true;else delete db.crea[hoy()];localStorage.setItem(KEY,JSON.stringify(db));return true}}catch(e){}return false}
+let _wt=null;
+window.syncWidget=()=>{if(!WB)return;clearTimeout(_wt);_wt=setTimeout(async()=>{
+  await leerWidget();
+  const t=totDia(),m=db.perfil?metas():{kcal:2000,p:0,c:0,g:0};
+  try{await WB.update({data:{fecha:hoy(),kcal:Math.round(t.kcal),meta:m.kcal,p:t.p,pm:m.p,c:t.c,cm:m.c,g:t.g,gm:m.g,agua:db.agua[hoy()]||0,aguaMeta:metaAgua(),crea:!!db.crea[hoy()],creaOn:!!db.creaOn,widgetMod:false}})}catch(e){}
+},400)};
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){if(await leerWidget())render();syncWidget()}});
+leerWidget().then(ch=>{if(ch)render();syncWidget()});
 render();
 </script>
 </body>
