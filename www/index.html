@@ -76,9 +76,9 @@ svg text{fill:var(--mut);font-size:10px}
 .sheet{max-height:88vh;overflow:auto}
 .vaso{flex:1;max-width:36px;cursor:pointer;transition:transform .15s}.vaso:active{transform:scale(.88)}
 .vaso.ll{filter:drop-shadow(0 3px 6px color-mix(in srgb,var(--water) 40%,transparent))}
-.ola{animation:ola 2.4s linear infinite}.ola2{animation:ola 3.6s linear infinite reverse}
-@keyframes ola{from{transform:translateX(0)}to{transform:translateX(45px)}}
-.vaso .ola{animation:olaS 1.6s linear infinite}@keyframes olaS{from{transform:translateX(0)}to{transform:translateX(20px)}}
+.ola{animation:ola 3.2s linear infinite;will-change:transform}.ola2{animation:ola 4.8s linear infinite reverse;will-change:transform}
+@keyframes ola{from{transform:translateX(0)}to{transform:translateX(90px)}}
+.vaso .ola{animation:olaS 2.2s linear infinite}@keyframes olaS{from{transform:translateX(0)}to{transform:translateX(40px)}}
 html[data-tema=claro] .btn.ghost{color:var(--txt)}
 html[data-tema=claro] .tabs button.on{color:var(--acc)}
 </style>
@@ -623,7 +623,7 @@ function rachaCrea(){let n=0;const d=new Date();if(!db.crea[hoy()])d.setDate(d.g
   for(;;){const f=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!db.crea[f])break;n++;d.setDate(d.getDate()-1)}return n}
 function vasoSVG(lleno,i){return `<svg viewBox="0 0 40 52" class="vaso ${lleno?'ll':''}" onclick="db.agua[hoy()]=${lleno?i:i+1};save();vib(15);render()">
   <defs><clipPath id="vc${i}"><path d="M6 6 L34 6 L30 47 Q30 49 28 49 L12 49 Q10 49 10 47 Z"/></clipPath></defs>
-  <g clip-path="url(#vc${i})">${lleno?`<rect x="0" y="14" width="40" height="40" fill="var(--water)" opacity=".85"/><path class="ola" d="M-20 15 Q-10 11 0 15 T20 15 T40 15 T60 15 V20 H-20Z" fill="var(--water)"/>`:''}</g>
+  <g clip-path="url(#vc${i})">${lleno?`<rect x="0" y="14" width="40" height="40" fill="var(--water)" opacity=".85"/><path class="ola" d="M-40 15 Q-30 11 -20 15 T0 15 T20 15 T40 15 T60 15 T80 15 V20 H-40Z" fill="var(--water)"/>`:''}</g>
   <path d="M6 6 L34 6 L30 47 Q30 49 28 49 L12 49 Q10 49 10 47 Z" fill="none" stroke="${lleno?'var(--water)':'var(--line)'}" stroke-width="2.2" stroke-linejoin="round"/>
   <path d="M10 11 L12 40" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/></svg>`}
 function tarjetaAgua(){const a=db.agua[hoy()]||0,m=metaAgua(),c=!!db.crea[hoy()],r=rachaCrea(),pct=Math.min(1,a/m),L=(a*0.25).toFixed(2).replace(/\.?0+$/,'');
