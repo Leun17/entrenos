@@ -31,6 +31,16 @@ public class NutriWidget extends AppWidgetProvider {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("data", o.toString()).apply();
     }
 
+    static String token(Context c) {
+        android.content.SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String t = sp.getString("tok", null);
+        if (t == null) {
+            t = java.util.UUID.randomUUID().toString();
+            sp.edit().putString("tok", t).apply();
+        }
+        return t;
+    }
+
     static JSONObject nuevoDia(JSONObject o) {
         try {
             o.put("fecha", hoy()); o.put("kcal", 0); o.put("p", 0); o.put("c", 0); o.put("g", 0);
@@ -54,7 +64,7 @@ public class NutriWidget extends AppWidgetProvider {
     public void onReceive(Context c, Intent i) {
         super.onReceive(c, i);
         String a = i.getAction();
-        if (ADD_WATER.equals(a) || TOGGLE_CREA.equals(a)) {
+        if ((ADD_WATER.equals(a) || TOGGLE_CREA.equals(a)) && token(c).equals(i.getStringExtra("tok"))) {
             try {
                 JSONObject o = leer(c);
                 if (!hoy().equals(o.optString("fecha"))) o = nuevoDia(o);
@@ -94,9 +104,9 @@ public class NutriWidget extends AppWidgetProvider {
         int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         Intent abrir = new Intent(c, MainActivity.class);
         v.setOnClickPendingIntent(R.id.w_root, PendingIntent.getActivity(c, 0, abrir, fl));
-        Intent agua = new Intent(c, NutriWidget.class).setAction(ADD_WATER);
+        Intent agua = new Intent(c, NutriWidget.class).setAction(ADD_WATER).putExtra("tok", token(c));
         v.setOnClickPendingIntent(R.id.w_agua, PendingIntent.getBroadcast(c, 1, agua, fl));
-        Intent crea = new Intent(c, NutriWidget.class).setAction(TOGGLE_CREA);
+        Intent crea = new Intent(c, NutriWidget.class).setAction(TOGGLE_CREA).putExtra("tok", token(c));
         v.setOnClickPendingIntent(R.id.w_crea, PendingIntent.getBroadcast(c, 2, crea, fl));
         m.updateAppWidget(id, v);
     }

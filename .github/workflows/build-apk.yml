@@ -27,16 +27,41 @@ jobs:
           s=open(p).read()
           r='<receiver android:name=".NutriWidget" android:exported="true" android:label="Entrenos · Nutrición"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_nutri_info"/></receiver>'
           s=s.replace('</application>',r+'</application>')
+          s=s.replace('android:allowBackup="true"','android:allowBackup="false"')
           open(p,'w').write(s)
           EOF
           npx capacitor-assets generate --android --iconBackgroundColor '#0b0d12' --splashBackgroundColor '#0b0d12'
           npx cap sync android
       - name: Compilar APK
         working-directory: android
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../Entrenos.apk
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > app/release.jks
+            cat >> app/build.gradle <<'EOF'
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("release.jks")
+                      storePassword System.getenv("KS_PASS")
+                      keyAlias "entrenos"
+                      keyPassword System.getenv("KS_PASS")
+                  }
+              }
+              buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+          }
+          EOF
+            ./gradlew assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../Entrenos.apk
+            rm -f app/release.jks
+          else
+            echo "::warning::Sin llave de firma: se genera APK de prueba (debug)"
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../Entrenos.apk
+          fi
       - name: Publicar descarga
         uses: softprops/action-gh-release@v2
         with:
