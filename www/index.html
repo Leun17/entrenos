@@ -141,7 +141,7 @@ html{background:radial-gradient(90% 45% at 0% 0%,color-mix(in srgb,var(--acc) 40
 :root{--glass:rgba(255,255,255,.055);--glassB:rgba(255,255,255,.13);--glassH:rgba(255,255,255,.09)}
 html[data-tema=claro]{--glass:rgba(255,255,255,.72);--glassB:rgba(20,25,40,.08);--glassH:rgba(255,255,255,.9)}
 html[data-tema=claro] .card{box-shadow:0 8px 24px rgba(40,30,90,.08),inset 0 1px 0 #fff!important}
-.icoej{position:relative;flex:none;border-radius:14px;background:linear-gradient(145deg,color-mix(in srgb,#ff8a3d 16%,var(--card2)),var(--card2));border:1px solid color-mix(in srgb,#ff8a3d 22%,transparent);overflow:hidden}
+.icoej{position:relative;flex:none;border-radius:14px;background:#1a0f0c;border:1px solid color-mix(in srgb,#ff6a3d 28%,transparent);overflow:hidden;box-shadow:0 4px 12px #0005}
 .icok{position:absolute;right:-1px;bottom:-1px;background:var(--acc2);color:#000;font-size:11px;font-weight:900;width:18px;height:18px;border-radius:9px 0 12px 0;display:grid;place-items:center}
 </style>
 </head>
@@ -160,7 +160,6 @@ html[data-tema=claro] .card{box-shadow:0 8px 24px rgba(40,30,90,.08),inset 0 1px
 <script src="version.js"></script>
 <script src="ejercicios.js"></script>
 <script src="cuerpo.js"></script>
-<script src="iconos.js"></script>
 <script src="alimentos.js"></script>
 <script>
 const KEY='entrenos-v2';
@@ -1154,14 +1153,15 @@ function tarjetaRecordatorios(){const c=recCfg(),sw=(k)=>`<button class="icon" s
 
 
 // ===== Iconos de ejercicios =====
+const PATRON={'Empuje horizontal':'banca','Aducción horizontal':'apertura','Empuje vertical':'hombro','Abducción':'lateral','Abducción horizontal':'lateral','Rotación externa':'lateral','Rotación interna':'lateral','Tracción horizontal':'remo','Tracción vertical':'jalon','Flexión de codo':'curl','Flexión de muñeca':'curl','Extensión de muñeca':'curl','Agarre isométrico':'curl','Extensión de codo':'triceps','Sentadilla':'sentadilla','Extensión de rodilla / sentadilla':'sentadilla','Zancada':'zancada','Bisagra de cadera':'bisagra','Extensión de columna':'bisagra','Extensión de cadera':'hipthrust','Abducción de cadera':'hipthrust','Aducción de cadera':'hipthrust','Flexión de rodilla':'femoral','Flexión plantar con rodilla extendida':'pantorrilla','Flexión plantar con rodilla flexionada':'pantorrilla','Dorsiflexión':'pantorrilla','Elevación escapular':'encogimiento','Flexión-extensión cervical':'encogimiento','Protracción escapular':'encogimiento','Flexión de columna':'abdomen','Rotación':'abdomen','Flexión lateral':'abdomen','Estabilización anti-extensión':'abdomen'};
 const _KICO=[[/press (de )?banca|press inclinado|press declinado|fondos|flexiones|press de pecho/,'banca'],[/apertura|cruce|pec deck|contractora/,'apertura'],[/press militar|press de hombro|arnold|press por encima/,'hombro'],
  [/lateral|p[aá]jaro|face pull|posterior|rotaci[oó]n/,'lateral'],[/remo/,'remo'],[/dominad|jal[oó]n(?! de tr)|pull ?over/,'jalon'],[/tr[ií]ceps|press franc|patada|jal[oó]n de tr/,'triceps'],[/curl femoral|femoral/,'femoral'],
  [/curl|martillo|mu[nñ]eca|antebrazo|granjero/,'curl'],[/zancada|b[uú]lgara|desplante|step/,'zancada'],[/peso muerto|rumano|buenos d[ií]as|lumbar/,'bisagra'],[/hip thrust|gl[uú]te|puente|patada de gl/,'hipthrust'],
  [/sentadilla|prensa|hack|extensi[oó]n de (piernas|cu[aá]d)/,'sentadilla'],[/pantorrilla|gemelo|tal[oó]n|talones/,'pantorrilla'],[/encogim|cuello/,'encogimiento'],[/abdom|crunch|plancha|obl[ií]cu|elevaci[oó]n de piernas|rueda/,'abdomen']];
 const _icoCache={};
-function iconoDe(ej){if(_icoCache[ej])return _icoCache[ej];const c=CAT.find(x=>x.n===ej);let k=c&&typeof PATRON!=='undefined'&&PATRON[c.pat];
+function iconoDe(ej){if(_icoCache[ej])return _icoCache[ej];const c=CAT.find(x=>x.n===ej);let k=c&&PATRON[c.pat];
   if(!k){const n=norm(ej);for(const [re,i] of _KICO)if(re.test(n)){k=i;break}}return _icoCache[ej]=k||'banca'}
-function icoEj(ej,sz=46,hecho=false){const svg=typeof ICON!=='undefined'?ICON[iconoDe(ej)]:'';return `<div class="icoej" style="width:${sz}px;height:${sz}px"><svg viewBox="0 0 64 64" width="${sz}" height="${sz}">${svg}</svg>${hecho?'<span class="icok">✓</span>':''}</div>`}
+function icoEj(ej,sz=46,hecho=false){return `<div class="icoej" style="width:${sz}px;height:${sz}px"><img src="ejercicios-img/${iconoDe(ej)}.webp" width="${sz}" height="${sz}" alt="" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover">${hecho?'<span class="icok">✓</span>':''}</div>`}
 const GR_ES={Pectoral:'Pecho','Serrato anterior':'Pecho',Deltoide:'Hombro','Deltoide lateral':'Hombro','Deltoide posterior':'Hombro','Dorsal ancho':'Espalda','Espalda media':'Espalda',Trapecio:'Trapecio','Erectores espinales':'Lumbar','Bíceps braquial':'Bíceps','Tríceps':'Tríceps','Cuádriceps':'Cuádriceps',Isquiotibiales:'Femoral','Glúteo mayor':'Glúteo','Glúteo medio y menor':'Glúteo',Aductores:'Aductor',Gastrocnemio:'Pantorrilla','Sóleo':'Pantorrilla','Tibial anterior':'Tibial','Recto abdominal':'Abdomen',Oblicuos:'Oblicuos'};
 function subEj(ej){const c=CAT.find(x=>x.n===ej);if(c)return (GR_ES[c.g]||c.g)+' · '+c.e.split('/')[0].trim();const m=Object.entries(musculosDe(ej)).sort((a,b)=>b[1]-a[1])[0];return m?m[0]:''}
 // ===== Mapa muscular y recuperación =====
