@@ -126,6 +126,27 @@ if(!db){db={rutinas:[
 db.cardio=db.cardio||[];db.comidas=db.comidas||[];db.misAli=db.misAli||[];db.recetas=db.recetas||[];db.agua=db.agua||{};db.crea=db.crea||{};if(db.creaOn==null)db.creaOn=true;db.pesos=db.pesos||[];
 let S={view:'inicio',rut:null,ej:null,edit:false,chartEj:null};
 let T={end:0,iv:null};
+
+// ===== Sonidos de interfaz (sintetizados, sin archivos) =====
+const SFX=(()=>{let ctx=null;const on=()=>localStorage.getItem('sonidos')!=='off';
+  const ac=()=>{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctx=new A()}if(ctx.state==='suspended')ctx.resume();return ctx};
+  const tono=(f,t0,dur,{tipo='sine',vol=.18,f2=null,ataque=.005}={})=>{const c=ac();if(!c)return;const t=c.currentTime+t0,o=c.createOscillator(),g=c.createGain();
+    o.type=tipo;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+ataque);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.02)};
+  const S={
+    tap:()=>tono(1800,0,.035,{tipo:'triangle',vol:.05}),
+    agua:()=>{tono(420,0,.16,{f2:900,vol:.2});tono(700,.09,.12,{f2:1300,vol:.12});tono(1100,.17,.08,{f2:1600,vol:.06})},
+    quitar:()=>tono(700,0,.14,{f2:300,vol:.12}),
+    ok:()=>{tono(880,0,.12,{vol:.14});tono(1320,.08,.18,{vol:.12})},
+    record:()=>{[523,659,784,1047].forEach((f,i)=>tono(f,i*.09,.22,{tipo:'triangle',vol:.16}));tono(1568,.36,.4,{vol:.1})},
+    pastilla:()=>{tono(1200,0,.05,{tipo:'square',vol:.04});tono(1600,.06,.12,{vol:.1})},
+    inicio:()=>{tono(660,0,.09,{vol:.12});tono(990,.07,.12,{vol:.1})},
+    fin:()=>{[0,.22,.44].forEach(t=>{tono(1046,t,.18,{tipo:'triangle',vol:.2});tono(1318,t+.09,.18,{tipo:'triangle',vol:.15})})},
+    error:()=>tono(220,0,.18,{tipo:'triangle',vol:.12})
+  };
+  return new Proxy(S,{get:(o,k)=>()=>{try{if(on()&&o[k])o[k]()}catch(e){}}});})();
+
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('⚠️ No se pudo guardar: el almacenamiento está lleno. Quita fotos de recetas o exporta un respaldo.');throw e}if(window.syncWidget)syncWidget()};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -137,7 +158,7 @@ const regs=ej=>db.registros.filter(r=>r.ej===ej);
 const ultimo=ej=>{const r=regs(ej);return r[r.length-1]};
 const record=ej=>Math.max(0,...regs(ej).map(r=>r.peso));
 const hechoHoy=ej=>db.registros.some(r=>r.ej===ej&&r.fecha===hoy());
-function go(v,extra={}){S={...S,view:v,...extra};window.scrollTo(0,0);render()}
+function go(v,extra={}){if(v!==S.view)SFX.tap();S={...S,view:v,...extra};window.scrollTo(0,0);render()}
 
 function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='perfil'&&S.view==='ajustes')));
@@ -209,7 +230,7 @@ function vEjercicio(){
         <div class="ctr"><button onclick="paso('reps',-1)">−</button><button onclick="paso('reps',1)">+</button></div></div>
     </div>
     <button class="btn green" style="margin-top:14px" onclick="addSerie()">✓ Guardar serie ${hoyS.length+1}</button>
-    ${db.descanso?`<button class="btn ghost" style="margin-top:10px" onclick="iniciarTimer(db.descanso);vib(20)">⏱️ Iniciar descanso · ${Math.floor(db.descanso/60)}:${String(db.descanso%60).padStart(2,'0')}</button>`:''}
+    ${db.descanso?`<button class="btn ghost" style="margin-top:10px" onclick="iniciarTimer(db.descanso);vib(20);SFX.inicio()">⏱️ Iniciar descanso · ${Math.floor(db.descanso/60)}:${String(db.descanso%60).padStart(2,'0')}</button>`:''}
   </div>
   <div class="card"><div class="row"><h2 class="grow">Hoy</h2><span class="mut">${hoyS.reduce((a,x)=>a+x.peso*x.reps,0)} kg volumen</span></div>
     ${hoyS.length?hoyS.map((x,n)=>`<div class="set"><div class="n">${n+1}</div><div class="grow"><b>${x.peso} kg</b> × ${x.reps} reps ${x.pr?'<span class="pr">🏆 RÉCORD</span>':''}</div><button class="x" onclick="borrarReg(${x.k})">✕</button></div>`).join(''):'<div class="mut" style="padding:10px 0">Aún no registras series hoy</div>'}
@@ -256,6 +277,8 @@ function vAjustes(){
   <div class="card"><div class="row"><div class="grow"><h2>🔒 Descanso en pantalla de bloqueo</h2><div class="mut">Notificación con temporizador que puedes iniciar sin desbloquear. Suena una alarma al terminar.</div></div>
   <button class="icon" style="width:54px;background:${db.notifDescanso!==false?'var(--acc2)':'var(--card2)'}" onclick="db.notifDescanso=db.notifDescanso===false;save();if(db.notifDescanso===false){RT&&RT.hide()}else{activarNotif()}render()">${db.notifDescanso!==false?'ON':'OFF'}</button></div>
   ${RT&&db.notifDescanso!==false?`<div id="rtEstado" class="mut" style="margin-top:10px">Revisando permisos…</div>`:''}</div>
+  <div class="card"><div class="row"><div class="grow"><h2>🔊 Sonidos</h2><div class="mut">Sonidos al tomar agua, guardar series, récords y fin del descanso</div></div>
+  <button class="icon" style="width:54px;background:${localStorage.getItem('sonidos')!=='off'?'var(--acc2)':'var(--card2)'}" onclick="localStorage.setItem('sonidos',localStorage.getItem('sonidos')==='off'?'on':'off');SFX.ok();render()">${localStorage.getItem('sonidos')!=='off'?'ON':'OFF'}</button></div></div>
   <div class="card"><div class="row"><div class="grow"><h2>💊 Registrar creatina</h2><div class="mut">Muestra el recordatorio diario en Nutrición y en el widget</div></div>
   <button class="icon" style="width:54px;background:${db.creaOn?'var(--acc2)':'var(--card2)'}" onclick="db.creaOn=!db.creaOn;save();render()">${db.creaOn?'ON':'OFF'}</button></div></div>
   <div class="card"><h2>💾 Respaldo</h2><div class="mut" style="margin-bottom:12px">Guarda una copia por si cambias de celular</div>
@@ -272,13 +295,13 @@ function paso(k,d){S[k]=Math.max(0,Math.round(((+S[k]||0)+d)*10)/10);vib(10);ren
 function addSerie(){
   const e=rut(S.rut).ejercicios[S.ej],p=+S.peso,r=+S.reps;if(!(r>0&&r<1000&&p>=0&&p<2000&&isFinite(p))){alert('Revisa el peso y las repeticiones');return}
   const pr=p>record(e)&&regs(e).length>0;
-  db.registros.push({ej:e,peso:p,reps:r,fecha:hoy(),pr});save();vib(pr?[60,40,60]:30);
+  db.registros.push({ej:e,peso:p,reps:r,fecha:hoy(),pr});save();vib(pr?[60,40,60]:30);pr?SFX.record():SFX.ok();
   render();
 }
 function iniciarTimer(s,nativo=true){T.end=Date.now()+s*1000;clearInterval(T.iv);T.iv=setInterval(tick,250);tick();if(nativo&&RT&&db.notifDescanso!==false)RT.start({secs:s}).catch(()=>{})}
 function verTimer(fin){T.end=fin;clearInterval(T.iv);T.iv=setInterval(tick,250);tick()}
 function tick(){const left=Math.ceil((T.end-Date.now())/1000);
-  if(left<=0){clearInterval(T.iv);$('#timer').innerHTML='';vib([200,100,200]);return}
+  if(left<=0){clearInterval(T.iv);$('#timer').innerHTML='';vib([200,100,200]);if(T.end>0&&Date.now()-T.end<3000)SFX.fin();return}
   $('#timer').innerHTML=`<div class="timer"><span style="font-size:22px">⏱️</span><div class="grow"><div style="font-size:12px;opacity:.8">Descanso</div><b>${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b></div>
   <button onclick="T.end+=15000;RT&&RT.add({secs:15}).catch(()=>{})">+15s</button><button onclick="T.end=0;RT&&RT.stop().catch(()=>{})">Saltar</button></div>`}
 function borrarReg(k){db.registros.splice(k,1);save();render()}
@@ -397,7 +420,7 @@ function vCardio(){
   ${hoyC.length?`<div class="card"><h2>Hoy</h2>${hoyC.map(c=>`<div class="set"><div class="n">${em(c.act)}</div><div class="grow"><b>${esc(c.act)}</b> · ${c.min} min${c.km?' · '+c.km+' km':''} <span class="mut">· ${c.int}</span></div><button class="x" onclick="db.cardio.splice(${c.k},1);save();render()">✕</button></div>`).join('')}</div>`:''}
   <div class="card"><h2>Anteriores</h2>${prev.length?prev.map(c=>`<div class="set"><div class="n">${em(c.act)}</div><div class="grow"><b>${esc(c.act)}</b> · ${c.min} min${c.km?' · '+c.km+' km':''}<div class="mut">${fmtF(c.fecha)} · ${c.int}${c.km&&c.min?' · '+(Math.round(c.km/c.min*600)/10)+' km/h':''}</div></div></div>`).join(''):'<div class="mut" style="padding:10px 0">Aún no hay sesiones anteriores</div>'}</div>`;
 }
-function addCardio(){if(!(+C.min>0&&+C.min<1440)||(C.km&&!(+C.km>=0&&+C.km<500))){alert('Revisa los minutos y la distancia');return}db.cardio.push({act:C.act,min:+C.min,km:C.km?+C.km:0,int:C.int,fecha:hoy()});C.km='';save();vib(30);render()}
+function addCardio(){if(!(+C.min>0&&+C.min<1440)||(C.km&&!(+C.km>=0&&+C.km<500))){alert('Revisa los minutos y la distancia');return}db.cardio.push({act:C.act,min:+C.min,km:C.km?+C.km:0,int:C.int,fecha:hoy()});C.km='';save();vib(30);SFX.ok();render()}
 // ===== Nutrición =====
 const ACT=[['Sedentaria','Oficina, escuela, casi todo el día sentado',1.2],['Ligera','Trabajo de pie o caminas bastante',1.3],['Activa','Trabajo físico (cargar, construcción, repartir)',1.45]];
 const OBJ={mant:{n:'Mantener peso',d:'Comer lo que gastas',f:0,pr:1.8,e:'⚖️'},def:{n:'Déficit (bajar peso)',d:'−20 %, bajar ~0.5–0.8 kg por semana',f:-.20,pr:2.0,e:'📉'},
@@ -495,7 +518,7 @@ function pintarAli(){
 function guardarAli(){const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;if(!gr)return;
   if(A.buscIng){A.rec.ings.push({n:a.n,gr:Math.round(gr),kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f});A.buscIng=false;A.sel=null;A.q='';pintarAli();return}
   db.comidas.push({fecha:hoy(),comida:A.comida,n:a.n,cant:A.modo==='por'?`${A.cant} ${a.por} (${Math.round(gr)} g)`:`${Math.round(gr)} g`,kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f});
-  save();vib(30);cerrar();render()}
+  save();vib(30);SFX.ok();cerrar();render()}
 // ===== Escáner de código de barras =====
 async function escanear(){
   const C=window.Capacitor,nativo=C&&C.isNativePlatform&&C.isNativePlatform();
@@ -574,7 +597,7 @@ function subirFoto(inp){const f=inp.files[0];if(!f)return;const img=new Image();
 function guardarReceta(){const r=A.rec;if(!r.n.trim()){alert('Ponle nombre a la receta');return}if(!r.ings.length){alert('Agrega al menos un ingrediente');return}
   r.n=r.n.trim();const i=db.recetas.findIndex(x=>x.id===r.id);if(i>=0)db.recetas[i]=r;else db.recetas.unshift(r);
   try{save()}catch(e){alert('No hay espacio para la foto. Intenta con otra o quítala.');return}
-  A.rec=null;A.verRec=true;vib(30);pintarAli()}
+  A.rec=null;A.verRec=true;vib(30);SFX.ok();pintarAli()}
 function usarReceta(){const r=A.recSel,t=totRec(r),f=A.cant/(r.porciones||1);
   return `<button class="back" onclick="A.recSel=null;pintarAli()">‹ Recetas</button>
   ${r.foto?`<img src="${fotoOK(r.foto)}" style="width:100%;height:180px;object-fit:cover;border-radius:18px;margin:6px 0 10px">`:''}<h2>${esc(r.n)}</h2>
@@ -650,7 +673,7 @@ function limpiarDB(d){
 const metaAgua=()=>Math.max(8,Math.round(((db.perfil&&db.perfil.peso)||70)*35/250));
 function rachaCrea(){let n=0;const d=new Date();if(!db.crea[hoy()])d.setDate(d.getDate()-1);
   for(;;){const f=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!db.crea[f])break;n++;d.setDate(d.getDate()-1)}return n}
-function vasoSVG(lleno,i){return `<svg viewBox="0 0 40 52" class="vaso ${lleno?'ll':''}" onclick="db.agua[hoy()]=${lleno?i:i+1};save();vib(15);render()">
+function vasoSVG(lleno,i){return `<svg viewBox="0 0 40 52" class="vaso ${lleno?'ll':''}" onclick="db.agua[hoy()]=${lleno?i:i+1};save();vib(15);${lleno?'SFX.quitar()':'SFX.agua()'};render()">
   <defs><clipPath id="vc${i}"><path d="M6 6 L34 6 L30 47 Q30 49 28 49 L12 49 Q10 49 10 47 Z"/></clipPath></defs>
   <g clip-path="url(#vc${i})">${lleno?`<rect x="0" y="14" width="40" height="40" fill="var(--water)" opacity=".85"/><path class="ola" d="M-40 15 Q-30 11 -20 15 T0 15 T20 15 T40 15 T60 15 T80 15 V20 H-40Z" fill="var(--water)"/>`:''}</g>
   <path d="M6 6 L34 6 L30 47 Q30 49 28 49 L12 49 Q10 49 10 47 Z" fill="none" stroke="${lleno?'var(--water)':'var(--line)'}" stroke-width="2.2" stroke-linejoin="round"/>
@@ -669,9 +692,9 @@ function tarjetaAgua(){const a=db.agua[hoy()]||0,m=metaAgua(),c=!!db.crea[hoy()]
    <div class="grow"><h2>💧 Agua</h2><div style="font-size:28px;font-weight:800;margin-top:4px">${L} <span class="mut" style="font-size:15px;font-weight:600">/ ${m*0.25} L</span></div>
     <div class="mut">${a} de ${m} vasos${a>=m?' · <b style="color:var(--acc2)">¡Meta cumplida! 🎉</b>':''}</div></div></div>
   <div style="display:flex;gap:4px;margin:14px 0 12px">${Array.from({length:Math.max(m,a)},(_,i)=>vasoSVG(i<a,i)).join('')}</div>
-  <div class="row"><button class="btn ghost" style="padding:10px;flex:0 0 76px" onclick="db.agua[hoy()]=Math.max(0,${a}-1);save();render()">−</button><button class="btn" style="padding:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--water) 75%,#000),var(--water));box-shadow:0 8px 20px color-mix(in srgb,var(--water) 30%,transparent)" onclick="db.agua[hoy()]=${a}+1;save();vib(20);render()">＋ Vaso de 250 ml</button></div>
+  <div class="row"><button class="btn ghost" style="padding:10px;flex:0 0 76px" onclick="db.agua[hoy()]=Math.max(0,${a}-1);save();SFX.quitar();render()">−</button><button class="btn" style="padding:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--water) 75%,#000),var(--water));box-shadow:0 8px 20px color-mix(in srgb,var(--water) 30%,transparent)" onclick="db.agua[hoy()]=${a}+1;save();vib(20);SFX.agua();render()">＋ Vaso de 250 ml</button></div>
   ${db.creaOn?`<div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><div class="grow"><h2>💊 Creatina</h2><div class="mut">${c?'Tomada hoy ✓':'Pendiente hoy (3–5 g)'}${r>1?` · 🔥 ${r} días seguidos`:''}</div></div>
-   <button class="icon" style="width:auto;padding:0 16px;background:${c?'var(--acc2)':'var(--acc)'};color:${c?'#000':'#fff'};font-weight:700" onclick="if(db.crea[hoy()])delete db.crea[hoy()];else db.crea[hoy()]=true;save();vib(30);render()">${c?'✓ Tomada':'Marcar'}</button></div>`:''}</div>`;
+   <button class="icon" style="width:auto;padding:0 16px;background:${c?'var(--acc2)':'var(--acc)'};color:${c?'#000':'#fff'};font-weight:700" onclick="if(db.crea[hoy()]){delete db.crea[hoy()];SFX.quitar()}else{db.crea[hoy()]=true;SFX.pastilla()}save();vib(30);render()">${c?'✓ Tomada':'Marcar'}</button></div>`:''}</div>`;
 }
 
 // ===== Widget (sincronización) =====
