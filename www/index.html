@@ -11,7 +11,7 @@ html[data-tema=claro]{--bg:#f3f4f8;--card:#ffffff;--card2:#eef0f5;--line:#e1e4ec
 html[data-tema=rosa]{--bg:#111113;--card:#1a1a1e;--card2:#25252b;--line:#33333b;--txt:#f4f1f4;--mut:#9d98a4;--acc:#ff4d97;--accL:#ff85b8;--acc2:#5ee6c8;--water:#7cc8ff;--nav:#1a1a1eee;--strong:#ffa6cb}
 html[data-tema=oceano]{--bg:#071218;--card:#0d1d26;--card2:#132a35;--line:#1d3a48;--txt:#e9f6fb;--mut:#86a3b0;--acc:#14a8e0;--accL:#4fd0ff;--acc2:#3ee0a8;--water:#5fd3ff;--nav:#0d1d26ee;--strong:#9fe3ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-html,body{margin:0;background:var(--bg);color:var(--txt);overscroll-behavior:none}
+html{background:var(--bg)}html,body{margin:0;color:var(--txt);overscroll-behavior:none}
 body{padding:calc(env(safe-area-inset-top) + 16px) 16px 110px}
 h1{font-size:28px;margin:4px 0 2px;font-weight:800;letter-spacing:-.5px}
 h2{font-size:17px;margin:0;font-weight:700}
@@ -82,6 +82,16 @@ svg text{fill:var(--mut);font-size:10px}
 .vaso .ola{animation:olaS 2.2s linear infinite}@keyframes olaS{from{transform:translateX(0)}to{transform:translateX(40px)}}
 html[data-tema=claro] .btn.ghost{color:var(--txt)}
 html[data-tema=claro] .tabs button.on{color:var(--acc)}
+.coach-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 20% 75%,color-mix(in srgb,var(--acc2) 12%,transparent),transparent 70%),radial-gradient(55% 40% at 85% 70%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%)}
+.coach-hero{min-height:calc(100vh - 330px);display:flex;flex-direction:column;justify-content:center;padding-top:30px}
+.coach-ico{width:84px;height:84px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 18%,var(--card));box-shadow:0 0 40px color-mix(in srgb,var(--acc) 25%,transparent)}
+.coach-pill{display:inline-flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--card2) 85%,transparent);border:1px solid var(--line);border-radius:99px;padding:14px 22px;font-size:16px;font-weight:500;backdrop-filter:blur(8px)}
+.coach-pill span{font-size:18px}
+.composer2{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);background:color-mix(in srgb,var(--card2) 96%,transparent);border:1px solid var(--line);border-radius:26px;padding:14px 12px 12px 18px;display:flex;align-items:flex-end;gap:10px;z-index:4;backdrop-filter:blur(12px)}
+.composer2 textarea{flex:1;background:none;border:0;outline:none;color:var(--txt);font:inherit;font-size:16px;resize:none;max-height:120px;padding:4px 0}
+.composer2 textarea::placeholder{color:var(--mut)}
+.send{width:46px;height:46px;border-radius:50%;background:var(--line);color:var(--mut);display:grid;place-items:center;flex:none;transition:background .2s,color .2s}
+.send.on{background:var(--acc);color:#fff}
 </style>
 </head>
 <body>
@@ -324,17 +334,22 @@ function contexto(){
 }
 const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#+\s*(.+)$/gm,'<b>$1</b>').replace(/^\s*[-*]\s+/gm,'• ');
 function vCoach(){
-  const sug=['¿Cómo mejoro mi press banca?','Analiza mi progreso','¿Cuánta proteína necesito?','Rutina para principiante 3 días'];
-  return `<div class="row"><div class="grow"><h1>Coach 🤖</h1><div class="sub" style="margin:0">Tu entrenador con IA · solo temas de gym</div></div>
-  ${chat.length?`<button class="icon" onclick="chat=[];localStorage.setItem('chat','[]');render()">🗑</button>`:''}</div>
-  <div id="chat" style="padding-bottom:70px;margin-top:12px">
-  ${chat.length?'':`<div class="empty"><div>💬</div>Pregúntame sobre ejercicios, técnica, rutinas o nutrición. También puedo analizar tu historial.</div><div class="chips" style="justify-content:center">${sug.map(q=>`<button onclick="preguntar('${q}')">${q}</button>`).join('')}</div>`}
-  ${chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):md(m.content)}</div>`).join('')}
-  ${pensando?'<div class="msg a dots"><span></span><span></span><span></span></div>':''}
-  ${chat.length?'<div class="mut" style="text-align:center;margin-top:10px;font-size:11px">La IA puede equivocarse. No sustituye a un médico.</div>':''}
-  </div>
-  <div class="composer"><input id="q" placeholder="Escribe tu pregunta…" onkeydown="event.key==='Enter'&&preguntar()"><button class="icon" style="background:var(--acc);width:50px;height:50px;border-radius:18px" onclick="preguntar()">➤</button></div>`;
+  const sug=[['🎯','Ver mi objetivo de hoy','¿Cómo voy hoy con mis calorías y proteína? ¿Qué me falta comer?'],['📈','Analizar mi progreso','Analiza mi progreso en el gym y dime en qué ejercicios estoy estancado'],['🍽️','Ideas para comer fuera','Dame ideas de qué pedir si como fuera hoy, según mis macros que me faltan'],['🏋️','Armar rutina rápida','Tengo 30 minutos, ármame una rutina con mis ejercicios']];
+  const vacio=!chat.length;
+  return `<div class="coach-bg"></div>
+  <div class="row" style="justify-content:center;position:relative"><h2 style="font-size:18px">Coach IA</h2>${chat.length?`<button class="x" style="position:absolute;right:0" onclick="chat=[];localStorage.setItem('chat','[]');render()">🗑</button>`:''}</div>
+  ${vacio?`<div class="coach-hero"><div class="coach-ico"><svg viewBox="0 0 48 48" width="46" height="46"><defs><linearGradient id="spk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--acc2)"/><stop offset="1" stop-color="var(--accL)"/></linearGradient></defs>
+    <path d="M22 6 C23.5 16 26 18.5 36 20 C26 21.5 23.5 24 22 34 C20.5 24 18 21.5 8 20 C18 18.5 20.5 16 22 6Z" fill="url(#spk)"/><path d="M36 28 C36.7 32 37.8 33.2 42 34 C37.8 34.8 36.7 36 36 40 C35.3 36 34.2 34.8 30 34 C34.2 33.2 35.3 32 36 28Z" fill="var(--accL)"/><path d="M12 32 C12.5 35 13.2 35.6 16 36 C13.2 36.4 12.5 37 12 40 C11.5 37 10.8 36.4 8 36 C10.8 35.6 11.5 35 12 32Z" fill="var(--acc2)"/></svg></div>
+    <h1 style="text-align:center;font-size:30px;line-height:1.15;margin:22px 0 26px">¿En qué te ayudo<br>hoy?</h1>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px">${sug.map(([e,t,q],k)=>`<button class="coach-pill" onclick="preguntar(SUG_Q[${k}])"><span>${e}</span>${t}</button>`).join('')}</div>
+    <div class="mut" style="text-align:center;margin-top:22px;font-size:12px">Solo temas de gimnasio, entrenamiento y nutrición 💪</div></div>`
+  :`<div id="chat" style="padding:12px 0 120px">${chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):md(m.content)}</div>`).join('')}
+    ${pensando?'<div class="msg a dots"><span></span><span></span><span></span></div>':''}
+    <div class="mut" style="text-align:center;margin-top:10px;font-size:11px">La IA puede equivocarse. No sustituye a un médico.</div></div>`}
+  <div class="composer2"><textarea id="q" rows="2" placeholder="Pregúntale a tu Coach…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();preguntar()}" oninput="document.getElementById('qsend').classList.toggle('on',!!this.value.trim())"></textarea>
+   <button id="qsend" class="send" onclick="preguntar()" aria-label="Enviar"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
 }
+window.SUG_Q=['¿Cómo voy hoy con mis calorías y proteína? ¿Qué me falta comer?','Analiza mi progreso en el gym y dime en qué ejercicios estoy estancado','Dame ideas de qué pedir si como fuera hoy, según los macros que me faltan','Tengo 30 minutos, ármame una rutina con mis ejercicios'];
 async function preguntar(txt){
   const q=(txt||$('#q')?.value||'').trim();if(!q||pensando)return;
   chat.push({role:'user',content:q});pensando=true;render();
