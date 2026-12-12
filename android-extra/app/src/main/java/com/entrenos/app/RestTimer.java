@@ -16,6 +16,32 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 @CapacitorPlugin(name = "RestTimer")
 public class RestTimer extends Plugin {
+    private android.speech.tts.TextToSpeech tts;
+    private boolean ttsListo = false;
+
+    @PluginMethod
+    public void hablar(PluginCall call) {
+        final String texto = call.getString("texto", "");
+        if (tts == null) {
+            tts = new android.speech.tts.TextToSpeech(getContext(), st -> {
+                ttsListo = st == android.speech.tts.TextToSpeech.SUCCESS;
+                if (ttsListo) {
+                    tts.setLanguage(new java.util.Locale("es", "MX"));
+                    tts.speak(texto, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "e");
+                }
+            });
+        } else if (ttsListo) {
+            tts.speak(texto, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "e");
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void callar(PluginCall call) {
+        if (tts != null) tts.stop();
+        call.resolve();
+    }
+
 
     @PluginMethod
     public void show(PluginCall call) {

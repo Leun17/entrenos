@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="at_agua">Agregar agua</string>
+    <string name="at_entreno">Empezar entreno</string>
+    <string name="at_escanear">Escanear comida</string>
+    <string name="at_coach">Preguntar al Coach</string>
+</resources>

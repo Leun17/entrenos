@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="agua" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/at_agua">
+        <intent android:action="android.intent.action.VIEW" android:data="entrenos://agua" android:targetPackage="com.entrenos.app" android:targetClass="com.entrenos.app.MainActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="entreno" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/at_entreno">
+        <intent android:action="android.intent.action.VIEW" android:data="entrenos://entreno" android:targetPackage="com.entrenos.app" android:targetClass="com.entrenos.app.MainActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="escanear" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/at_escanear">
+        <intent android:action="android.intent.action.VIEW" android:data="entrenos://escanear" android:targetPackage="com.entrenos.app" android:targetClass="com.entrenos.app.MainActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="coach" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/at_coach">
+        <intent android:action="android.intent.action.VIEW" android:data="entrenos://coach" android:targetPackage="com.entrenos.app" android:targetClass="com.entrenos.app.MainActivity"/>
+    </shortcut>
+</shortcuts>
