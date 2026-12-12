@@ -35,6 +35,13 @@ jobs:
           s=s.replace('</intent-filter>','</intent-filter><intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="entrenos"/></intent-filter><meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>',1)
           open(p,'w').write(s)
           EOF
+          cat >> android/app/build.gradle <<'EOG'
+          dependencies {
+              implementation "androidx.credentials:credentials:1.3.0"
+              implementation "androidx.credentials:credentials-play-services-auth:1.3.0"
+              implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"
+          }
+          EOG
           npx capacitor-assets generate --android --iconBackgroundColor '#0b0d12' --splashBackgroundColor '#0b0d12'
           npx cap sync android
       - name: Compilar APK

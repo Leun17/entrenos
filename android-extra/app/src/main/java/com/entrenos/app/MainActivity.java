@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(WidgetBridge.class);
         registerPlugin(RestTimer.class);
+        registerPlugin(GoogleLogin.class);
         super.onCreate(savedInstanceState);
     }
 }

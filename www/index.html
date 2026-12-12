@@ -49,7 +49,7 @@ input:focus{border-color:var(--acc)}
 .tabs button{flex:1;background:none;padding:10px 0;border-radius:16px;color:var(--mut);font-size:11px;font-weight:600}
 .tabs button i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
 .tabs button.on{background:var(--card2);color:var(--txt)}
-.tabs{overflow:visible}
+.tabs{overflow:visible}body.sinTabs .tabs{display:none}
 .tabs button.centro{flex:0 0 72px;margin-top:-26px;padding:0;background:none!important;color:var(--mut)}
 .tabs button.centro i{width:62px;height:62px;margin:0 auto 3px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,var(--acc),var(--accL));box-shadow:0 8px 22px color-mix(in srgb,var(--acc) 45%,transparent);border:4px solid var(--bg)}
 .tabs button.centro.on{color:var(--txt)}
@@ -214,8 +214,10 @@ const hechoHoy=ej=>db.registros.some(r=>r.ej===ej&&r.fecha===hoy());
 function go(v,extra={}){if(v!==S.view)SFX.tap();S={...S,view:v,...extra};window.scrollTo(0,0);render()}
 
 function render(){
+  if(!db.bienvenida&&!localStorage.getItem('fbAuth')&&S.view!=='bienvenida'){S.view='bienvenida'}
+  document.body.classList.toggle('sinTabs',S.view==='bienvenida');
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='perfil'&&S.view==='ajustes')||(b.dataset.t==='inicio'&&S.view==='progreso')||(b.dataset.t==='duelo'&&S.view==='competir')));
-  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,logros:vLogros,mapa:vMapa,cuerpo:vCuerpo,ayuno:vAyuno,super:vSuper,competir:vCompetir,duelo:vDuelo,coach:vCoach,social:vSocial,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil})[S.view]();
+  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,logros:vLogros,mapa:vMapa,cuerpo:vCuerpo,ayuno:vAyuno,super:vSuper,competir:vCompetir,duelo:vDuelo,coach:vCoach,social:vSocial,bienvenida:vBienvenida,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil})[S.view]();
   if(S.view==='coach'){const c=$('#chat');if(c)window.scrollTo(0,document.body.scrollHeight)}
 }
 
@@ -444,7 +446,7 @@ function nuevaRutina(){
   <input id="nrN" placeholder="Ej. Hombro y abdomen"><div class="chips" id="nrE">${EMOJIS.map((e,i)=>`<button class="${i?'':'on'}" onclick="document.querySelectorAll('#nrE button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${e}</button>`).join('')}</div>
   <button class="btn" style="margin-top:16px" onclick="crearRutina()">Crear</button>
   <div class="mut" style="margin:18px 0 8px;font-weight:600">O empieza con una plantilla</div>${PLANTILLAS.map(([n,d,rs],i)=>`<div class="ex" style="padding:12px 14px" onclick="usarPlantilla(${i})"><div class="grow"><b>${n}</b><div class="mut" style="font-size:12px">${d} · ${rs.length} rutina${rs.length>1?'s':''}</div></div><span style="color:var(--acc)">＋</span></div>`).join('')}</div></div>`;
-  setTimeout(()=>$('#nrN').focus(),50);
+  setTimeout(()=>$('#nrN')?.focus(),50);
 }
 function crearRutina(){const n=$('#nrN').value.trim();if(!n)return;const id=Date.now();
   db.rutinas.push({id,nombre:n,emoji:$('#nrE .on').textContent,ejercicios:[]});save();cerrar();go('rutina',{rut:id,edit:false})}
@@ -566,7 +568,7 @@ function vPerfil(){
   const num=(k,l,st,u)=>`<div class="stepper"><div class="lbl">${l}</div><input class="val" style="font-size:30px" type="number" inputmode="decimal" value="${P[k]}" onchange="P.${k}=+this.value;render()"><div class="mut" style="margin:-2px 0 6px">${u}</div>
     <div class="ctr"><button onclick="P.${k}=Math.max(1,Math.round((P.${k}-${st})*10)/10);render()">−</button><button onclick="P.${k}=Math.round((P.${k}+${st})*10)/10;render()">+</button></div></div>`;
   return `${prim?'':`<button class="topbtn" style="position:fixed;top:calc(env(safe-area-inset-top) + 16px);right:16px;z-index:3" onclick="P=null;go('ajustes',{volver:'perfil'})" aria-label="Ajustes">⚙️</button>`}
-  <h1>${prim?'¡Bienvenido! 👋':'Tu perfil'}</h1>${prim?'':tarjetaUsuario()+`<div class="card"><h2>🧰 Herramientas</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">${[['⏳','Ayuno','ayuno'],['🛒','Súper','super'],['📏','Cuerpo','cuerpo'],['🏅','Logros','logros'],['🧍','Mapa','mapa'],['⚔️','Competir','competir']].map(([e,t,v])=>`<button class="herram" onclick="go('${v}',{volverL:'perfil',volverM:'perfil'})"><span>${e}</span>${t}</button>`).join('')}</div></div>`+tarjetaAdaptativa()}<div class="sub">${prim?'Cuéntame de ti para calcular cuántas calorías necesitas al día':'Actualiza tus datos y tu objetivo'}</div>
+  <h1>${prim?'¡Bienvenido! 👋':'Tu perfil'}</h1>${prim?'':tarjetaUsuario()+`<div class="card"><h2>🧰 Herramientas</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">${[['⏳','Ayuno','ayuno'],['🛒','Súper','super'],['📏','Cuerpo','cuerpo'],['🏅','Logros','logros'],['🧍','Mapa','mapa'],['⚔️','Competir','competir']].map(([e,t,v])=>`<button class="herram" onclick="go('${v}',{volverL:'perfil',volverM:'perfil'})"><span>${e}</span>${t}</button>`).join('')}</div></div>`+tarjetaAdaptativa()+tarjetaCuenta()}<div class="sub">${prim?'Cuéntame de ti para calcular cuántas calorías necesitas al día':'Actualiza tus datos y tu objetivo'}</div>
   <div class="card"><h2>Sexo</h2><div class="chips">${['Hombre','Mujer'].map(x=>`<button class="${P.sexo===x?'on':''}" onclick="P.sexo='${x}';render()">${x==='Hombre'?'♂️':'♀️'} ${x}</button>`).join('')}</div>
   <div class="row" style="gap:8px;margin-top:14px">${num('edad','Edad',1,'años')}${num('peso','Peso',0.5,'kg')}${num('altura','Estatura',1,'cm')}</div></div>
   <div class="card"><h2>Actividad diaria</h2><div class="mut">Sin contar el gym</div>${ACT.map((a,i)=>`<button class="opt ${P.act===i?'on':''}" onclick="P.act=${i};render()"><b>${a[0]}</b><small>${a[1]}</small></button>`).join('')}</div>
@@ -797,7 +799,7 @@ function limpiarDB(d){
   o.registros=arr(d.registros).filter(r=>r&&fec(r.fecha)).map(r=>({ej:str(r.ej,80),peso:num(r.peso,0,2000),reps:num(r.reps,0,1000),fecha:r.fecha,pr:!!r.pr,...(r.ts?{ts:num(r.ts,0,9e15)}:{}),...(r.ver===false?{ver:false}:{})}));
   o.cardio=arr(d.cardio).filter(c=>c&&fec(c.fecha)).map(c=>({act:str(c.act,30),min:num(c.min,0,1440),km:num(c.km,0,500),int:['Baja','Media','Alta'].includes(c.int)?c.int:'Media',fecha:c.fecha}));
   o.comidas=arr(d.comidas).filter(c=>c&&fec(c.fecha)).map(c=>({fecha:c.fecha,comida:COMIDAS.map(x=>x[0]).includes(c.comida)?c.comida:'Snacks',n:str(c.n),cant:str(c.cant,60),kcal:num(c.kcal,0,2e4),p:num(c.p,0,2e3),c:num(c.c,0,2e3),g:num(c.g,0,2e3),az:num(c.az,0,2e3)}));
-  o.bloqueados=arr(d.bloqueados).map(x=>str(x,64)).filter(Boolean);
+  o.bienvenida=!!d.bienvenida;o.bloqueados=arr(d.bloqueados).map(x=>str(x,64)).filter(Boolean);
   o.pesos=arr(d.pesos).filter(x=>x&&fec(x.fecha)).map(x=>({fecha:x.fecha,kg:num(x.kg,20,400)}));
   const ali=a=>({n:str(a.n)||'Alimento',marca:str(a.marca,60),kcal:num(a.kcal,0,1000),p:num(a.p,0,100),c:num(a.c,0,100),g:num(a.g,0,100),az:a.az==null||a.az===''?null:num(a.az,0,100),por:str(a.por,30)||'porción',pg:num(a.pg,1,5000)||100,codigo:str(a.codigo,32).replace(/\D/g,'')});
   o.misAli=arr(d.misAli).filter(a=>a&&typeof a==='object').map(ali);
@@ -1571,9 +1573,9 @@ function vSocial(){const a=fbAuth();if(!a)return vSocialEntrar();if(!SOC.posts.l
     <div class="row" style="gap:6px;margin-top:10px"><button class="pill" style="flex:0 0 auto;padding:8px 14px;${SOC.misFuegos[p.id]?'background:color-mix(in srgb,#ff8a3d 30%,var(--card2));border-color:#ff8a3d':''}" onclick="toggleFuego('${p.id}')">🔥 ${p.fuego||0}</button><button class="pill" style="flex:0 0 auto;padding:8px 14px" onclick="verComentarios('${p.id}')">💬 ${p.ncom||0}</button>${p.reportes>=3?'<span class="mut" style="font-size:11px">Oculta para otros (reportada)</span>':''}</div></div>`).join('')}
   ${SOC.cargando?'<div class="empty"><div>⏳</div>Cargando…</div>':!vis.length&&!SOC.err?'<div class="empty"><div>📸</div>Aún no hay publicaciones. ¡Sé el primero!</div>':''}
   ${!SOC.fin&&vis.length&&!SOC.cargando?`<button class="btn ghost" onclick="cargarFeed(true)">Ver más</button>`:''}`}
-function vSocialEntrar(){const m=S.socModo||'registro';
+function vSocialEntrar(bv){const m=S.socModo||'registro';
   return `<h1>Comunidad</h1><div class="sub">Comparte fotos y avances con otros que usan la app</div>
-  <div class="card"><div class="tabs-in"><b class="${m==='registro'?'on':''}" onclick="S.socModo='registro';render()">Crear cuenta</b><b class="${m==='entrar'?'on':''}" onclick="S.socModo='entrar';render()">Iniciar sesión</b></div>
+  ${GL?`<button class="btn" style="background:#fff;color:#1f1f1f;margin-bottom:12px" onclick="entrarGoogle(this)">G&nbsp; Continuar con Google</button>`:''}<div class="card"><div class="tabs-in"><b class="${m==='registro'?'on':''}" onclick="S.socModo='registro';render()">Crear cuenta</b><b class="${m==='entrar'?'on':''}" onclick="S.socModo='entrar';render()">Iniciar sesión</b></div>
    ${m==='registro'?`<div class="mut" style="font-size:12px;margin:4px 0">Nombre visible</div><input id="soN" maxlength="30" value="${esc(db.usuario&&db.usuario.nombre||'')}" placeholder="Cómo te verán los demás">`:''}
    <div class="mut" style="font-size:12px;margin:10px 0 4px">Correo</div><input id="soE" type="email" autocomplete="email" placeholder="tu@correo.com">
    <div class="mut" style="font-size:12px;margin:10px 0 4px">Contraseña</div><input id="soP" type="password" autocomplete="${m==='registro'?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres">
@@ -1583,7 +1585,7 @@ function vSocialEntrar(){const m=S.socModo||'registro';
   <div class="mut" style="font-size:11px;text-align:center">Tu correo no se muestra a nadie. Tus datos de entreno y comida siguen solo en tu celular; solo se sube lo que tú publicas.</div>`}
 async function enviarAuth(m){const e=document.getElementById('soE').value.trim(),pw=document.getElementById('soP').value;
   try{if(m==='registro'){const n=document.getElementById('soN').value.trim();if(n.length<2){aviso('Pon tu nombre (2+ letras)');return}if(!document.getElementById('soOK').checked){aviso('Acepta las reglas para continuar');return}
-      await registro(e,pw,n);db.usuario={...(db.usuario||{}),nombre:n};save()}else await entrar(e,pw);SOC.cargado=false;SFX.ok();render()}catch(x){SFX.error();aviso(x.message)}}
+      await registro(e,pw,n);db.usuario={...(db.usuario||{}),nombre:n};save()}else await entrar(e,pw);trasEntrar()}catch(x){SFX.error();aviso(x.message)}}
 function nuevaPub(){S.pub={texto:'',foto:'',extra:false};pintarPub()}
 function resumenHoyTxt(){const rs=db.registros.filter(r=>r.fecha===hoy()),t=totDia();const L=[];if(rs.length){const ej=[...new Set(rs.map(r=>r.ej))];L.push(`🏋️ ${rs.length} series · ${ej.length} ejercicios`);const pr=rs.filter(r=>r.pr);if(pr.length)L.push('🏆 Récord: '+pr.map(p=>p.ej+' '+p.peso+' kg').join(', '))}
   if(t.kcal)L.push(`🥗 ${Math.round(t.kcal)} kcal · ${Math.round(t.p)} g proteína`);const r=rachaNut();if(r)L.push(`🔥 Racha de ${r} días`);return L.join('\n')}
@@ -1596,6 +1598,35 @@ function fotoPub(inp){const f=inp.files[0];if(!f)return;const img=new Image();im
   let q=.7,d=c.toDataURL('image/jpeg',q);while(d.length>280000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}S.pub.foto=d;pintarPub()};img.src=URL.createObjectURL(f)}
 async function enviarPub(b){const P=S.pub,t=(document.getElementById('pubTx').value||'').trim();if(!t&&!P.foto){aviso('Escribe algo o agrega una foto');return}b.disabled=true;b.textContent='Publicando…';
   try{await publicar(t,P.foto,P.extra?resumenHoyTxt():'');cerrar();SFX.record();aviso('✓ Publicado')}catch(e){b.disabled=false;b.textContent='Publicar';aviso(e.message)}}
+
+// --- Bienvenida / cuenta ---
+const GL=(()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;return (C.Plugins&&C.Plugins.GoogleLogin)||C.registerPlugin('GoogleLogin')})();
+async function asegurarPerfil(nombre){const a=fbAuth();try{await fsReq('GET','/usuarios/'+a.uid)}catch{await commit([wSet('usuarios/'+a.uid,{nombre:(nombre||nombreUsr()||'Atleta').slice(0,30).padEnd(2,'.'),foto:miniAvatar()||''},{creado:true})])}}
+async function entrarGoogle(b){if(!GL){aviso('Google solo funciona en la app instalada');return}if(b){b.disabled=true}
+  try{const g=await GL.entrar();const j=await fbFetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${FB.key}`,{postBody:'id_token='+encodeURIComponent(g.idToken)+'&providerId=google.com',requestUri:'http://localhost',returnSecureToken:true,returnIdpCredential:true});
+    guardarAuth(j);if(!db.usuario||!db.usuario.nombre){db.usuario={...(db.usuario||{}),nombre:(g.nombre||j.displayName||'').slice(0,30)};save()}await asegurarPerfil(g.nombre||j.displayName);trasEntrar()}
+  catch(e){if(b)b.disabled=false;if(!/cancel/i.test(e.message)){SFX.error();aviso(e.message)}}}
+function trasEntrar(){db.bienvenida=true;save();SOC.cargado=false;SFX.ok();if(S.view==='bienvenida')S.view='nutricion';render()}
+function vBienvenida(){const m=S.socModo;document.body.classList.add('sinTabs');
+  if(m)return `<button class="topbtn" onclick="S.socModo=null;render()">‹</button>`+vSocialEntrar(true);
+  return `<div style="min-height:80vh;display:flex;flex-direction:column;justify-content:center;text-align:center">
+   <div style="font-size:72px">🏋️</div><h1 style="font-size:34px;margin:10px 0 4px">Entrenos</h1><div class="mut" style="margin-bottom:34px">Tu gym, tu comida y tu comunidad en un solo lugar</div>
+   <button class="btn" style="background:#fff;color:#1f1f1f;display:flex;align-items:center;justify-content:center;gap:10px" onclick="entrarGoogle(this)"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar con Google</button>
+   <button class="btn ghost" style="margin-top:12px" onclick="S.socModo='registro';render()">✉️ Crear cuenta con correo</button>
+   <button class="btn ghost" style="margin-top:12px" onclick="S.socModo='entrar';render()">Ya tengo cuenta</button>
+   <button style="background:none;color:var(--mut);margin-top:22px;font-size:14px;text-decoration:underline" onclick="db.bienvenida=true;save();S.view='nutricion';render()">Usar sin cuenta</button>
+   <div class="mut" style="font-size:11px;margin-top:18px">Sin cuenta la app funciona igual; solo necesitas cuenta para la comunidad. Tus datos de entreno y comida se quedan en tu celular.</div></div>`}
+function tarjetaCuenta(){const a=fbAuth();if(!a)return `<div class="card"><h2>👤 Cuenta</h2><div class="mut" style="font-size:13px;margin:6px 0 10px">Crea una cuenta para usar la comunidad</div><button class="btn" onclick="go('social')">Iniciar sesión</button></div>`;
+  return `<div class="card"><h2>👤 Cuenta</h2><div class="mut" style="font-size:13px;margin:6px 0 10px">Sesión iniciada${a.email?' · '+esc(a.email):''}</div><button class="btn ghost" onclick="cerrarSesion()">Cerrar sesión</button><button class="btn ghost" style="margin-top:10px;color:var(--warn)" onclick="confirmarBorrarCuenta()">Borrar mi cuenta</button></div>`}
+async function cerrarSesion(){if(GL)try{await GL.salir()}catch{}salir();aviso('Sesión cerrada')}
+function confirmarBorrarCuenta(){modal(`<h2>⚠️ Borrar mi cuenta</h2><div class="mut" style="margin:10px 0">Se borran tu cuenta y tus publicaciones de la comunidad. Tus datos de entreno y comida en este celular <b>no</b> se borran.</div><button class="btn" style="background:var(--warn)" onclick="borrarCuenta(this)">Sí, borrar para siempre</button><button class="btn ghost" style="margin-top:10px" onclick="cerrar()">Cancelar</button>`)}
+async function borrarCuenta(b){b.disabled=true;b.textContent='Borrando…';const a=fbAuth();
+  try{const res=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'posts'}],where:{fieldFilter:{field:{fieldPath:'uid'},op:'EQUAL',value:{stringValue:a.uid}}},limit:300}});
+    for(const d of res.filter(x=>x.document))await fsReq('DELETE','/posts/'+docObj(d.document).id).catch(()=>{});
+    await fsReq('DELETE','/usuarios/'+a.uid).catch(()=>{});
+    await fbFetch(`https://identitytoolkit.googleapis.com/v1/accounts:delete?key=${FB.key}`,{idToken:await token()});
+    cerrar();await cerrarSesion();aviso('Tu cuenta fue borrada')}
+  catch(e){b.disabled=false;b.textContent='Sí, borrar para siempre';aviso(/CREDENTIAL_TOO_OLD|LOGIN_AGAIN/.test(e.message)?'Por seguridad, cierra sesión, vuelve a entrar y repite':e.message)}}
 
 </script>
 </body>
