@@ -20,7 +20,8 @@ jobs:
       - name: Preparar proyecto Android
         run: |
           npm install
-          echo "window.APP_VER=${{ github.run_number }};" > www/version.js
+          echo "window.APP_VER=${{ github.run_number }};window.APP_NOMBRE='Beta $(cat VERSION | tr -d '[:space:]')';" > www/version.js
+          echo "NOMBRE_VER=Beta $(cat VERSION | tr -d '[:space:]')" >> $GITHUB_ENV
           npx cap add android
           cp -r android-extra/. android/
           python3 - <<'EOF'
@@ -78,6 +79,6 @@ jobs:
         with:
           tag_name: v${{ github.run_number }}
           body: ${{ toJSON(github.event.head_commit.message) }}
-          name: Entrenos v${{ github.run_number }}
+          name: Entrenos ${{ env.NOMBRE_VER }}
           files: Entrenos.apk
           make_latest: true

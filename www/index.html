@@ -359,7 +359,7 @@ function vAjustes(){
   <div class="card"><h2>🤖 Coach IA</h2><div class="mut" style="margin:4px 0 10px">Funciona gratis sin configurar nada. Opcional: pega una key gratuita de Google Gemini (aistudio.google.com → Get API key) para respuestas más rápidas.</div>
   <input type="password" placeholder="Key de Gemini (opcional)" value="${esc(localStorage.getItem('gemKey')||'')}" onchange="localStorage.setItem('gemKey',this.value.trim());render()">
   <div class="mut" style="margin-top:8px">Usando: <b>${localStorage.getItem('gemKey')?'Google Gemini':'IA gratuita (Pollinations)'}</b></div></div>
-  <div class="card" style="text-align:center"><div class="mut">Entrenos <b style="color:var(--txt)">v${window.APP_VER||'prueba'}</b></div><button class="btn ghost" style="margin-top:10px" onclick="buscarActualizacion(true)">🔄 Buscar actualización</button></div>`;
+  <div class="card" style="text-align:center"><div class="mut">Entrenos <b style="color:var(--txt)">${window.APP_NOMBRE||'versión de prueba'}</b></div><button class="btn ghost" style="margin-top:10px" onclick="buscarActualizacion(true)">🔄 Buscar actualización</button></div>`;
 }
 
 // acciones
@@ -1081,10 +1081,10 @@ async function buscarActualizacion(manual){const mi=+(window.APP_VER||0);if(!mi&
   if(!manual&&Date.now()-(+localStorage.getItem('upd_chk')||0)<6*3600e3)return;localStorage.setItem('upd_chk',Date.now());
   try{const r=await fetch('https://api.github.com/repos/Leun17/entrenos/releases/latest',{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw 0;const j=await r.json();
     const v=+String(j.tag_name||'').replace(/\D/g,'');const a=(j.assets||[]).find(x=>/\.apk$/.test(x.name));
-    if(!(v>mi)||!a){if(manual)aviso(mi?'✓ Tienes la versión más nueva (v'+mi+')':'Versión de prueba');return}
+    if(!(v>mi)||!a){if(manual)aviso(mi?'✓ Tienes la versión más nueva ('+(window.APP_NOMBRE||'v'+mi)+')':'Versión de prueba');return}
     if(!manual&&localStorage.getItem('upd_omit')==String(v))return;
     const notas=String(j.body||'').split('\n').filter(l=>l.trim()&&!/^Co-Authored|^Claude-Session/i.test(l)).slice(0,8);
-    $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)cerrar()"><div class="sheet"><div style="text-align:center"><div style="font-size:48px">🚀</div><h2 style="font-size:21px;margin:6px 0">¡Hay versión nueva!</h2><div class="mut">v${mi} → <b style="color:var(--acc2)">v${v}</b> · ${(a.size/1048576).toFixed(1)} MB</div></div>
+    $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)cerrar()"><div class="sheet"><div style="text-align:center"><div style="font-size:48px">🚀</div><h2 style="font-size:21px;margin:6px 0">¡Hay versión nueva!</h2><div class="mut">${esc(window.APP_NOMBRE||'v'+mi)} → <b style="color:var(--acc2)">${esc(String(j.name||'').replace(/^Entrenos\s*/,'')||'v'+v)}</b> · ${(a.size/1048576).toFixed(1)} MB</div></div>
       ${notas.length?`<div class="card" style="margin-top:14px;background:var(--card2)"><b style="font-size:14px">Novedades</b>${notas.map(n=>`<div class="mut" style="font-size:13px;margin-top:6px">• ${esc(n.replace(/^[-*•]\s*/,''))}</div>`).join('')}</div>`:''}
       <button class="btn green" style="margin-top:14px" onclick="descargarApk('${esc(a.browser_download_url)}')">⬇️ Descargar e instalar</button>
       <button class="btn ghost" style="margin-top:10px" onclick="localStorage.setItem('upd_omit','${v}');cerrar()">Ahora no</button>
