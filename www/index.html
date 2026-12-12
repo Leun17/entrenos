@@ -112,6 +112,13 @@ html[data-tema=claro] .tabs button.on{color:var(--acc)}
 .medalla{width:58px;height:58px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--gold) 45%,var(--card2)),color-mix(in srgb,#ff8a3d 25%,var(--card2)));box-shadow:0 4px 14px color-mix(in srgb,var(--gold) 30%,transparent),inset 0 0 0 2px color-mix(in srgb,var(--gold) 60%,transparent)}
 .medalla.off{background:var(--card2);box-shadow:inset 0 0 0 2px var(--line);font-size:20px;opacity:.6}
 .medalla.grande{width:110px;height:110px;font-size:56px;margin:18px auto 14px;animation:late 1.2s ease-in-out infinite}
+.avatar{border-radius:50%;object-fit:cover;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 0 2px var(--bg),0 0 0 4px color-mix(in srgb,var(--acc) 60%,transparent);flex:none}
+.flama{display:flex;align-items:center;gap:4px;background:var(--card2);border-radius:99px;padding:7px 12px;opacity:.6}.flama span{font-size:20px;filter:grayscale(1)}.flama b{font-size:18px}
+.flama.on{opacity:1;background:color-mix(in srgb,#ff8a3d 18%,var(--card2))}.flama.on span{filter:none}
+#menuUsr{position:fixed;inset:0;z-index:30}.mfondo{position:absolute;inset:0;background:#0006;animation:in .15s}
+.mcaja{position:absolute;top:calc(env(safe-area-inset-top) + 74px);right:12px;width:min(300px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px 10px;box-shadow:0 20px 50px #000a;animation:pop .18s ease-out;transform-origin:top right}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.mitem{display:flex;align-items:center;gap:14px;width:100%;background:none;padding:13px 10px;border-radius:14px;font-size:16px;text-align:left}.mitem:active{background:var(--card2)}.mitem span{font-size:20px;width:26px;text-align:center}
 </style>
 </head>
 <body>
@@ -124,7 +131,7 @@ html[data-tema=claro] .tabs button.on{color:var(--acc)}
   <button data-t="progreso" onclick="go('progreso')"><i>📈</i>Progreso</button>
   <button data-t="inicio" class="centro" onclick="go('inicio')"><i>🏠</i>Inicio</button>
   <button data-t="coach" onclick="go('coach')"><i>✨</i>Coach</button>
-  <button data-t="perfil" onclick="go('perfil')"><i>👤</i>Perfil</button>
+  <button data-t="perfil" onclick="go('perfil')"><i id="tabAvatar">👤</i>Perfil</button>
 </nav>
 <script src="ejercicios.js"></script>
 <script src="alimentos.js"></script>
@@ -176,7 +183,7 @@ function go(v,extra={}){if(v!==S.view)SFX.tap();S={...S,view:v,...extra};window.
 
 function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='perfil'&&S.view==='ajustes')));
-  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,coach:vCoach,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil})[S.view]();
+  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,logros:vLogros,coach:vCoach,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil})[S.view]();
   if(S.view==='coach'){const c=$('#chat');if(c)window.scrollTo(0,document.body.scrollHeight)}
 }
 
@@ -185,7 +192,9 @@ function vInicio(){
   const dias=new Set(db.registros.map(r=>r.fecha));
   const semana=[...dias].filter(f=>(Date.now()-new Date(f))/864e5<7).length;
   const h=new Date().getHours();
-  let o=`<div style="position:relative;padding-right:50px"><button class="topbtn" onclick="go('ajustes',{volver:'inicio'})" aria-label="Ajustes">⚙️</button><h1>${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} 👋</h1><div class="sub">¿Qué toca entrenar hoy?</div></div>
+  let o=`<div class="row" style="align-items:center;margin-bottom:16px"><div class="grow" style="min-width:0"><div class="mut" style="font-size:14px">${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} 👋</div><h1 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nombreUsr())}</h1></div>
+   <button class="flama ${rachaNut()?'on':''}" onclick="go('logros')"><span>🔥</span><b>${rachaNut()}</b></button>
+   <button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()" aria-label="Menú">${avatar(46)}</button></div>
   <div class="stats"><div class="stat"><b>${semana}</b><span>días esta semana</span></div>
   <div class="stat"><b>${dias.size}</b><span>entrenos totales</span></div>
   <div class="stat"><b>${db.registros.length}</b><span>series</span></div></div>`;
@@ -499,7 +508,7 @@ function vPerfil(){
   const num=(k,l,st,u)=>`<div class="stepper"><div class="lbl">${l}</div><input class="val" style="font-size:30px" type="number" inputmode="decimal" value="${P[k]}" onchange="P.${k}=+this.value;render()"><div class="mut" style="margin:-2px 0 6px">${u}</div>
     <div class="ctr"><button onclick="P.${k}=Math.max(1,Math.round((P.${k}-${st})*10)/10);render()">−</button><button onclick="P.${k}=Math.round((P.${k}+${st})*10)/10;render()">+</button></div></div>`;
   return `${prim?'':`<button class="topbtn" style="position:fixed;top:calc(env(safe-area-inset-top) + 16px);right:16px;z-index:3" onclick="P=null;go('ajustes',{volver:'perfil'})" aria-label="Ajustes">⚙️</button>`}
-  <h1>${prim?'¡Bienvenido! 👋':'Tu perfil'}</h1><div class="sub">${prim?'Cuéntame de ti para calcular cuántas calorías necesitas al día':'Actualiza tus datos y tu objetivo'}</div>
+  <h1>${prim?'¡Bienvenido! 👋':'Tu perfil'}</h1>${prim?'':tarjetaUsuario()}<div class="sub">${prim?'Cuéntame de ti para calcular cuántas calorías necesitas al día':'Actualiza tus datos y tu objetivo'}</div>
   <div class="card"><h2>Sexo</h2><div class="chips">${['Hombre','Mujer'].map(x=>`<button class="${P.sexo===x?'on':''}" onclick="P.sexo='${x}';render()">${x==='Hombre'?'♂️':'♀️'} ${x}</button>`).join('')}</div>
   <div class="row" style="gap:8px;margin-top:14px">${num('edad','Edad',1,'años')}${num('peso','Peso',0.5,'kg')}${num('altura','Estatura',1,'cm')}</div></div>
   <div class="card"><h2>Actividad diaria</h2><div class="mut">Sin contar el gym</div>${ACT.map((a,i)=>`<button class="opt ${P.act===i?'on':''}" onclick="P.act=${i};render()"><b>${a[0]}</b><small>${a[1]}</small></button>`).join('')}</div>
@@ -733,7 +742,7 @@ function limpiarDB(d){
   o.recetas=arr(d.recetas).filter(r=>r&&typeof r==='object').map((r,i)=>({id:num(r.id,0,1e15)||Date.now()+i,n:str(r.n,80)||'Receta',foto:fotoOK(r.foto),porciones:num(r.porciones,1,100)||1,ings:arr(r.ings).filter(Boolean).map(x=>({n:str(x.n),gr:num(x.gr,0,1e4),kcal:num(x.kcal,0,2e4),p:num(x.p,0,2e3),c:num(x.c,0,2e3),g:num(x.g,0,2e3),az:num(x.az,0,2e3)}))}));
   o.agua={};for(const [k,v] of Object.entries(d.agua||{}))if(fec(k))o.agua[k]=num(v,0,50);
   o.crea={};for(const [k,v] of Object.entries(d.crea||{}))if(fec(k)&&v)o.crea[k]=true;
-  o.descanso=[0,60,90,120,180].includes(d.descanso)?d.descanso:90;o.notifDescanso=d.notifDescanso!==false;if(d.logros&&typeof d.logros==='object'){o.logros={};for(const [k,v] of Object.entries(d.logros))if(/^[a-z0-9]+$/.test(k)&&/^\d{4}-\d{2}-\d{2}$/.test(v))o.logros[k]=v}o.hitosNut=Array.isArray(d.hitosNut)?d.hitosNut.filter(x=>typeof x==='string').slice(-200):[];o.creaOn=d.creaOn!==false;o.perfilOmitido=!!d.perfilOmitido;
+  o.descanso=[0,60,90,120,180].includes(d.descanso)?d.descanso:90;o.notifDescanso=d.notifDescanso!==false;if(d.usuario&&typeof d.usuario==='object')o.usuario={nombre:str(d.usuario.nombre,30),foto:fotoOK(d.usuario.foto)};if(d.logros&&typeof d.logros==='object'){o.logros={};for(const [k,v] of Object.entries(d.logros))if(/^[a-z0-9]+$/.test(k)&&/^\d{4}-\d{2}-\d{2}$/.test(v))o.logros[k]=v}o.hitosNut=Array.isArray(d.hitosNut)?d.hitosNut.filter(x=>typeof x==='string').slice(-200):[];o.creaOn=d.creaOn!==false;o.perfilOmitido=!!d.perfilOmitido;
   const pf=d.perfil;if(pf&&typeof pf==='object')o.perfil={sexo:pf.sexo==='Mujer'?'Mujer':'Hombre',edad:num(pf.edad,10,100)||25,peso:num(pf.peso,20,400)||70,altura:num(pf.altura,100,250)||170,act:[0,1,2].includes(pf.act)?pf.act:0,dias:num(Math.round(pf.dias),0,7),obj:['mant','def','defi','reco','vol'].includes(pf.obj)?pf.obj:'mant'};
   return o;
 }
@@ -806,6 +815,7 @@ sincronizarRT();
 // ===== Botón "atrás" de Android =====
 function aviso(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1900)}
 function atras(){
+  const mn=document.getElementById('menuUsr');if(mn){mn.remove();return true}
   const m=document.querySelector('#modal .modal');
   if(m){
     if(!m.dataset.ali){cerrar();return true}
@@ -819,7 +829,7 @@ function atras(){
     else if(A.verRec){A.verRec=false}
     else{cerrar();return true}
     pintarAli();return true}
-  const padre={ejercicio:'rutina',rutina:'inicio',cardio:'inicio',ajustes:S.volver||'inicio'}[S.view];
+  const padre={ejercicio:'rutina',rutina:'inicio',cardio:'inicio',logros:'inicio',ajustes:S.volver||'inicio'}[S.view];
   if(S.view==='ejercicio')S.peso=null;
   if(padre){go(padre);return true}
   if(!db.perfil&&S.view==='perfil'&&S.desde==='inicio')return false;
@@ -960,6 +970,34 @@ function tarjetaLogros(){const got=LOGROS.filter(l=>db.logros&&db.logros[l.id]);
    <div class="bar" style="height:8px;margin:10px 0 14px"><div style="width:${got.length/LOGROS.length*100}%;background:linear-gradient(90deg,var(--gold),#ff8a3d)"></div></div>
    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px">${LOGROS.map(l=>{const ok=db.logros&&db.logros[l.id];
     return `<div style="text-align:center" onclick="aviso('${ok?'✅':'🔒'} ${esc(l.t).replace(/'/g,'')}: ${esc(l.d).replace(/'/g,'')}')"><div class="medalla ${ok?'':'off'}">${ok?l.e:'🔒'}</div><div style="font-size:10.5px;line-height:1.2;margin-top:5px;color:${ok?'var(--txt)':'var(--mut)'}">${esc(l.t)}</div></div>`}).join('')}</div></div>`}
+
+
+// ===== Perfil de usuario y menú =====
+const nombreUsr=()=>(db.usuario&&db.usuario.nombre)||'Atleta';
+function avatar(sz){const u=db.usuario||{},f=fotoOK(u.foto);
+  return f?`<img src="${f}" class="avatar" style="width:${sz}px;height:${sz}px">`:`<div class="avatar" style="width:${sz}px;height:${sz}px;font-size:${sz*.42}px">${esc((nombreUsr()[0]||'A').toUpperCase())}</div>`}
+function pintarTabAvatar(){const t=document.getElementById('tabAvatar');if(!t)return;const f=db.usuario&&fotoOK(db.usuario.foto);
+  t.innerHTML=f?`<img src="${f}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;display:block;margin:0 auto">`:'👤'}
+function tarjetaUsuario(){const u=db.usuario||{};
+  return `<div class="card" style="display:flex;align-items:center;gap:16px;margin-top:12px">
+   <label style="position:relative;cursor:pointer;flex:none">${avatar(76)}<input type="file" accept="image/*" hidden onchange="fotoPerfil(this)">
+    <div style="position:absolute;right:-4px;bottom:-4px;background:var(--acc);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:13px;border:3px solid var(--card)">📷</div></label>
+   <div class="grow"><div class="mut" style="font-size:12px;margin-bottom:4px">Tu nombre</div><input value="${esc(u.nombre||'')}" maxlength="30" placeholder="¿Cómo te llamas?" onchange="db.usuario={...(db.usuario||{}),nombre:this.value.trim().slice(0,30)};save();pintarTabAvatar();aviso('✓ Nombre guardado')">
+   ${u.foto?`<button style="background:none;color:var(--mut);font-size:12px;padding:6px 0 0" onclick="db.usuario.foto='';save();render()">Quitar foto</button>`:''}</div></div>`}
+function fotoPerfil(inp){const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const S2=256,sz=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=S2;
+  cv.getContext('2d').drawImage(img,(img.width-sz)/2,(img.height-sz)/2,sz,sz,0,0,S2,S2);URL.revokeObjectURL(img.src);db.usuario={...(db.usuario||{}),foto:cv.toDataURL('image/jpeg',0.8)};save();SFX.ok();render()};img.src=URL.createObjectURL(f)}
+function abrirMenu(){if(document.getElementById('menuUsr'))return;SFX.tap();const d=document.createElement('div');d.id='menuUsr';
+  const it=(ic,t,fn)=>`<button class="mitem" onclick="document.getElementById('menuUsr').remove();${fn}"><span>${ic}</span>${t}</button>`;
+  d.innerHTML=`<div class="mfondo" onclick="document.getElementById('menuUsr').remove()"></div><div class="mcaja">
+   <div class="row" style="gap:14px;padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:6px">${avatar(52)}<div class="grow" style="min-width:0"><b style="font-size:18px">${esc(nombreUsr())}</b><div class="mut" style="font-size:12px">🔥 ${rachaNut()} días · 🏋️ ${rachaGym()} sem · 🏅 ${Object.keys(db.logros||{}).length}</div></div></div>
+   ${it('👤','Mi perfil y objetivo',"go('perfil')")}${it('🏅','Mis logros',"go('logros')")}${it('🍲','Mis recetas',"go('nutricion');abrirAli('Comida');A.verRec=true;pintarAli()")}
+   ${it('💾','Respaldo de datos',"exportar()")}${it('⚙️','Configuración',"go('ajustes',{volver:'inicio'})")}</div>`;
+  document.body.appendChild(d)}
+function vLogros(){const rg=rachaGym(),rn=rachaNut(),rc=rachaCrea();
+  return `<button class="back" onclick="go('inicio')">‹ Inicio</button><h1>Rachas y logros</h1><div class="sub">Tu constancia, en números</div>
+  <div class="stats"><div class="stat"><b>🔥 ${rn}</b><span>días nutrición<br>mejor: ${mejorRachaNut()}</span></div><div class="stat"><b>🏋️ ${rg}</b><span>semanas gym<br>mejor: ${mejorRachaGym()}</span></div><div class="stat"><b>💊 ${rc}</b><span>días creatina</span></div></div>
+  ${tarjetaRachaGym()}${tarjetaLogros()}`}
+const _render1=render;render=function(){_render1();pintarTabAvatar()};
 
 revisarLogros();
 render();
