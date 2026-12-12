@@ -182,8 +182,8 @@ const hechoHoy=ej=>db.registros.some(r=>r.ej===ej&&r.fecha===hoy());
 function go(v,extra={}){if(v!==S.view)SFX.tap();S={...S,view:v,...extra};window.scrollTo(0,0);render()}
 
 function render(){
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='perfil'&&S.view==='ajustes')));
-  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,logros:vLogros,coach:vCoach,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil})[S.view]();
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='perfil'&&S.view==='ajustes')||(b.dataset.t==='duelo'&&S.view==='competir')));
+  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,logros:vLogros,competir:vCompetir,duelo:vDuelo,coach:vCoach,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil})[S.view]();
   if(S.view==='coach'){const c=$('#chat');if(c)window.scrollTo(0,document.body.scrollHeight)}
 }
 
@@ -743,7 +743,7 @@ function limpiarDB(d){
   o.recetas=arr(d.recetas).filter(r=>r&&typeof r==='object').map((r,i)=>({id:num(r.id,0,1e15)||Date.now()+i,n:str(r.n,80)||'Receta',foto:fotoOK(r.foto),porciones:num(r.porciones,1,100)||1,ings:arr(r.ings).filter(Boolean).map(x=>({n:str(x.n),gr:num(x.gr,0,1e4),kcal:num(x.kcal,0,2e4),p:num(x.p,0,2e3),c:num(x.c,0,2e3),g:num(x.g,0,2e3),az:num(x.az,0,2e3)}))}));
   o.agua={};for(const [k,v] of Object.entries(d.agua||{}))if(fec(k))o.agua[k]=num(v,0,50);
   o.crea={};for(const [k,v] of Object.entries(d.crea||{}))if(fec(k)&&v)o.crea[k]=true;
-  o.descanso=[0,60,90,120,180].includes(d.descanso)?d.descanso:90;o.notifDescanso=d.notifDescanso!==false;if(d.usuario&&typeof d.usuario==='object')o.usuario={nombre:str(d.usuario.nombre,30),foto:fotoOK(d.usuario.foto)};if(d.logros&&typeof d.logros==='object'){o.logros={};for(const [k,v] of Object.entries(d.logros))if(/^[a-z0-9]+$/.test(k)&&/^\d{4}-\d{2}-\d{2}$/.test(v))o.logros[k]=v}o.hitosNut=Array.isArray(d.hitosNut)?d.hitosNut.filter(x=>typeof x==='string').slice(-200):[];o.creaOn=d.creaOn!==false;o.perfilOmitido=!!d.perfilOmitido;
+  o.descanso=[0,60,90,120,180].includes(d.descanso)?d.descanso:90;o.notifDescanso=d.notifDescanso!==false;o.miId=typeof d.miId==='string'?d.miId.replace(/[^a-z0-9]/gi,'').slice(0,12):undefined;o.dueloCon=typeof d.dueloCon==='string'?d.dueloCon.slice(0,12):undefined;o.compas=[];if(Array.isArray(d.compas))for(const c of d.compas.slice(0,20)){try{o.compas.push(leerCodigo('ENTRENOS:'+b64e(JSON.stringify({...c,v:1}))))}catch(e){}}if(d.usuario&&typeof d.usuario==='object')o.usuario={nombre:str(d.usuario.nombre,30),foto:fotoOK(d.usuario.foto)};if(d.logros&&typeof d.logros==='object'){o.logros={};for(const [k,v] of Object.entries(d.logros))if(/^[a-z0-9]+$/.test(k)&&/^\d{4}-\d{2}-\d{2}$/.test(v))o.logros[k]=v}o.hitosNut=Array.isArray(d.hitosNut)?d.hitosNut.filter(x=>typeof x==='string').slice(-200):[];o.creaOn=d.creaOn!==false;o.perfilOmitido=!!d.perfilOmitido;
   const pf=d.perfil;if(pf&&typeof pf==='object')o.perfil={sexo:pf.sexo==='Mujer'?'Mujer':'Hombre',edad:num(pf.edad,10,100)||25,peso:num(pf.peso,20,400)||70,altura:num(pf.altura,100,250)||170,act:[0,1,2].includes(pf.act)?pf.act:0,dias:num(Math.round(pf.dias),0,7),obj:['mant','def','defi','reco','vol'].includes(pf.obj)?pf.obj:'mant'};
   return o;
 }
@@ -830,7 +830,7 @@ function atras(){
     else if(A.verRec){A.verRec=false}
     else{cerrar();return true}
     pintarAli();return true}
-  const padre={ejercicio:'rutina',rutina:'inicio',cardio:'inicio',logros:'inicio',ajustes:S.volver||'inicio'}[S.view];
+  const padre={ejercicio:'rutina',rutina:'inicio',cardio:'inicio',logros:'inicio',competir:cs_volver(),ajustes:S.volver||'inicio'}[S.view];
   if(S.view==='ejercicio')S.peso=null;
   if(padre){go(padre);return true}
   if(!db.perfil&&S.view==='perfil'&&S.desde==='inicio')return false;
@@ -991,14 +991,71 @@ function abrirMenu(){if(document.getElementById('menuUsr'))return;SFX.tap();cons
   const it=(ic,t,fn)=>`<button class="mitem" onclick="document.getElementById('menuUsr').remove();${fn}"><span>${ic}</span>${t}</button>`;
   d.innerHTML=`<div class="mfondo" onclick="document.getElementById('menuUsr').remove()"></div><div class="mcaja">
    <div class="row" style="gap:14px;padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:6px">${avatar(52)}<div class="grow" style="min-width:0"><b style="font-size:18px">${esc(nombreUsr())}</b><div class="mut" style="font-size:12px">🔥 ${rachaNut()} días · 🏋️ ${rachaGym()} sem · 🏅 ${Object.keys(db.logros||{}).length}</div></div></div>
-   ${it('👤','Mi perfil y objetivo',"go('perfil')")}${it('🏅','Mis logros',"go('logros')")}${it('🍲','Mis recetas',"go('nutricion');abrirAli('Comida');A.verRec=true;pintarAli()")}
+   ${it('👤','Mi perfil y objetivo',"go('perfil')")}${it('🏅','Mis logros',"go('logros')")}${it('⚔️','Competir con un compa',"go('competir')")}${it('🍲','Mis recetas',"go('nutricion');abrirAli('Comida');A.verRec=true;pintarAli()")}
    ${it('💾','Respaldo de datos',"exportar()")}${it('⚙️','Configuración',"go('ajustes',{volver:'inicio'})")}</div>`;
   document.body.appendChild(d)}
 function vLogros(){const rg=rachaGym(),rn=rachaNut(),rc=rachaCrea();
   return `<button class="back" onclick="go('inicio')">‹ Inicio</button><h1>Rachas y logros</h1><div class="sub">Tu constancia, en números</div>
   <div class="stats"><div class="stat"><b>🔥 ${rn}</b><span>días nutrición<br>mejor: ${mejorRachaNut()}</span></div><div class="stat"><b>🏋️ ${rg}</b><span>semanas gym<br>mejor: ${mejorRachaGym()}</span></div><div class="stat"><b>💊 ${rc}</b><span>días creatina</span></div></div>
   ${tarjetaRachaGym()}${tarjetaLogros()}`}
-const _render1=render;render=function(){_render1();pintarTabAvatar()};
+const _render1=render;render=function(){ajustarTabs();_render1();pintarTabAvatar()};
+
+// ===== Competir con un compa (códigos) =====
+const MES=()=>hoy().slice(0,7);
+function misStats(){const mes=MES(),rm=db.registros.filter(r=>r.fecha.slice(0,7)===mes),vol=a=>a.reduce((s,r)=>s+r.peso*r.reps,0);
+  const maxEj=re=>Math.max(0,...db.registros.filter(r=>re.test(norm(r.ej))).map(r=>r.peso));const gm={};rm.forEach(r=>{const g=grupoDe(r.ej);gm[g]=(gm[g]||0)+1});
+  if(!db.miId){db.miId=Math.random().toString(36).slice(2,10);localStorage.setItem(KEY,JSON.stringify(db))}
+  return {v:1,id:db.miId,n:nombreUsr(),f:hoy(),mes,dm:new Set(rm.map(r=>r.fecha)).size,vm:Math.round(vol(rm)),sm:rm.length,dt:new Set(db.registros.map(r=>r.fecha)).size,vt:Math.round(vol(db.registros)),
+    rg:rachaGym(),rn:rachaNut(),mrg:mejorRachaGym(),mrn:mejorRachaNut(),pr:db.registros.filter(r=>r.pr).length,lg:Object.keys(db.logros||{}).length,
+    b:maxEj(/press (de )?banca/),s:maxEj(/sentadilla/),pm:maxEj(/peso muerto/),gm}}
+function b64e(s){return btoa(unescape(encodeURIComponent(s)))}function b64d(s){return decodeURIComponent(escape(atob(s)))}
+function miCodigo(){return 'ENTRENOS:'+b64e(JSON.stringify(misStats()))}
+function leerCodigo(t){const m=String(t||'').match(/ENTRENOS:([A-Za-z0-9+/=]+)/);if(!m)throw 0;const o=JSON.parse(b64d(m[1]));if(o.v!==1||!o.id)throw 0;
+  const n=(x,mx=1e9)=>{x=+x;return isFinite(x)?Math.max(0,Math.min(mx,Math.round(x))):0};
+  const gm={};for(const g of ['Pecho','Espalda','Hombro','Brazos','Pierna','Core','Cardio'])if(o.gm&&o.gm[g])gm[g]=n(o.gm[g],1e5);
+  return {id:String(o.id).replace(/[^a-z0-9]/gi,'').slice(0,12),n:String(o.n||'Compa').slice(0,30),f:/^\d{4}-\d{2}-\d{2}$/.test(o.f)?o.f:hoy(),mes:/^\d{4}-\d{2}$/.test(o.mes)?o.mes:'',
+    dm:n(o.dm,31),vm:n(o.vm),sm:n(o.sm,1e5),dt:n(o.dt,1e5),vt:n(o.vt),rg:n(o.rg,1e4),rn:n(o.rn,1e5),mrg:n(o.mrg,1e4),mrn:n(o.mrn,1e5),pr:n(o.pr,1e5),lg:n(o.lg,500),b:n(o.b,1000),s:n(o.s,1000),pm:n(o.pm,1000),gm}}
+async function compartirCodigo(){const t=`⚔️ ¡Te reto en Entrenos! Pega este código en la app (Menú › Competir):\n\n${miCodigo()}`;const C=window.Capacitor;
+  try{if(C&&C.isNativePlatform&&C.isNativePlatform()){const SH=(C.Plugins&&C.Plugins.Share)||C.registerPlugin('Share');await SH.share({title:'Mi código de Entrenos',text:t,dialogTitle:'Mandar mi código a…'});return}
+    if(navigator.share){await navigator.share({text:t});return}await navigator.clipboard.writeText(t);aviso('✓ Código copiado')}catch(e){}}
+function agregarCompa(){const ta=document.getElementById('codCompa');let c;try{c=leerCodigo(ta.value)}catch{SFX.error();aviso('⚠️ Ese código no es válido');return}
+  if(db.miId&&c.id===db.miId){aviso('Ese es tu propio código 😅');return}
+  db.compas=(db.compas||[]).filter(x=>x.id!==c.id);db.compas.push(c);db.dueloCon=c.id;save();SFX.record();vib([60,40,120]);aviso('⚔️ '+c.n+' agregado');go('duelo')}
+function vCompetir(){const cs=db.compas||[];
+  return `<button class="back" onclick="go(cs_volver())">‹ Volver</button><h1>⚔️ Competir</h1><div class="sub">Reta a tus compas y vean quién progresa más</div>
+  <div class="card"><h2>1 · Comparte tu código</h2><div class="mut" style="margin:6px 0 12px">Mándaselo a tu compa por WhatsApp. Incluye tus rachas, días entrenados, volumen, récords y logros. <b style="color:var(--txt)">No incluye</b> tu peso corporal ni lo que comes.</div>
+   <button class="btn" onclick="compartirCodigo()">📤 Compartir mi código</button></div>
+  <div class="card"><h2>2 · Pega el código de tu compa</h2><textarea id="codCompa" rows="3" placeholder="Pega aquí el mensaje que te mandó (ENTRENOS:…)" style="width:100%;margin-top:10px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:14px;resize:none"></textarea>
+   <button class="btn green" style="margin-top:10px" onclick="agregarCompa()">⚔️ Agregar y competir</button></div>
+  ${cs.length?`<div class="card"><h2>Tus compas</h2>${cs.map(c=>`<div class="set"><div class="avatar" style="width:38px;height:38px;font-size:16px">${esc(c.n[0].toUpperCase())}</div><div class="grow"><b>${esc(c.n)}</b><div class="mut" style="font-size:12px">Código del ${fmtF(c.f)}</div></div>
+    <button class="x" onclick="db.dueloCon='${c.id}';go('duelo')">⚔️</button><button class="x" onclick="confirmar('¿Quitar a ${esc(c.n).replace(/'/g,'')}?','Ya no aparecerá en tus duelos.',()=>{db.compas=db.compas.filter(x=>x.id!=='${c.id}');save();go(db.compas.length?'competir':'inicio')})">✕</button></div>`).join('')}</div>`:''}
+  <div class="mut" style="text-align:center;font-size:12px;margin-top:6px">Para actualizar el duelo, vuelvan a mandarse el código cuando quieran.</div>`}
+const cs_volver=()=>(db.compas||[]).length?'duelo':'inicio';
+function vDuelo(){const cs=db.compas||[];if(!cs.length)return vCompetir();const c=cs.find(x=>x.id===db.dueloCon)||cs[cs.length-1],y=misStats(),dias=Math.round((new Date(hoy())-new Date(c.f))/864e5);
+  const cat=[['📅','Días entrenados este mes',y.dm,c.mes===y.mes?c.dm:0,''],['🏋️','Volumen este mes',y.vm,c.mes===y.mes?c.vm:0,''],['🔥','Racha de gym',y.rg,c.rg,' sem'],['🥗','Racha de nutrición',y.rn,c.rn,' días'],
+    ['🛡️','Récord press banca',y.b,c.b,' kg'],['🦵','Récord sentadilla',y.s,c.s,' kg'],['🏗️','Récord peso muerto',y.pm,c.pm,' kg'],['🏆','Récords rotos',y.pr,c.pr,''],['🏅','Logros',y.lg,c.lg,'']];
+  let yo=0,el=0;cat.forEach(x=>{if(x[2]>x[3])yo++;else if(x[3]>x[2])el++});
+  const fmt=v=>v>=1000?(v/1000).toFixed(1)+'t':v;
+  return `${cs.length>1?`<div class="chips" style="margin:0 0 12px;flex-wrap:nowrap;overflow-x:auto">${cs.map(x=>`<button class="${x.id===c.id?'on':''}" style="white-space:nowrap" onclick="db.dueloCon='${x.id}';save();render()">⚔️ ${esc(x.n)}</button>`).join('')}</div>`:''}
+  <div class="card" style="background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 25%,var(--card)),color-mix(in srgb,#ff8a3d 20%,var(--card)));text-align:center">
+   <div class="row" style="justify-content:space-around;align-items:center"><div>${avatar(58)}<div style="font-weight:700;margin-top:8px">Tú</div></div>
+    <div><div style="font-size:42px;font-weight:900;letter-spacing:2px">${yo}<span class="mut" style="font-size:26px"> – </span>${el}</div><div class="mut" style="font-size:12px">${yo>el?'¡Vas ganando! 🔥':yo<el?'Te va ganando 😤':'Empate'}</div></div>
+    <div><div class="avatar" style="width:58px;height:58px;font-size:24px;margin:0 auto;background:linear-gradient(135deg,#ff8a3d,var(--gold))">${esc(c.n[0].toUpperCase())}</div><div style="font-weight:700;margin-top:8px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.n)}</div></div></div>
+   <div class="mut" style="font-size:12px;margin-top:12px">Datos de ${esc(c.n)}: ${dias<=0?'de hoy':dias===1?'de ayer':'de hace '+dias+' días'}${c.mes!==y.mes?' · ⚠️ de otro mes, pídele su código nuevo':''}</div></div>
+  <div class="card"><h2>🏁 Reto del mes</h2><div class="mut" style="font-size:13px">¿Quién entrena más días en ${(()=>{let n=new Date().toLocaleDateString('es-MX',{month:'long'});return n})()}?</div>
+   ${[['Tú',y.dm,'var(--acc)'],[c.n,c.mes===y.mes?c.dm:0,'#ff8a3d']].map(([n,v,col])=>`<div style="margin-top:12px"><div class="row" style="font-size:14px"><span class="grow">${esc(n)}</span><b>${v}</b><span class="mut" style="font-size:12px">días</span></div><div class="bar" style="height:12px"><div style="width:${v/Math.max(1,y.dm,c.dm)*100}%;background:${col}"></div></div></div>`).join('')}</div>
+  <div class="card"><h2>Cara a cara</h2>${cat.map(([e,t,a,b,u])=>{const mx=Math.max(1,a,b);return `<div style="margin-top:14px"><div class="row" style="font-size:13px;justify-content:center;gap:6px"><span>${e}</span><span class="mut">${t}</span></div>
+    <div class="row" style="gap:8px;margin-top:6px;align-items:center"><b style="width:62px;text-align:right;color:${a>b?'var(--acc2)':'var(--txt)'}">${fmt(a)}${u}</b>
+     <div class="grow" style="display:flex;gap:3px;height:10px"><div style="flex:1;display:flex;justify-content:flex-end;background:var(--card2);border-radius:6px 0 0 6px;overflow:hidden"><div style="width:${a/mx*100}%;background:var(--acc);border-radius:6px 0 0 6px"></div></div><div style="flex:1;background:var(--card2);border-radius:0 6px 6px 0;overflow:hidden"><div style="width:${b/mx*100}%;height:100%;background:#ff8a3d;border-radius:0 6px 6px 0"></div></div></div>
+     <b style="width:62px;color:${b>a?'#ff8a3d':'var(--txt)'}">${fmt(b)}${u}</b></div></div>`}).join('')}</div>
+  <div class="card"><h2>💪 Músculos este mes</h2><div class="mut" style="font-size:12px">Series por grupo · tú vs ${esc(c.n)}</div>${Object.keys(GRUPOS).filter(g=>g!=='Cardio'&&((y.gm[g]||0)+(c.gm[g]||0))).map(g=>{const a=y.gm[g]||0,b=c.mes===y.mes?(c.gm[g]||0):0,mx=Math.max(1,a,b);
+    return `<div style="margin-top:12px"><div class="row" style="font-size:13px"><span class="grow"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${GRUPOS[g]};margin-right:5px"></i>${g}</span><b style="color:var(--acc)">${a}</b><span class="mut">vs</span><b style="color:#ff8a3d">${b}</b></div>
+     <div style="display:flex;gap:3px;height:8px;margin-top:5px"><div style="flex:1;display:flex;justify-content:flex-end;background:var(--card2);border-radius:5px 0 0 5px;overflow:hidden"><div style="width:${a/mx*100}%;background:${GRUPOS[g]}"></div></div><div style="flex:1;background:var(--card2);border-radius:0 5px 5px 0;overflow:hidden"><div style="width:${b/mx*100}%;height:100%;background:${GRUPOS[g]};opacity:.55"></div></div></div></div>`}).join('')||'<div class="mut" style="margin-top:10px">Aún no hay series este mes</div>'}</div>
+  <div class="row"><button class="btn" onclick="compartirCodigo()">📤 Mandar mi código actualizado</button></div>
+  <button class="btn ghost" style="margin-top:10px" onclick="go('competir')">⚙️ Agregar o quitar compas</button>`}
+function ajustarTabs(){const t=document.querySelector('.tabs button[data-t=perfil],.tabs button[data-t=duelo]');if(!t)return;const hay=(db.compas||[]).length>0;
+  if(hay&&t.dataset.t!=='duelo'){t.dataset.t='duelo';t.setAttribute('onclick',"go('duelo')");t.innerHTML='<i>⚔️</i>Duelo'}
+  else if(!hay&&t.dataset.t!=='perfil'){t.dataset.t='perfil';t.setAttribute('onclick',"go('perfil')");t.innerHTML='<i id="tabAvatar">👤</i>Perfil'}}
 
 revisarLogros();
 render();
