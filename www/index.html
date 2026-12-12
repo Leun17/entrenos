@@ -109,6 +109,9 @@ html[data-tema=claro] .tabs button.on{color:var(--acc)}
 .cal-d{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;border:1.5px solid var(--line)}
 .cal-d.on{border:0;color:#fff;text-shadow:0 1px 2px #0006;font-weight:800}
 .cal-d.hoy{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
+.medalla{width:58px;height:58px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--gold) 45%,var(--card2)),color-mix(in srgb,#ff8a3d 25%,var(--card2)));box-shadow:0 4px 14px color-mix(in srgb,var(--gold) 30%,transparent),inset 0 0 0 2px color-mix(in srgb,var(--gold) 60%,transparent)}
+.medalla.off{background:var(--card2);box-shadow:inset 0 0 0 2px var(--line);font-size:20px;opacity:.6}
+.medalla.grande{width:110px;height:110px;font-size:56px;margin:18px auto 14px;animation:late 1.2s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -158,7 +161,7 @@ const SFX=(()=>{let ctx=null;const on=()=>localStorage.getItem('sonidos')!=='off
   };
   return new Proxy(S,{get:(o,k)=>()=>{try{if(on()&&o[k])o[k]()}catch(e){}}});})();
 
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('⚠️ No se pudo guardar: el almacenamiento está lleno. Quita fotos de recetas o exporta un respaldo.');throw e}if(window.syncWidget)syncWidget()};
+let _lt=null;const save=()=>{clearTimeout(_lt);_lt=setTimeout(()=>{try{revisarLogros()}catch(e){}},900);try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('⚠️ No se pudo guardar: el almacenamiento está lleno. Quita fotos de recetas o exporta un respaldo.');throw e}if(window.syncWidget)syncWidget()};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -186,6 +189,7 @@ function vInicio(){
   <div class="stats"><div class="stat"><b>${semana}</b><span>días esta semana</span></div>
   <div class="stat"><b>${dias.size}</b><span>entrenos totales</span></div>
   <div class="stat"><b>${db.registros.length}</b><span>series</span></div></div>`;
+  o+=tarjetaRachaGym();
   db.rutinas.forEach(r=>{
     const n=r.ejercicios.filter(hechoHoy).length;
     o+=`<div class="card rut" onclick="go('rutina',{rut:${r.id},edit:false})"><div class="em">${esc(r.emoji)}</div>
@@ -314,7 +318,8 @@ function vProgreso(){
     <div class="bar" style="height:10px"><div style="width:${n/rmx*100}%;background:${GRUPOS[g]}"></div></div></div>`).join('')}</div>`:''}
   ${ejs.length?`<div class="card"><h2>Por ejercicio</h2><div class="chips" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">${ejs.map((x,k)=>`<button class="${x===e?'on':''}" style="white-space:nowrap" onclick="S.chartEj=EJS_P[${k}];render()">${esc(x)}</button>`).join('')}</div>
    <div class="row" style="margin:14px 0 4px;text-align:center"><div><b style="font-size:20px;color:var(--gold)">${record(e)}</b><div class="mut" style="font-size:12px">récord kg</div></div><div><b style="font-size:20px">${Math.round(Math.max(...rs.map(r=>r.peso*(1+r.reps/30))))}</b><div class="mut" style="font-size:12px">1RM estimado</div></div><div><b style="font-size:20px">${rs.length}</b><div class="mut" style="font-size:12px">series</div></div></div>
-   ${grafica(e)}</div>`:''}`;
+   ${grafica(e)}</div>`:''}
+  ${tarjetaLogros()}`;
 }
 
 function vAjustes(){
@@ -718,7 +723,7 @@ function limpiarDB(d){
   o.recetas=arr(d.recetas).filter(r=>r&&typeof r==='object').map((r,i)=>({id:num(r.id,0,1e15)||Date.now()+i,n:str(r.n,80)||'Receta',foto:fotoOK(r.foto),porciones:num(r.porciones,1,100)||1,ings:arr(r.ings).filter(Boolean).map(x=>({n:str(x.n),gr:num(x.gr,0,1e4),kcal:num(x.kcal,0,2e4),p:num(x.p,0,2e3),c:num(x.c,0,2e3),g:num(x.g,0,2e3)}))}));
   o.agua={};for(const [k,v] of Object.entries(d.agua||{}))if(fec(k))o.agua[k]=num(v,0,50);
   o.crea={};for(const [k,v] of Object.entries(d.crea||{}))if(fec(k)&&v)o.crea[k]=true;
-  o.descanso=[0,60,90,120,180].includes(d.descanso)?d.descanso:90;o.notifDescanso=d.notifDescanso!==false;o.hitosNut=Array.isArray(d.hitosNut)?d.hitosNut.filter(x=>typeof x==='string').slice(-200):[];o.creaOn=d.creaOn!==false;o.perfilOmitido=!!d.perfilOmitido;
+  o.descanso=[0,60,90,120,180].includes(d.descanso)?d.descanso:90;o.notifDescanso=d.notifDescanso!==false;if(d.logros&&typeof d.logros==='object'){o.logros={};for(const [k,v] of Object.entries(d.logros))if(/^[a-z0-9]+$/.test(k)&&/^\d{4}-\d{2}-\d{2}$/.test(v))o.logros[k]=v}o.hitosNut=Array.isArray(d.hitosNut)?d.hitosNut.filter(x=>typeof x==='string').slice(-200):[];o.creaOn=d.creaOn!==false;o.perfilOmitido=!!d.perfilOmitido;
   const pf=d.perfil;if(pf&&typeof pf==='object')o.perfil={sexo:pf.sexo==='Mujer'?'Mujer':'Hombre',edad:num(pf.edad,10,100)||25,peso:num(pf.peso,20,400)||70,altura:num(pf.altura,100,250)||170,act:[0,1,2].includes(pf.act)?pf.act:0,dias:num(Math.round(pf.dias),0,7),obj:['mant','def','defi','reco','vol'].includes(pf.obj)?pf.obj:'mant'};
   return o;
 }
@@ -887,6 +892,55 @@ function vistaVoz(){const v=A.voz;
     <button class="x" onclick="A.voz.items[${i}].on=!A.voz.items[${i}].on;pintarAli()">${x.on?'✓':'○'}</button></div>`).join(''):'<div class="mut" style="padding:14px 0">No reconocí alimentos. Intenta de nuevo o búscalos a mano.</div>'}
   <div class="row" style="margin-top:14px"><button class="btn ghost" style="width:auto;flex:0 0 auto;padding:12px 16px" onclick="dictarComida()">🎙️ Otra vez</button>
   <button class="btn green" ${sel.length?'':'disabled style="opacity:.5"'} onclick="agregarVoz()">✓ Agregar ${Math.round(tot)} kcal</button></div>`}
+// ===== Racha de gym y logros =====
+const metaDias=()=>Math.max(1,Math.min(7,(db.perfil&&db.perfil.dias)||3));
+function diasSemana(w){return new Set(db.registros.filter(r=>semanaDe(r.fecha)===w).map(r=>r.fecha).concat(db.cardio.filter(c=>semanaDe(c.fecha)===w).map(c=>c.fecha))).size}
+function rachaGym(){const m=metaDias();let w=semanaDe(hoy()),n=0;const prev=x=>{const d=new Date(x+'T12:00');d.setDate(d.getDate()-7);return fstr(d)};
+  if(diasSemana(w)>=m)n++;w=prev(w);while(diasSemana(w)>=m&&n<600){n++;w=prev(w)}return n}
+function mejorRachaGym(){const ws=[...new Set(db.registros.map(r=>semanaDe(r.fecha)))].sort();let best=0,cur=0,pv=null;const m=metaDias();
+  for(const w of ws){if(diasSemana(w)>=m){cur=pv&&(new Date(w)-new Date(pv))/864e5<8?cur+1:1;pv=w;best=Math.max(best,cur)}else{cur=0;pv=null}}return best}
+function tarjetaRachaGym(){const m=metaDias(),h=diasSemana(semanaDe(hoy())),r=rachaGym();
+  return `<div class="card" style="display:flex;align-items:center;gap:14px"><div class="racha ${r?'on':''}" style="flex-direction:column;padding:10px 14px;border-radius:18px;gap:0"><span style="font-size:24px">🔥</span><b style="font-size:22px">${r}</b><small>${r===1?'semana':'semanas'}</small></div>
+   <div class="grow"><b>Racha de gym</b><div class="mut" style="font-size:13px">Esta semana: ${Math.min(h,m)}/${m} días${h>=m?' · ✅ cumplida':''}</div>
+   <div style="display:flex;gap:6px;margin-top:8px">${Array.from({length:m},(_,i)=>`<div style="flex:1;height:8px;border-radius:5px;background:${i<h?'linear-gradient(90deg,#ff8a3d,var(--gold))':'var(--card2)'}"></div>`).join('')}</div></div></div>`}
+const LOGROS=(()=>{const L=[];const add=(id,e,t,d,f)=>L.push({id,e,t,d,f});
+  const dias=()=>new Set(db.registros.map(r=>r.fecha)).size,vol=()=>db.registros.reduce((a,r)=>a+r.peso*r.reps,0),prs=()=>db.registros.filter(r=>r.pr).length;
+  const maxEj=re=>Math.max(0,...db.registros.filter(r=>re.test(norm(r.ej))).map(r=>r.peso));
+  [[1,'🎉','Primer entreno','Registraste tu primer día de gym'],[10,'💪','10 entrenos','10 días entrenados'],[25,'🏋️','25 entrenos','25 días entrenados'],[50,'🥉','50 entrenos','50 días entrenados'],[100,'🥈','100 entrenos','100 días entrenados'],[200,'🥇','200 entrenos','200 días entrenados']].forEach(([n,e,t,d])=>add('dias'+n,e,t,d,()=>dias()>=n));
+  [[2,'🔥','Racha de 2 semanas'],[4,'🔥','Un mes constante'],[8,'⚡','8 semanas seguidas'],[12,'🌟','3 meses seguidos'],[26,'💎','Medio año seguido'],[52,'👑','Un año seguido']].forEach(([n,e,t])=>add('rg'+n,e,t,`${n} semanas cumpliendo tus días de gym`,()=>mejorRachaGym()>=n));
+  [[1,'🏆','Primer récord'],[10,'🏆','10 récords'],[25,'🏆','25 récords'],[50,'🏆','50 récords']].forEach(([n,e,t])=>add('pr'+n,e,t,`Rompiste ${n===1?'tu primer':n} récord${n>1?'s':''} personal${n>1?'es':''}`,()=>prs()>=n));
+  [[10000,'🧱','10 toneladas'],[50000,'🏗️','50 toneladas'],[100000,'🚚','100 toneladas'],[500000,'🚀','500 toneladas']].forEach(([n,e,t])=>add('vol'+n,e,t,`Levantaste ${n/1000} toneladas en total`,()=>vol()>=n));
+  [[60,'🛡️','Press de 60 kg'],[100,'🦍','Club de los 100 en press']].forEach(([n,e,t])=>add('banca'+n,e,t,`${n} kg en press de banca`,()=>maxEj(/press (de )?banca/)>=n));
+  [[100,'🦵','Sentadilla de 100 kg'],[140,'🐘','Sentadilla de 140 kg']].forEach(([n,e,t])=>add('sent'+n,e,t,`${n} kg en sentadilla`,()=>maxEj(/sentadilla/)>=n));
+  add('pm140','🏗️','Peso muerto de 140 kg','140 kg en peso muerto',()=>maxEj(/peso muerto/)>=140);
+  [[7,'🥗','Semana perfecta'],[30,'🍽️','Mes de nutrición'],[100,'💯','100 días de nutrición']].forEach(([n,e,t])=>add('rn'+n,e,t,`${n} días seguidos cumpliendo tu meta de comida`,()=>mejorRachaNut()>=n));
+  add('agua1','💧','Bien hidratado','Cumpliste tu meta de agua',()=>Object.values(db.agua).some(v=>v>=metaAgua()));
+  add('agua30','🌊','Mes hidratado','30 días cumpliendo tu meta de agua',()=>Object.values(db.agua).filter(v=>v>=metaAgua()).length>=30);
+  add('crea30','💊','Constancia en creatina','30 días tomando creatina',()=>Object.keys(db.crea).length>=30);
+  add('cardio10','🏃','10 sesiones de cardio','Hiciste 10 sesiones de cardio',()=>db.cardio.length>=10);
+  add('km42','🏅','Maratón acumulado','42 km de cardio en total',()=>db.cardio.reduce((a,c)=>a+(+c.km||0),0)>=42);
+  add('chef','👨‍🍳','Chef fitness','Guardaste 5 recetas',()=>db.recetas.length>=5);
+  add('escaner','📦','Cazador del súper','Escaneaste 10 productos',()=>db.misAli.filter(a=>a.codigo).length>=10);
+  return L})();
+let _cola=[];
+function revisarLogros(){if(!LOGROS)return;const nuevo=db.logros==null;db.logros=db.logros||{};const nuevos=[];
+  for(const l of LOGROS){if(db.logros[l.id])continue;let ok=false;try{ok=l.f()}catch(e){}if(ok){db.logros[l.id]=hoy();nuevos.push(l)}}
+  if(!nuevos.length&&!nuevo)return;localStorage.setItem(KEY,JSON.stringify(db));if(nuevo)return;
+  _cola.push(...nuevos);if(!document.querySelector('#modal .modal'))mostrarLogro()}
+function mostrarLogro(){const l=_cola.shift();if(!l)return;SFX.record();vib([60,40,60,40,160]);
+  const conf=Array.from({length:36},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['var(--acc)','var(--acc2)','var(--gold)','var(--water)','#ff7a9a'][i%5]};animation-delay:${Math.random()*.6}s;animation-duration:${1.6+Math.random()*1.4}s"></i>`).join('');
+  $('#modal').innerHTML=`<div class="modal" style="align-items:center;justify-content:center" onclick="if(event.target===this){cerrar();setTimeout(mostrarLogro,250)}"><div class="confeti">${conf}</div>
+   <div class="card" style="margin:24px;text-align:center;padding:28px 20px"><div class="mut" style="font-weight:700;letter-spacing:1px;font-size:12px">¡LOGRO DESBLOQUEADO!</div>
+   <div class="medalla grande">${l.e}</div><h2 style="font-size:22px;margin:4px 0 6px">${esc(l.t)}</h2><div class="mut" style="margin-bottom:20px">${esc(l.d)}</div>
+   <button class="btn" onclick="cerrar();setTimeout(mostrarLogro,250)">¡Genial! 🙌</button></div></div>`;
+  if(RT)RT.felicitar({titulo:'🏅 Logro: '+l.t,texto:l.d}).catch(()=>{})}
+function tarjetaLogros(){const got=LOGROS.filter(l=>db.logros&&db.logros[l.id]);
+  return `<div class="card"><div class="row"><h2 class="grow">🏅 Logros</h2><span class="mut">${got.length}/${LOGROS.length}</span></div>
+   <div class="bar" style="height:8px;margin:10px 0 14px"><div style="width:${got.length/LOGROS.length*100}%;background:linear-gradient(90deg,var(--gold),#ff8a3d)"></div></div>
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px">${LOGROS.map(l=>{const ok=db.logros&&db.logros[l.id];
+    return `<div style="text-align:center" onclick="aviso('${ok?'✅':'🔒'} ${esc(l.t).replace(/'/g,'')}: ${esc(l.d).replace(/'/g,'')}')"><div class="medalla ${ok?'':'off'}">${ok?l.e:'🔒'}</div><div style="font-size:10.5px;line-height:1.2;margin-top:5px;color:${ok?'var(--txt)':'var(--mut)'}">${esc(l.t)}</div></div>`}).join('')}</div></div>`}
+
+revisarLogros();
 render();
 </script>
 </body>
