@@ -703,10 +703,16 @@ async function interpretarIA(texto){
   return {n:o.nombre,pg:o.porcion_g,kcal:+o.kcal,p:+o.proteina,c:+o.carbos,g:+o.grasa};
 }
 function interpretarLocal(texto){
-  const L=texto.split('\n'),num=s=>{const m=(s||'').replace(/,/g,'.').match(/(\d+(?:\.\d+)?)/);return m?+m[1]:null};
-  const busca=re=>{for(let i=0;i<L.length;i++)if(re.test(norm(L[i]))){const n=num(L[i].replace(/^[^\d]*/,''));if(n!=null)return n;const n2=num(L[i+1]);if(n2!=null)return n2}return null};
-  let kcal=null;const mk=norm(texto).match(/(\d+(?:[.,]\d+)?)\s*kcal/);if(mk)kcal=+mk[1].replace(',','.');
-  return {kcal,p:busca(/prote/),c:busca(/hidratos de carbono|carbohidrat/),g:busca(/grasas? total|lipidos|grasas?\b/),pg:busca(/porcion|tamano de la porcion/)};
+  texto=texto.replace(/(\d)[oO]/g,'$10').replace(/[oO](\d)/g,'0$1').replace(/(\d) (\d{3})\b/g,'$1$2');
+  const L=texto.split('\n'),num=s=>{const m=(s||'').replace(/(\d),(\d)/g,'$1.$2').match(/(\d+(?:\.\d+)?)/);return m?+m[1]:null};
+  const busca=(re,no)=>{for(let i=0;i<L.length;i++){const n0=norm(L[i]);if(re.test(n0)&&!(no&&no.test(n0))){const n=num(L[i].replace(/^[^\d]*/,''));if(n!=null)return n;const n2=num(L[i+1]);if(n2!=null)return n2}}return null};
+  let kcal=null;const mk=norm(texto).replace(/(\d),(\d)/g,'$1.$2').match(/(\d+(?:\.\d+)?)\s*kcal/);if(mk)kcal=+mk[1];
+  else{const kj=norm(texto).replace(/(\d),(\d)/g,'$1.$2').match(/(\d+(?:\.\d+)?)\s*kj/);if(kj)kcal=Math.round(+kj[1]/4.184)}
+  const pg=busca(/tamano/)??busca(/porcion/,/por 100|100 ?(g|ml)\b/);
+  const r={kcal,p:busca(/prote/),c:busca(/hidratos de carbono|carbohidrat/),g:busca(/grasas? total|lipidos|grasas?\b|grasa total/),pg};
+  const tiene100=/por 100|100 ?(g|ml)\b/.test(norm(texto));
+  if(!tiene100&&pg&&pg!==100){const f=100/pg;for(const k of ['kcal','p','c','g'])if(r[k]!=null)r[k]=Math.round(r[k]*f*10)/10}
+  return r;
 }
 
 function limpiarDB(d){
