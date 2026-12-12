@@ -1,0 +1,68 @@
+rules_version = '2';
+// Reglas de seguridad de Entrenos · Social
+// Pega TODO este archivo en Firebase → Firestore Database → Reglas → Publicar.
+// Cambia ADMIN_UID por tu uid (lo ves en la app: Perfil → Social → "Mi ID").
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function logueado() { return request.auth != null; }
+    function soy(uid) { return logueado() && request.auth.uid == uid; }
+    function admin() { return logueado() && request.auth.uid == 'ADMIN_UID'; }
+    function texto(t, max) { return t is string && t.size() <= max; }
+    function cambia(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
+
+    // Perfil público
+    match /usuarios/{uid} {
+      allow read: if logueado();
+      allow create, update: if soy(uid)
+        && texto(request.resource.data.nombre, 30) && request.resource.data.nombre.size() >= 2
+        && (!('foto' in request.resource.data) || texto(request.resource.data.foto, 40000))
+        && request.resource.size() < 60000;
+      allow delete: if soy(uid) || admin();
+    }
+
+    // Publicaciones
+    match /posts/{pid} {
+      allow read: if logueado();
+      allow create: if logueado()
+        && request.resource.data.uid == request.auth.uid
+        && texto(request.resource.data.texto, 600)
+        && (!('foto' in request.resource.data) || texto(request.resource.data.foto, 300000))
+        && (!('extra' in request.resource.data) || texto(request.resource.data.extra, 400))
+        && request.resource.data.fuego == 0 && request.resource.data.ncom == 0 && request.resource.data.reportes == 0
+        && request.resource.data.creado == request.time;
+      // Contadores: solo +1/-1 y coherentes con el documento de reacción/comentario/reporte
+      allow update: if logueado() && (
+        (cambia(['fuego']) && (
+          (request.resource.data.fuego == resource.data.fuego + 1 && existsAfter(/databases/$(database)/documents/posts/$(pid)/fuego/$(request.auth.uid)) && !exists(/databases/$(database)/documents/posts/$(pid)/fuego/$(request.auth.uid))) ||
+          (request.resource.data.fuego == resource.data.fuego - 1 && !existsAfter(/databases/$(database)/documents/posts/$(pid)/fuego/$(request.auth.uid)) && exists(/databases/$(database)/documents/posts/$(pid)/fuego/$(request.auth.uid)))
+        )) ||
+        (cambia(['ncom']) && (request.resource.data.ncom == resource.data.ncom + 1 || request.resource.data.ncom == resource.data.ncom - 1)) ||
+        (cambia(['reportes']) && request.resource.data.reportes == resource.data.reportes + 1
+          && existsAfter(/databases/$(database)/documents/reportes/$(pid + '_' + request.auth.uid))
+          && !exists(/databases/$(database)/documents/reportes/$(pid + '_' + request.auth.uid))) ||
+        (admin() && cambia(['reportes','oculto']))
+      );
+      allow delete: if soy(resource.data.uid) || admin();
+
+      match /fuego/{uid} {
+        allow read: if logueado();
+        allow create, delete: if soy(uid);
+      }
+      match /comentarios/{cid} {
+        allow read: if logueado();
+        allow create: if logueado() && request.resource.data.uid == request.auth.uid
+          && texto(request.resource.data.texto, 300) && request.resource.data.texto.size() >= 1
+          && request.resource.data.creado == request.time;
+        allow delete: if soy(resource.data.uid) || admin();
+      }
+    }
+
+    // Reportes (solo crear; el admin los lee)
+    match /reportes/{rid} {
+      allow create: if logueado() && request.resource.data.uid == request.auth.uid
+        && rid == request.resource.data.pid + '_' + request.auth.uid
+        && texto(request.resource.data.motivo, 200);
+      allow read, delete: if admin();
+    }
+  }
+}

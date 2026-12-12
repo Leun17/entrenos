@@ -157,7 +157,7 @@ html[data-tema=claro] .icoej{background:radial-gradient(circle at 50% 40%,color-
 <div id="modal"></div>
 <nav class="tabs">
   <button data-t="inicio" onclick="go('inicio')"><i>🏋️</i>Entrenos</button>
-  <button data-t="progreso" onclick="go('progreso')"><i>📈</i>Progreso</button>
+  <button data-t="social" onclick="go('social')"><i>👥</i>Social</button>
   <button data-t="nutricion" class="centro" onclick="go('nutricion')"><i>🏠</i>Inicio</button>
   <button data-t="coach" onclick="go('coach')"><i>✨</i>Coach</button>
   <button data-t="perfil" onclick="go('perfil')"><i id="tabAvatar">👤</i>Perfil</button>
@@ -214,8 +214,8 @@ const hechoHoy=ej=>db.registros.some(r=>r.ej===ej&&r.fecha===hoy());
 function go(v,extra={}){if(v!==S.view)SFX.tap();S={...S,view:v,...extra};window.scrollTo(0,0);render()}
 
 function render(){
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='perfil'&&S.view==='ajustes')||(b.dataset.t==='duelo'&&S.view==='competir')));
-  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,logros:vLogros,mapa:vMapa,cuerpo:vCuerpo,ayuno:vAyuno,super:vSuper,competir:vCompetir,duelo:vDuelo,coach:vCoach,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil})[S.view]();
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='perfil'&&S.view==='ajustes')||(b.dataset.t==='inicio'&&S.view==='progreso')||(b.dataset.t==='duelo'&&S.view==='competir')));
+  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,logros:vLogros,mapa:vMapa,cuerpo:vCuerpo,ayuno:vAyuno,super:vSuper,competir:vCompetir,duelo:vDuelo,coach:vCoach,social:vSocial,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil})[S.view]();
   if(S.view==='coach'){const c=$('#chat');if(c)window.scrollTo(0,document.body.scrollHeight)}
 }
 
@@ -230,7 +230,7 @@ function vInicio(){
   <div class="stats"><div class="stat"><b>${semana}</b><span>días esta semana</span></div>
   <div class="stat"><b>${dias.size}</b><span>entrenos totales</span></div>
   <div class="stat"><b>${db.registros.length}</b><span>series</span></div></div>`;
-  o+=tarjetaRachaGym()+tarjetaMapaMini();
+  o+=tarjetaRachaGym()+tarjetaMapaMini()+`<div class="card rut" onclick="go('progreso')"><div class="em" style="background:linear-gradient(135deg,#5b8cff33,#46e3b722)">📈</div><div class="grow"><h2>Progreso</h2><div class="mut">Gráficas, récords y peso</div></div><span class="mut" style="font-size:22px">›</span></div>`;
   db.rutinas.forEach(r=>{
     const n=r.ejercicios.filter(hechoHoy).length;
     o+=`<div class="card rut" onclick="go('rutina',{rut:${r.id},edit:false})">${imgRutina(r)}
@@ -797,6 +797,7 @@ function limpiarDB(d){
   o.registros=arr(d.registros).filter(r=>r&&fec(r.fecha)).map(r=>({ej:str(r.ej,80),peso:num(r.peso,0,2000),reps:num(r.reps,0,1000),fecha:r.fecha,pr:!!r.pr,...(r.ts?{ts:num(r.ts,0,9e15)}:{}),...(r.ver===false?{ver:false}:{})}));
   o.cardio=arr(d.cardio).filter(c=>c&&fec(c.fecha)).map(c=>({act:str(c.act,30),min:num(c.min,0,1440),km:num(c.km,0,500),int:['Baja','Media','Alta'].includes(c.int)?c.int:'Media',fecha:c.fecha}));
   o.comidas=arr(d.comidas).filter(c=>c&&fec(c.fecha)).map(c=>({fecha:c.fecha,comida:COMIDAS.map(x=>x[0]).includes(c.comida)?c.comida:'Snacks',n:str(c.n),cant:str(c.cant,60),kcal:num(c.kcal,0,2e4),p:num(c.p,0,2e3),c:num(c.c,0,2e3),g:num(c.g,0,2e3),az:num(c.az,0,2e3)}));
+  o.bloqueados=arr(d.bloqueados).map(x=>str(x,64)).filter(Boolean);
   o.pesos=arr(d.pesos).filter(x=>x&&fec(x.fecha)).map(x=>({fecha:x.fecha,kg:num(x.kg,20,400)}));
   const ali=a=>({n:str(a.n)||'Alimento',marca:str(a.marca,60),kcal:num(a.kcal,0,1000),p:num(a.p,0,100),c:num(a.c,0,100),g:num(a.g,0,100),az:a.az==null||a.az===''?null:num(a.az,0,100),por:str(a.por,30)||'porción',pg:num(a.pg,1,5000)||100,codigo:str(a.codigo,32).replace(/\D/g,'')});
   o.misAli=arr(d.misAli).filter(a=>a&&typeof a==='object').map(ali);
@@ -1498,6 +1499,104 @@ function abrirEnlace(url){const m=String(url||'').match(/^entrenos:\/\/([a-z]+)\
 revisarLogros();
 render();barraSesion();
 setTimeout(()=>buscarActualizacion(false),2500);
+// ===================== SOCIAL (Firebase por REST) =====================
+const FB={key:'AIzaSyAi8QuOZiDnqqCcNwDIbnIaJF1MBNtcUgM',proj:'entrenos-e6ea3'};
+const FS_BASE=`https://firestore.googleapis.com/v1/projects/${FB.proj}/databases/(default)/documents`;
+const fbAuth=()=>{try{return JSON.parse(localStorage.getItem('fbAuth')||'null')}catch{return null}};
+async function fbFetch(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(errFB(j.error&&j.error.message));return j}
+function errFB(m){m=String(m||'');return ({EMAIL_EXISTS:'Ese correo ya tiene cuenta. Inicia sesión.',EMAIL_NOT_FOUND:'No hay cuenta con ese correo.',INVALID_PASSWORD:'Contraseña incorrecta.',INVALID_LOGIN_CREDENTIALS:'Correo o contraseña incorrectos.',INVALID_EMAIL:'Correo no válido.',TOO_MANY_ATTEMPTS_TRY_LATER:'Demasiados intentos, espera un momento.',CONFIGURATION_NOT_FOUND:'El servidor aún no está configurado.',PERMISSION_DENIED:'No tienes permiso para esto.'})[m.split(' ')[0].replace(/:.*/,'')]||(m.startsWith('WEAK_PASSWORD')?'La contraseña debe tener al menos 6 caracteres.':m||'Error de conexión')}
+function guardarAuth(j){const a={uid:j.localId||j.user_id,idToken:j.idToken||j.id_token,refresh:j.refreshToken||j.refresh_token,exp:Date.now()+((+(j.expiresIn||j.expires_in))||3600)*1000-60000,email:j.email||(fbAuth()||{}).email};localStorage.setItem('fbAuth',JSON.stringify(a));return a}
+async function token(){let a=fbAuth();if(!a)throw new Error('Inicia sesión');if(Date.now()<a.exp)return a.idToken;
+  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.key}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)});const j=await r.json();if(!r.ok){localStorage.removeItem('fbAuth');throw new Error('Tu sesión expiró, vuelve a entrar')}return guardarAuth(j).idToken}
+// --- conversión Firestore ---
+function aFS(v){if(v===null||v===undefined)return {nullValue:null};if(typeof v==='boolean')return {booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(typeof v==='string')return {stringValue:v};
+  if(Array.isArray(v))return {arrayValue:{values:v.map(aFS)}};return {mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,aFS(x)]))}}}
+function deFS(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return v.doubleValue;if('booleanValue' in v)return v.booleanValue;if('timestampValue' in v)return Date.parse(v.timestampValue);if('nullValue' in v)return null;
+  if('arrayValue' in v)return (v.arrayValue.values||[]).map(deFS);if('mapValue' in v)return Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,deFS(x)]));return null}
+const docObj=d=>({id:d.name.split('/').pop(),...Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,deFS(v)]))});
+async function fsReq(method,path,body){const r=await fetch(path.startsWith('http')?path:FS_BASE+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(errFB((j.error||{}).status==='PERMISSION_DENIED'?'PERMISSION_DENIED':(j.error||{}).message));return j}
+const DOC=p=>`projects/${FB.proj}/databases/(default)/documents/${p}`;
+function wSet(path,data,{nuevo=false,creado=false}={}){const w={update:{name:DOC(path),fields:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,aFS(v)]))}};if(nuevo)w.currentDocument={exists:false};if(creado)w.updateTransforms=[{fieldPath:'creado',setToServerValue:'REQUEST_TIME'}];return w}
+const wInc=(path,campo,n)=>({update:{name:DOC(path),fields:{}},updateMask:{fieldPaths:[]},updateTransforms:[{fieldPath:campo,increment:{integerValue:String(n)}}],currentDocument:{exists:true}});
+const wDel=path=>({delete:DOC(path)});
+const commit=writes=>fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:commit`,{writes});
+const idNuevo=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+// --- auth ---
+async function registro(email,pass,nombre){const j=await fbFetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB.key}`,{email,password:pass,returnSecureToken:true});const a=guardarAuth({...j,email});
+  await commit([wSet('usuarios/'+a.uid,{nombre:nombre.slice(0,30),foto:miniAvatar()||''},{creado:true})]);return a}
+async function entrar(email,pass){return guardarAuth({...await fbFetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.key}`,{email,password:pass,returnSecureToken:true}),email})}
+async function recuperar(email){await fbFetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FB.key}`,{requestType:'PASSWORD_RESET',email})}
+function salir(){localStorage.removeItem('fbAuth');SOC.posts=[];render()}
+function miniAvatar(){const f=db.usuario&&fotoOK(db.usuario.foto);if(!f)return '';try{const img=new Image();img.src=f;const c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(img,0,0,96,96);return c.toDataURL('image/jpeg',0.7)}catch{return ''}}
+// --- datos ---
+const SOC={posts:[],cursor:null,cargando:false,perfiles:{},misFuegos:{},err:null};
+async function cargarFeed(mas){if(SOC.cargando)return;SOC.cargando=true;SOC.err=null;if(!mas){SOC.cursor=null}render();
+  try{const q={structuredQuery:{from:[{collectionId:'posts'}],orderBy:[{field:{fieldPath:'creado'},direction:'DESCENDING'}],limit:15}};if(mas&&SOC.cursor)q.structuredQuery.startAt={values:[{timestampValue:new Date(SOC.cursor).toISOString()}],before:false};
+    const res=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,q);const nuevos=res.filter(x=>x.document).map(x=>docObj(x.document));
+    SOC.posts=mas?SOC.posts.concat(nuevos):nuevos;SOC.cursor=nuevos.length?nuevos[nuevos.length-1].creado:SOC.cursor;SOC.fin=nuevos.length<15;
+    const uid=fbAuth().uid;await Promise.all(nuevos.map(async p=>{try{await fsReq('GET',`/posts/${p.id}/fuego/${uid}`);SOC.misFuegos[p.id]=true}catch{SOC.misFuegos[p.id]=false}}));
+  }catch(e){SOC.err=e.message}SOC.cargando=false;if(S.view==='social')render()}
+async function publicar(texto,foto,extra){const a=fbAuth(),id=idNuevo();const d={uid:a.uid,nombre:nombreUsr(),avatar:miniAvatar()||'',texto:texto.slice(0,600),fuego:0,ncom:0,reportes:0};if(foto)d.foto=foto;if(extra)d.extra=extra.slice(0,400);
+  await commit([wSet('posts/'+id,d,{nuevo:true,creado:true})]);await cargarFeed()}
+async function toggleFuego(pid){const uid=fbAuth().uid,ya=SOC.misFuegos[pid],p=SOC.posts.find(x=>x.id===pid);if(!p)return;SOC.misFuegos[pid]=!ya;p.fuego+=ya?-1:1;render();if(!ya){SFX.pastilla();vib(20)}
+  try{await commit([ya?wDel(`posts/${pid}/fuego/${uid}`):wSet(`posts/${pid}/fuego/${uid}`,{t:1},{nuevo:true}),wInc('posts/'+pid,'fuego',ya?-1:1)])}catch(e){SOC.misFuegos[pid]=ya;p.fuego+=ya?1:-1;render();aviso(e.message)}}
+async function verComentarios(pid){SOC.pid=pid;SOC.coms=null;modalCom();try{const res=await fsReq('POST',`${FS_BASE}/posts/${pid}:runQuery`,{structuredQuery:{from:[{collectionId:'comentarios'}],orderBy:[{field:{fieldPath:'creado'},direction:'ASCENDING'}],limit:100}});SOC.coms=res.filter(x=>x.document).map(x=>docObj(x.document))}catch(e){SOC.coms=[];aviso(e.message)}if(SOC.pid===pid)modalCom()}
+function modalCom(){const p=SOC.posts.find(x=>x.id===SOC.pid),bl=db.bloqueados||[],uid=fbAuth().uid;
+  modal(`<h2>💬 Comentarios</h2><div style="max-height:50vh;overflow:auto;margin:10px 0">${SOC.coms==null?'<div class="mut" style="padding:20px;text-align:center">Cargando…</div>':SOC.coms.filter(c=>!bl.includes(c.uid)).map(c=>`<div class="set"><div class="grow"><b style="font-size:14px">${esc(c.nombre||'')}</b> <span class="mut" style="font-size:11px">${hace(c.creado)}</span><div style="font-size:14px;white-space:pre-wrap">${esc(c.texto)}</div></div>${c.uid===uid?`<button class="x" onclick="borrarCom('${c.id}')">🗑</button>`:''}</div>`).join('')||'<div class="mut" style="padding:20px;text-align:center">Sé el primero en comentar 💪</div>'}</div>
+   <div class="row"><input id="txCom" maxlength="300" placeholder="Escribe un comentario…" onkeydown="event.key==='Enter'&&enviarCom()"><button class="icon" style="background:var(--acc)" onclick="enviarCom()">➤</button></div>`)}
+async function enviarCom(){const t=document.getElementById('txCom').value.trim();if(!t)return;const pid=SOC.pid,id=idNuevo();
+  try{await commit([wSet(`posts/${pid}/comentarios/${id}`,{uid:fbAuth().uid,nombre:nombreUsr(),texto:t.slice(0,300)},{nuevo:true,creado:true}),wInc('posts/'+pid,'ncom',1)]);const p=SOC.posts.find(x=>x.id===pid);if(p)p.ncom++;SFX.ok();verComentarios(pid)}catch(e){aviso(e.message)}}
+async function borrarCom(cid){try{await commit([wDel(`posts/${SOC.pid}/comentarios/${cid}`),wInc('posts/'+SOC.pid,'ncom',-1)]);const p=SOC.posts.find(x=>x.id===SOC.pid);if(p)p.ncom--;verComentarios(SOC.pid)}catch(e){aviso(e.message)}}
+function menuPost(pid){const p=SOC.posts.find(x=>x.id===pid),mio=p.uid===fbAuth().uid;
+  modal(`<h2>${esc(p.nombre||'Publicación')}</h2>${mio?`<button class="btn ghost" style="margin-top:12px;color:var(--warn)" onclick="borrarPost('${pid}')">🗑 Borrar mi publicación</button>`:`
+   <button class="btn ghost" style="margin-top:12px" onclick="reportar('${pid}')">🚩 Reportar publicación</button><button class="btn ghost" style="margin-top:10px;color:var(--warn)" onclick="bloquear('${p.uid}','${esc(p.nombre||'').replace(/'/g,'')}')">⛔ Bloquear a ${esc(p.nombre||'este usuario')}</button>`}<button class="btn ghost" style="margin-top:10px" onclick="cerrar()">Cancelar</button>`)}
+async function borrarPost(pid){try{await fsReq('DELETE','/posts/'+pid);SOC.posts=SOC.posts.filter(x=>x.id!==pid);cerrar();aviso('Publicación borrada');render()}catch(e){aviso(e.message)}}
+function reportar(pid){modal(`<h2>🚩 ¿Por qué la reportas?</h2>${['Contenido sexual o desnudos','Violencia o acoso','Spam o publicidad','Información peligrosa','Otro'].map(m=>`<button class="btn ghost" style="margin-top:10px" onclick="enviarReporte('${pid}','${m}')">${m}</button>`).join('')}`)}
+async function enviarReporte(pid,motivo){const uid=fbAuth().uid;try{await commit([wSet(`reportes/${pid}_${uid}`,{pid,uid,motivo},{nuevo:true,creado:true}),wInc('posts/'+pid,'reportes',1)]);const p=SOC.posts.find(x=>x.id===pid);if(p)p.reportes++;cerrar();aviso('Gracias, lo revisaremos 🙏');render()}catch(e){cerrar();aviso(/PERMISSION|permiso/i.test(e.message)?'Ya lo habías reportado':e.message)}}
+function bloquear(uid,n){db.bloqueados=[...new Set([...(db.bloqueados||[]),uid])];save();cerrar();aviso('Bloqueaste a '+n);render()}
+function hace(t){if(!t)return 'ahora';const s=(Date.now()-t)/1000;return s<60?'ahora':s<3600?Math.floor(s/60)+' min':s<86400?Math.floor(s/3600)+' h':s<604800?Math.floor(s/86400)+' d':new Date(t).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}
+// --- vistas ---
+function vSocial(){const a=fbAuth();if(!a)return vSocialEntrar();if(!SOC.posts.length&&!SOC.cargando&&!SOC.err&&!SOC.cargado){SOC.cargado=true;setTimeout(()=>cargarFeed(),0)}
+  const bl=db.bloqueados||[],uid=a.uid,vis=SOC.posts.filter(p=>!bl.includes(p.uid)&&(p.reportes<3||p.uid===uid));
+  return `<div class="row" style="align-items:center"><div class="grow"><h1 style="margin:0">Comunidad</h1><div class="mut" style="font-size:13px">Comparte tu progreso 💪</div></div><button class="icon" onclick="cargarFeed()">🔄</button><button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()">${avatar(42)}</button></div>
+  <button class="btn" style="margin:14px 0" onclick="nuevaPub()">＋ Publicar</button>
+  ${SOC.err?`<div class="card" style="color:var(--warn)">⚠️ ${esc(SOC.err)}</div>`:''}
+  ${vis.map(p=>`<div class="card" style="padding:14px">
+    <div class="row" style="gap:10px">${p.avatar&&fotoOK(p.avatar)?`<img src="${p.avatar}" style="width:38px;height:38px;border-radius:50%;object-fit:cover">`:`<div class="avatar" style="width:38px;height:38px;font-size:16px">${esc(((p.nombre||'?')[0]||'?').toUpperCase())}</div>`}
+     <div class="grow"><b>${esc(p.nombre||'Atleta')}</b><div class="mut" style="font-size:12px">${hace(p.creado)}</div></div><button class="x" onclick="menuPost('${p.id}')">⋯</button></div>
+    ${p.texto?`<div style="margin-top:10px;white-space:pre-wrap;font-size:15px">${esc(p.texto)}</div>`:''}
+    ${p.extra?`<div style="margin-top:10px;background:var(--card2);border-radius:14px;padding:10px 12px;font-size:13px;white-space:pre-wrap">${esc(p.extra)}</div>`:''}
+    ${p.foto&&fotoOK(p.foto)?`<img src="${p.foto}" loading="lazy" style="width:100%;border-radius:16px;margin-top:10px;display:block">`:''}
+    <div class="row" style="gap:6px;margin-top:10px"><button class="pill" style="flex:0 0 auto;padding:8px 14px;${SOC.misFuegos[p.id]?'background:color-mix(in srgb,#ff8a3d 30%,var(--card2));border-color:#ff8a3d':''}" onclick="toggleFuego('${p.id}')">🔥 ${p.fuego||0}</button><button class="pill" style="flex:0 0 auto;padding:8px 14px" onclick="verComentarios('${p.id}')">💬 ${p.ncom||0}</button>${p.reportes>=3?'<span class="mut" style="font-size:11px">Oculta para otros (reportada)</span>':''}</div></div>`).join('')}
+  ${SOC.cargando?'<div class="empty"><div>⏳</div>Cargando…</div>':!vis.length&&!SOC.err?'<div class="empty"><div>📸</div>Aún no hay publicaciones. ¡Sé el primero!</div>':''}
+  ${!SOC.fin&&vis.length&&!SOC.cargando?`<button class="btn ghost" onclick="cargarFeed(true)">Ver más</button>`:''}`}
+function vSocialEntrar(){const m=S.socModo||'registro';
+  return `<h1>Comunidad</h1><div class="sub">Comparte fotos y avances con otros que usan la app</div>
+  <div class="card"><div class="tabs-in"><b class="${m==='registro'?'on':''}" onclick="S.socModo='registro';render()">Crear cuenta</b><b class="${m==='entrar'?'on':''}" onclick="S.socModo='entrar';render()">Iniciar sesión</b></div>
+   ${m==='registro'?`<div class="mut" style="font-size:12px;margin:4px 0">Nombre visible</div><input id="soN" maxlength="30" value="${esc(db.usuario&&db.usuario.nombre||'')}" placeholder="Cómo te verán los demás">`:''}
+   <div class="mut" style="font-size:12px;margin:10px 0 4px">Correo</div><input id="soE" type="email" autocomplete="email" placeholder="tu@correo.com">
+   <div class="mut" style="font-size:12px;margin:10px 0 4px">Contraseña</div><input id="soP" type="password" autocomplete="${m==='registro'?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres">
+   ${m==='registro'?`<label class="row" style="gap:10px;margin-top:14px;font-size:13px;align-items:flex-start"><input id="soOK" type="checkbox" style="width:22px;height:22px;flex:none;margin-top:2px"><span>Tengo <b>13 años o más</b> y acepto las reglas: nada de desnudos, violencia, acoso, spam ni contenido peligroso. Las publicaciones reportadas se ocultan.</span></label>`:''}
+   <button class="btn" style="margin-top:14px" onclick="enviarAuth('${m}')">${m==='registro'?'Crear cuenta':'Entrar'}</button>
+   ${m==='entrar'?`<button style="background:none;color:var(--acc);font-size:13px;width:100%;margin-top:10px" onclick="const e=document.getElementById('soE').value.trim();if(!e){aviso('Escribe tu correo');return}recuperar(e).then(()=>aviso('Te mandamos un correo para cambiar tu contraseña')).catch(x=>aviso(x.message))">¿Olvidaste tu contraseña?</button>`:''}</div>
+  <div class="mut" style="font-size:11px;text-align:center">Tu correo no se muestra a nadie. Tus datos de entreno y comida siguen solo en tu celular; solo se sube lo que tú publicas.</div>`}
+async function enviarAuth(m){const e=document.getElementById('soE').value.trim(),pw=document.getElementById('soP').value;
+  try{if(m==='registro'){const n=document.getElementById('soN').value.trim();if(n.length<2){aviso('Pon tu nombre (2+ letras)');return}if(!document.getElementById('soOK').checked){aviso('Acepta las reglas para continuar');return}
+      await registro(e,pw,n);db.usuario={...(db.usuario||{}),nombre:n};save()}else await entrar(e,pw);SOC.cargado=false;SFX.ok();render()}catch(x){SFX.error();aviso(x.message)}}
+function nuevaPub(){S.pub={texto:'',foto:'',extra:false};pintarPub()}
+function resumenHoyTxt(){const rs=db.registros.filter(r=>r.fecha===hoy()),t=totDia();const L=[];if(rs.length){const ej=[...new Set(rs.map(r=>r.ej))];L.push(`🏋️ ${rs.length} series · ${ej.length} ejercicios`);const pr=rs.filter(r=>r.pr);if(pr.length)L.push('🏆 Récord: '+pr.map(p=>p.ej+' '+p.peso+' kg').join(', '))}
+  if(t.kcal)L.push(`🥗 ${Math.round(t.kcal)} kcal · ${Math.round(t.p)} g proteína`);const r=rachaNut();if(r)L.push(`🔥 Racha de ${r} días`);return L.join('\n')}
+function pintarPub(){const P=S.pub,ex=resumenHoyTxt();
+  modal(`<h2>📸 Nueva publicación</h2><textarea id="pubTx" rows="3" maxlength="600" placeholder="¿Qué tal tu entreno hoy?" style="width:100%;margin-top:10px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;resize:none" oninput="S.pub.texto=this.value">${esc(P.texto)}</textarea>
+   ${P.foto?`<div style="position:relative;margin-top:10px"><img src="${P.foto}" style="width:100%;border-radius:14px;display:block"><button class="icon" style="position:absolute;top:8px;right:8px" onclick="S.pub.foto='';pintarPub()">✕</button></div>`:`<div class="row" style="gap:8px;margin-top:10px"><button class="pill" onclick="elegirFoto(true,fotoPub)">📷 Cámara</button><button class="pill" onclick="elegirFoto(false,fotoPub)">🖼️ Galería</button></div>`}
+   ${ex?`<label class="row" style="gap:10px;margin-top:12px;font-size:14px"><input type="checkbox" style="width:22px;height:22px;flex:none" ${P.extra?'checked':''} onchange="S.pub.extra=this.checked"> Adjuntar mi resumen de hoy</label><div class="mut" style="font-size:12px;white-space:pre-wrap;margin:4px 0 0 32px">${esc(ex)}</div>`:''}
+   <button class="btn green" style="margin-top:14px" onclick="enviarPub(this)">Publicar</button>`)}
+function fotoPub(inp){const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const W=720,sc=Math.min(1,W/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
+  let q=.7,d=c.toDataURL('image/jpeg',q);while(d.length>280000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}S.pub.foto=d;pintarPub()};img.src=URL.createObjectURL(f)}
+async function enviarPub(b){const P=S.pub,t=(document.getElementById('pubTx').value||'').trim();if(!t&&!P.foto){aviso('Escribe algo o agrega una foto');return}b.disabled=true;b.textContent='Publicando…';
+  try{await publicar(t,P.foto,P.extra?resumenHoyTxt():'');cerrar();SFX.record();aviso('✓ Publicado')}catch(e){b.disabled=false;b.textContent='Publicar';aviso(e.message)}}
+
 </script>
 </body>
 </html>
