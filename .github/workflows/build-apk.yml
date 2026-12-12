@@ -39,6 +39,8 @@ jobs:
           npx cap sync android
           sed -i 's/compileSdkVersion = 35/compileSdkVersion = 36/' android/variables.gradle
           echo 'android.suppressUnsupportedCompileSdk=36' >> android/gradle.properties
+          sed -i -E "s/com.android.tools.build:gradle:[0-9.]+/com.android.tools.build:gradle:8.9.1/" android/build.gradle
+          grep 'tools.build:gradle' android/build.gradle; grep distributionUrl android/gradle/wrapper/gradle-wrapper.properties
           grep compileSdk android/variables.gradle
       - name: Compilar APK
         working-directory: android
