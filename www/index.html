@@ -647,10 +647,10 @@ function vistaRecetas(){
 function editorReceta(){const r=A.rec,t=totRec(r),pp=r.porciones||1;
   return `<button class="back" onclick="A.rec=null;pintarAli()">‹ Recetas</button><h2>${A.recNueva?'Nueva receta':'Editar receta'}</h2>
   <div class="row" style="margin-top:12px;align-items:flex-start">
-    <label style="cursor:pointer;position:relative">${fotoHTML(r.foto,96)}<input type="file" accept="image/*" hidden onchange="subirFoto(this)">
-      <div style="position:absolute;right:-6px;bottom:-6px;background:var(--acc);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:14px">📷</div></label>
+    <div style="flex:none;text-align:center">${fotoHTML(r.foto,96)}
+      <div style="display:flex;gap:6px;margin-top:8px"><button class="icon" style="width:45px;height:36px;font-size:17px" onclick="elegirFoto(true,subirFoto)" aria-label="Tomar foto">📷</button><button class="icon" style="width:45px;height:36px;font-size:17px" onclick="elegirFoto(false,subirFoto)" aria-label="Galería">🖼️</button></div></div>
     <div class="grow"><div class="mut" style="margin-bottom:4px">Nombre</div><input value="${esc(r.n)}" placeholder="Ej. Avena con plátano" oninput="A.rec.n=this.value">
-     ${r.foto?`<button style="background:none;color:var(--mut);font-size:13px;padding:6px 0" onclick="A.rec.foto='';pintarAli()">Quitar foto</button>`:'<div class="mut" style="font-size:12px;margin-top:6px">Toca el cuadro para agregar una foto</div>'}</div></div>
+     ${r.foto?`<button style="background:none;color:var(--mut);font-size:13px;padding:6px 0" onclick="A.rec.foto='';pintarAli()">Quitar foto</button>`:'<div class="mut" style="font-size:12px;margin-top:6px">📷 Toma una foto o 🖼️ elígela de tu galería</div>'}</div></div>
   <div class="row" style="margin-top:14px"><div class="grow"><b>Ingredientes</b></div><button class="icon" style="width:auto;height:34px;padding:0 12px;font-size:13px;font-weight:600" onclick="dictarComida()">🎙️ Dictar</button><button class="icon" style="background:var(--acc);width:34px;height:34px" onclick="A.buscIng=true;A.q='';A.sel=null;pintarAli()">＋</button></div>
   ${r.ings.length?r.ings.map((x,i)=>`<div class="set"><div class="grow">${esc(x.n)}<div class="mut">${x.gr} g · ${Math.round(x.kcal)} kcal${x.az?' · 🍬 '+Math.round(x.az)+' g':''}</div></div><button class="x" onclick="A.rec.ings.splice(${i},1);pintarAli()">✕</button></div>`).join(''):'<div class="mut" style="padding:10px 0">Agrega los ingredientes con ＋ o díctalos con 🎙️</div>'}
   <div class="row" style="margin-top:12px"><div class="grow"><b>¿Cuántas porciones rinde?</b></div>
@@ -660,6 +660,7 @@ function editorReceta(){const r=A.rec,t=totRec(r),pp=r.porciones||1;
   <button class="btn green" onclick="guardarReceta()">💾 Guardar receta</button>
   ${A.recNueva?'':`<button class="btn ghost" style="margin-top:10px;color:var(--warn)" onclick="if(confirm('¿Eliminar receta?')){db.recetas=db.recetas.filter(x=>x.id!==A.rec.id);save();A.rec=null;pintarAli()}">Eliminar receta</button>`}`;
 }
+function elegirFoto(cam,fn){const i=document.createElement('input');i.type='file';i.accept='image/*';if(cam)i.setAttribute('capture','environment');i.onchange=()=>fn(i);i.click()}
 function subirFoto(inp){const f=inp.files[0];if(!f)return;const img=new Image();
   img.onload=()=>{const S=480,sc=Math.min(1,S/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=img.width*sc;cv.height=img.height*sc;
     cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);A.rec.foto=cv.toDataURL('image/jpeg',0.72);URL.revokeObjectURL(img.src);pintarAli()};
@@ -679,7 +680,7 @@ function usarReceta(){const r=A.recSel,t=totRec(r),f=A.cant/(r.porciones||1);
   <button class="btn green" onclick="db.comidas.push({fecha:hoy(),comida:A.comida,n:'🍲 '+A.recSel.n,cant:A.cant+' porción'+(A.cant==1?'':'es'),kcal:${t.kcal}*A.cant/${r.porciones||1},p:${t.p}*A.cant/${r.porciones||1},c:${t.c}*A.cant/${r.porciones||1},g:${t.g}*A.cant/${r.porciones||1},az:${t.az}*A.cant/${r.porciones||1}});save();vib(30);cerrar();render();setTimeout(revisarRacha,350)">✓ Agregar a ${A.comida}</button>`;
 }
 // ===== Lectura de tabla nutrimental (OCR) =====
-function leerTabla(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.capture='environment';
+function leerTabla(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');
   inp.onchange=()=>{const f=inp.files[0];if(f)procesarTabla(f)};inp.click()}
 function aBase64(file,max=1600){return new Promise((ok,err)=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');
   cv.width=img.width*sc;cv.height=img.height*sc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(img.src);ok(cv.toDataURL('image/jpeg',0.9))};img.onerror=err;img.src=URL.createObjectURL(file)})}
@@ -980,8 +981,8 @@ function pintarTabAvatar(){const t=document.getElementById('tabAvatar');if(!t)re
   t.innerHTML=f?`<img src="${f}" style="width:24px;height:24px;border-radius:50%;object-fit:cover;display:block;margin:0 auto">`:'👤'}
 function tarjetaUsuario(){const u=db.usuario||{};
   return `<div class="card" style="display:flex;align-items:center;gap:16px;margin-top:12px">
-   <label style="position:relative;cursor:pointer;flex:none">${avatar(76)}<input type="file" accept="image/*" hidden onchange="fotoPerfil(this)">
-    <div style="position:absolute;right:-4px;bottom:-4px;background:var(--acc);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:13px;border:3px solid var(--card)">📷</div></label>
+   <div style="flex:none;text-align:center">${avatar(76)}
+    <div style="display:flex;gap:5px;margin-top:8px"><button class="icon" style="width:38px;height:32px;font-size:15px" onclick="elegirFoto(true,fotoPerfil)" aria-label="Tomar foto">📷</button><button class="icon" style="width:38px;height:32px;font-size:15px" onclick="elegirFoto(false,fotoPerfil)" aria-label="Galería">🖼️</button></div></div>
    <div class="grow"><div class="mut" style="font-size:12px;margin-bottom:4px">Tu nombre</div><input value="${esc(u.nombre||'')}" maxlength="30" placeholder="¿Cómo te llamas?" onchange="db.usuario={...(db.usuario||{}),nombre:this.value.trim().slice(0,30)};save();pintarTabAvatar();aviso('✓ Nombre guardado')">
    ${u.foto?`<button style="background:none;color:var(--mut);font-size:12px;padding:6px 0 0" onclick="db.usuario.foto='';save();render()">Quitar foto</button>`:''}</div></div>`}
 function fotoPerfil(inp){const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const S2=256,sz=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=S2;
