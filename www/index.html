@@ -82,7 +82,7 @@ svg text{fill:var(--mut);font-size:10px}
 .sheet{max-height:88vh;overflow:auto}
 .pill{flex:1;background:color-mix(in srgb,var(--acc) 16%,var(--card2));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);color:var(--txt);border-radius:14px;padding:11px 8px;font-size:14px;font-weight:600}
 .vaso{flex:1;max-width:36px;cursor:pointer;transition:transform .15s}.vaso:active{transform:scale(.88)}
-.vaso.ll{filter:drop-shadow(0 3px 6px color-mix(in srgb,var(--water) 40%,transparent))}
+.extra{flex:none;font-size:12px;font-weight:800;color:var(--water);padding:0 4px}
 .ola{animation:ola 3.2s linear infinite;will-change:transform}.ola2{animation:ola 4.8s linear infinite reverse;will-change:transform}
 @keyframes ola{from{transform:translateX(0)}to{transform:translateX(90px)}}
 .vaso .ola{animation:olaS 2.2s linear infinite}@keyframes olaS{from{transform:translateX(0)}to{transform:translateX(40px)}}
@@ -731,11 +731,20 @@ function limpiarDB(d){
 const metaAgua=()=>Math.max(8,Math.round(((db.perfil&&db.perfil.peso)||70)*35/250));
 function rachaCrea(){let n=0;const d=new Date();if(!db.crea[hoy()])d.setDate(d.getDate()-1);
   for(;;){const f=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!db.crea[f])break;n++;d.setDate(d.getDate()-1)}return n}
-function vasoSVG(lleno,i){return `<svg viewBox="0 0 40 52" class="vaso ${lleno?'ll':''}" onclick="db.agua[hoy()]=${lleno?i:i+1};save();vib(15);${lleno?'SFX.quitar()':'SFX.agua()'};render()">
-  <defs><clipPath id="vc${i}"><path d="M6 6 L34 6 L30 47 Q30 49 28 49 L12 49 Q10 49 10 47 Z"/></clipPath></defs>
-  <g clip-path="url(#vc${i})">${lleno?`<rect x="0" y="14" width="40" height="40" fill="var(--water)" opacity=".85"/><path class="ola" d="M-40 15 Q-30 11 -20 15 T0 15 T20 15 T40 15 T60 15 T80 15 V20 H-40Z" fill="var(--water)"/>`:''}</g>
+function vasoSVG(lleno,i){return `<svg viewBox="0 0 40 52" class="vaso ${lleno?'ll':''}" onclick="aguaSet(${lleno?i:i+1})">
+  ${lleno?`<path d="M7.6 16 L32.4 16 L30 47 Q30 49 28 49 L12 49 Q10 49 10 47 Z" fill="var(--water)" opacity=".85"/><path d="M7.4 14 Q13 11.5 20 14 T32.6 14 L32.4 17 L7.6 17Z" fill="var(--water)"/>`:''}
   <path d="M6 6 L34 6 L30 47 Q30 49 28 49 L12 49 Q10 49 10 47 Z" fill="none" stroke="${lleno?'var(--water)':'var(--line)'}" stroke-width="2.2" stroke-linejoin="round"/>
   <path d="M10 11 L12 40" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/></svg>`}
+function vasosHTML(a,m){return Array.from({length:m},(_,i)=>vasoSVG(i<a,i)).join('')+(a>m?`<div class="extra">+${a-m}</div>`:'')}
+function aguaSet(n){n=Math.max(0,Math.min(40,n));const a=db.agua[hoy()]||0;if(n===a)return;db.agua[hoy()]=n;
+  if(n>a){vib(15);SFX.agua()}else SFX.quitar();save();actualizarAgua()}
+function actualizarAgua(){const a=db.agua[hoy()]||0,m=metaAgua(),pct=Math.min(1,a/m);
+  const g=document.getElementById('agNivel');if(!g){render();return}
+  g.style.transform=`translateY(${96-pct*84}px)`;
+  document.getElementById('agPct').textContent=Math.round(pct*100)+'%';
+  document.getElementById('agL').textContent=(a*0.25).toFixed(2).replace(/\.?0+$/,'');
+  document.getElementById('agCnt').innerHTML=`${a} de ${m} vasos${a>=m?' · <b style="color:var(--acc2)">¡Meta cumplida! 🎉</b>':''}`;
+  document.getElementById('agVasos').innerHTML=vasosHTML(a,m)}
 function tarjetaAgua(){const a=db.agua[hoy()]||0,m=metaAgua(),c=!!db.crea[hoy()],r=rachaCrea(),pct=Math.min(1,a/m),L=(a*0.25).toFixed(2).replace(/\.?0+$/,'');
   const nivel=96-pct*84;
   return `<div class="card"><div class="row" style="gap:16px;align-items:center">
@@ -743,14 +752,14 @@ function tarjetaAgua(){const a=db.agua[hoy()]||0,m=metaAgua(),c=!!db.crea[hoy()]
     <defs><clipPath id="bot"><path d="M28 6 h34 v10 q0 4 4 8 q12 12 12 28 v44 q0 12 -12 12 h-42 q-12 0 -12 -12 v-44 q0 -16 12 -28 q4 -4 4 -8z"/></clipPath>
     <linearGradient id="agG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--water)" stop-opacity=".95"/><stop offset="1" stop-color="var(--water)" stop-opacity=".55"/></linearGradient></defs>
     <g clip-path="url(#bot)"><rect x="0" y="0" width="90" height="110" fill="var(--card2)"/>
-     <g style="transform:translateY(${nivel}px);transition:transform .8s cubic-bezier(.3,1.4,.5,1)"><path class="ola2" d="M-90 0 Q-67 -6 -45 0 T0 0 T45 0 T90 0 T135 0 T180 0 V120 H-90Z" fill="url(#agG)"/><path class="ola" d="M-90 3 Q-67 -2 -45 3 T0 3 T45 3 T90 3 T135 3 T180 3 V120 H-90Z" fill="var(--water)" opacity=".5"/></g></g>
+     <g id="agNivel" style="transform:translateY(${nivel}px);transition:transform .8s cubic-bezier(.3,1.4,.5,1)"><path class="ola2" d="M-90 0 Q-67 -6 -45 0 T0 0 T45 0 T90 0 T135 0 T180 0 V120 H-90Z" fill="url(#agG)"/><path class="ola" d="M-90 3 Q-67 -2 -45 3 T0 3 T45 3 T90 3 T135 3 T180 3 V120 H-90Z" fill="var(--water)" opacity=".5"/></g></g>
     <path d="M28 6 h34 v10 q0 4 4 8 q12 12 12 28 v44 q0 12 -12 12 h-42 q-12 0 -12 -12 v-44 q0 -16 12 -28 q4 -4 4 -8z" fill="none" stroke="var(--water)" stroke-opacity=".7" stroke-width="2.5"/>
     <rect x="26" y="2" width="38" height="7" rx="3" fill="var(--water)" opacity=".9"/>
-    <text x="45" y="72" text-anchor="middle" style="fill:var(--txt);font-size:17px;font-weight:800">${Math.round(pct*100)}%</text></svg>
-   <div class="grow"><h2>💧 Agua</h2><div style="font-size:28px;font-weight:800;margin-top:4px">${L} <span class="mut" style="font-size:15px;font-weight:600">/ ${m*0.25} L</span></div>
-    <div class="mut">${a} de ${m} vasos${a>=m?' · <b style="color:var(--acc2)">¡Meta cumplida! 🎉</b>':''}</div></div></div>
-  <div style="display:flex;gap:4px;margin:14px 0 12px">${Array.from({length:Math.max(m,a)},(_,i)=>vasoSVG(i<a,i)).join('')}</div>
-  <div class="row"><button class="btn ghost" style="padding:10px;flex:0 0 76px" onclick="db.agua[hoy()]=Math.max(0,${a}-1);save();SFX.quitar();render()">−</button><button class="btn" style="padding:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--water) 75%,#000),var(--water));box-shadow:0 8px 20px color-mix(in srgb,var(--water) 30%,transparent)" onclick="db.agua[hoy()]=${a}+1;save();vib(20);SFX.agua();render()">＋ Vaso de 250 ml</button></div>
+    <text id="agPct" x="45" y="72" text-anchor="middle" style="fill:var(--txt);font-size:17px;font-weight:800">${Math.round(pct*100)}%</text></svg>
+   <div class="grow"><h2>💧 Agua</h2><div style="font-size:28px;font-weight:800;margin-top:4px"><span id="agL">${L}</span> <span class="mut" style="font-size:15px;font-weight:600">/ ${m*0.25} L</span></div>
+    <div class="mut" id="agCnt">${a} de ${m} vasos${a>=m?' · <b style="color:var(--acc2)">¡Meta cumplida! 🎉</b>':''}</div></div></div>
+  <div id="agVasos" style="display:flex;gap:4px;margin:14px 0 12px;align-items:center">${vasosHTML(a,m)}</div>
+  <div class="row"><button class="btn ghost" style="padding:10px;flex:0 0 76px" onclick="aguaSet((db.agua[hoy()]||0)-1)">−</button><button class="btn" style="padding:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--water) 75%,#000),var(--water));box-shadow:0 8px 20px color-mix(in srgb,var(--water) 30%,transparent)" onclick="aguaSet((db.agua[hoy()]||0)+1)">＋ Vaso de 250 ml</button></div>
   ${db.creaOn?`<div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><div class="grow"><h2>💊 Creatina</h2><div class="mut">${c?'Tomada hoy ✓':'Pendiente hoy (3–5 g)'}${r>1?` · 🔥 ${r} días seguidos`:''}</div></div>
    <button class="icon" style="width:auto;padding:0 16px;background:${c?'var(--acc2)':'var(--acc)'};color:${c?'#000':'#fff'};font-weight:700" onclick="if(db.crea[hoy()]){delete db.crea[hoy()];SFX.quitar()}else{db.crea[hoy()]=true;SFX.pastilla()}save();vib(30);render()">${c?'✓ Tomada':'Marcar'}</button></div>`:''}</div>`;
 }
@@ -812,7 +821,8 @@ function atras(){
   App.addListener('backButton',()=>{if(!atras())App.exitApp()});})();
 // ===== Racha de nutrición =====
 const fstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function diaCumplido(f){if(!db.perfil)return 0;const t=totDia(f);if(t.kcal<=0)return 0;const m=metas();return Math.abs(t.kcal-m.kcal)<=m.kcal*0.1&&t.p>=m.p*0.9?2:1}
+let _tc={k:null,m:null};function totCache(f){const k=db.comidas.length+':'+(db.comidas.length?db.comidas[db.comidas.length-1].kcal:0);if(_tc.k!==k){_tc.k=k;_tc.m={};for(const c of db.comidas){const o=_tc.m[c.fecha]||(_tc.m[c.fecha]={kcal:0,p:0,c:0,g:0});o.kcal+=c.kcal;o.p+=c.p;o.c+=c.c;o.g+=c.g}}return _tc.m[f]||{kcal:0,p:0,c:0,g:0}}
+function diaCumplido(f){if(!db.perfil)return 0;const t=totCache(f);if(t.kcal<=0)return 0;const m=metas();return Math.abs(t.kcal-m.kcal)<=m.kcal*0.1&&t.p>=m.p*0.9?2:1}
 function rachaNut(){let n=0;const d=new Date();if(diaCumplido(fstr(d))!==2)d.setDate(d.getDate()-1);while(diaCumplido(fstr(d))===2&&n<2000){n++;d.setDate(d.getDate()-1)}return n}
 function mejorRachaNut(){const dias=[...new Set(db.comidas.map(c=>c.fecha))].sort();let best=0,cur=0,prev=null;
   for(const f of dias){if(diaCumplido(f)===2){const d=new Date(f+'T12:00');if(prev&&(d-prev)/864e5<1.5)cur++;else cur=1;prev=d;best=Math.max(best,cur)}else{cur=0;prev=null}}return best}
