@@ -37,6 +37,9 @@ jobs:
           EOF
           npx capacitor-assets generate --android --iconBackgroundColor '#0b0d12' --splashBackgroundColor '#0b0d12'
           npx cap sync android
+          sed -i 's/compileSdkVersion = 35/compileSdkVersion = 36/' android/variables.gradle
+          echo 'android.suppressUnsupportedCompileSdk=36' >> android/gradle.properties
+          grep compileSdk android/variables.gradle
       - name: Compilar APK
         working-directory: android
         env:
