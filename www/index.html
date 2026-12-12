@@ -224,7 +224,7 @@ function vInicio(){
 }
 
 function vRutina(){
-  const r=rut(S.rut);if(!r)return go('inicio');
+  const r=rut(S.rut);if(!r){S.view='inicio';return vInicio()}
   const done=r.ejercicios.filter(hechoHoy).length,tot=r.ejercicios.length;
   let o=`<button class="back" onclick="go('inicio')">‹ Entrenos</button>
   <div class="row"><div class="grow"><h1>${esc(r.emoji)} ${esc(r.nombre)}</h1></div><button class="icon" onclick="S.edit=!S.edit;render()">${S.edit?'✓':'✏️'}</button></div>
@@ -251,6 +251,7 @@ function vRutina(){
 }
 
 function vEjercicio(){
+  {const rr=rut(S.rut);if(!rr||!rr.ejercicios[S.ej]){S.view='inicio';S.peso=null;return vInicio()}}
   const r=rut(S.rut),e=r.ejercicios[S.ej],u=ultimo(e),pr=record(e);
   const hoyS=db.registros.map((x,k)=>({...x,k})).filter(x=>x.ej===e&&x.fecha===hoy());
   const prev=regs(e).filter(x=>x.fecha!==hoy());
@@ -378,7 +379,8 @@ function paso(k,d){S[k]=Math.max(0,Math.round(((+S[k]||0)+d)*10)/10);vib(10);ren
 const FACTOR_MAX=[[/press (de )?banca|press inclinado|press declinado|fondos/,2.5],[/sentadilla|prensa|hack/,3.5],[/peso muerto|rack pull/,4],[/militar|hombro|arnold/,1.8],[/curl|biceps|triceps|lateral|aperturas|elevaci/,1.2]];
 function pesoMax(e){const bw=(db.perfil&&db.perfil.peso)||75,k=norm(e);for(const [re,f] of FACTOR_MAX)if(re.test(k))return Math.round(bw*f*(/prensa|hack/.test(k)?2.5:1));return Math.round(bw*3)}
 function recordVerificado(e){return Math.max(0,...db.registros.filter(r=>r.ej===e&&r.ver!==false).map(r=>r.peso))}
-function addSerie(){
+let _ultSerie=0;function addSerie(){
+  if(Date.now()-_ultSerie<900)return;_ultSerie=Date.now();
   const e=rut(S.rut).ejercicios[S.ej],p=dU(+S.peso),r=+S.reps;if(!(r>0&&r<1000&&p>=0&&p<2000&&isFinite(p))){alert('Revisa el peso y las repeticiones');return}
   const mx=pesoMax(e);if(p>mx){SFX.error();alert(`⛔ ${p} kg en ${e} supera el máximo posible para tu peso corporal (${mx} kg).\n\nSi de verdad levantas eso, actualiza tu peso en tu perfil.`);return}
   if(r>60&&p>((db.perfil&&db.perfil.peso)||75)*0.4){SFX.error();alert('⛔ Demasiadas repeticiones para ese peso. Revisa los números.');return}
@@ -401,7 +403,7 @@ function tick(){const left=Math.ceil((T.end-Date.now())/1000);
 function borrarReg(k){db.registros.splice(k,1);save();render()}
 function addEj(nombre){const v=(nombre||$('#nuevoEj').value).trim();if(!v)return;const a=rut(S.rut).ejercicios;
   if(a.includes(v)){vib(80);return}a.push(v);save();vib(20);render();setTimeout(()=>$('#nuevoEj')?.focus(),0)}
-const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const norm=t=>String(t??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const CAT=(typeof CATALOGO!=='undefined'?CATALOGO:[]).map(c=>({n:c[0],g:c[1],e:c[2],s:c[3],k:norm(c.join(' '))}));
 function sugerir(q){
   const box=$('#sug');const ws=norm(q).split(/\s+/).filter(Boolean);
@@ -557,7 +559,7 @@ function vPerfil(){
   <button class="btn" onclick="guardarPerfil()">${prim?'Empezar 🚀':'Guardar'}</button>
   ${prim?`<button class="btn ghost" style="margin-top:10px" onclick="db.perfilOmitido=true;save();P=null;go('inicio')">Ahora no</button>`:''}`;
 }
-function guardarPerfil(){const nuevo=!db.perfil;if(!db.perfil||db.perfil.peso!==P.peso)regPeso(P.peso);db.perfil={...P};P=null;save();if(nuevo)go('nutricion');else{render();aviso('✓ Perfil guardado')}}
+function guardarPerfil(){if(!(P.edad>=10&&P.edad<=100&&P.peso>=25&&P.peso<=300&&P.altura>=100&&P.altura<=250)){SFX.error();aviso('Revisa tu edad (10–100), peso (25–300 kg) y estatura (100–250 cm)');return}const nuevo=!db.perfil;if(!db.perfil||db.perfil.peso!==P.peso)regPeso(P.peso);db.perfil={...P};P=null;save();if(nuevo)go('nutricion');else{render();aviso('✓ Perfil guardado')}}
 function regPeso(kg){if(!(+kg>20&&+kg<400))return alert('Peso no válido');db.pesos=db.pesos.filter(x=>x.fecha!==hoy());db.pesos.push({fecha:hoy(),kg:+kg});if(db.perfil)db.perfil.peso=+kg;save()}
 function totDia(f=hoy()){return db.comidas.filter(c=>c.fecha===f).reduce((t,c)=>({kcal:t.kcal+c.kcal,p:t.p+c.p,c:t.c+c.c,g:t.g+c.g,az:t.az+(c.az||0)}),{kcal:0,p:0,c:0,g:0,az:0})}
 function vNutricion(){
@@ -606,7 +608,7 @@ function pintarAli(){
     ${A.buscIng?'':`<div class="row" style="margin-top:12px"><button class="btn" style="padding:12px" onclick="escanear()">📷 Escanear</button><button class="btn" style="padding:12px;background:linear-gradient(135deg,#ff8a4c,#ffc542);box-shadow:0 8px 24px #ff8a4c40" onclick="A.verRec=true;pintarAli()">🍲 Recetas</button></div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="pill" onclick="const c=prompt('Escribe los números del código de barras:');if(c)buscarCodigo(c.replace(/\\D/g,''))">⌨️ Teclear código</button><button class="pill" onclick="A.manual={n:'',kcal:'',p:'',c:'',g:'',az:'',pg:''};leerTabla()">📸 Tabla nutrimental</button></div>
     <div class="row" style="gap:8px;margin-top:8px"><button class="pill" style="padding:13px" onclick="dictarComida()">🎙️ Decir lo que comí</button><button class="pill" style="padding:13px" onclick="fotoPlato()">🤖 Foto del plato</button></div>`}
-    <input id="qa" style="margin-top:12px" placeholder="Buscar alimento… (ej. tomate, pollo, tortilla)" autocomplete="off" value="${esc(A.q)}" oninput="A.q=this.value;pintarAli();const i=$('#qa');i.focus();i.setSelectionRange(99,99)">
+    <input id="qa" style="margin-top:12px" placeholder="Buscar alimento… (ej. tomate, pollo, tortilla)" autocomplete="off" value="${esc(A.q)}" oninput="A.q=this.value;pintarAli();const i=$('#qa');if(i){i.focus();i.setSelectionRange(99,99)}">
     ${!ws.length&&res.length?'<div class="mut" style="margin-top:12px">Recientes</div>':''}
     ${res.map((a,i)=>`<div class="ex" style="padding:11px 14px" onclick="A.sel=ALI_RES[${i}];A.modo='por';A.cant=1;pintarAli()"><div class="grow"><div>${a.codigo?'📦 ':''}${esc(a.n)}${a.marca?` <span class="mut">· ${esc(a.marca)}</span>`:''}</div><div class="mut">${a.kcal} kcal por 100 g · 1 ${esc(a.por)} = ${a.pg} g</div></div><span style="color:var(--acc)">›</span></div>`).join('')}
     ${ws.length&&!res.length?'<div class="mut" style="padding:14px 4px">No encontré ese alimento. Prueba con otra palabra.</div>':''}`;
@@ -717,7 +719,7 @@ function usarReceta(){const r=A.recSel,t=totRec(r),f=A.cant/(r.porciones||1);
    <div class="ctr"><button onclick="A.cant=Math.max(0.5,A.cant-0.5);pintarAli()">−</button><button onclick="A.cant+=0.5;pintarAli()">+</button></div></div>
   <div class="stats" style="margin-top:12px"><div class="stat"><b>${Math.round(t.kcal*f)}</b><span>kcal</span></div><div class="stat"><b>${Math.round(t.p*f)}</b><span>proteína g</span></div><div class="stat"><b>${Math.round(t.c*f)}/${Math.round(t.g*f)}</b><span>carbos/grasa</span></div></div>
   <div class="mut" style="text-align:center;margin:-4px 0 12px">🍬 Azúcar ${Math.round(t.az*f*10)/10} g</div>
-  <button class="btn green" onclick="db.comidas.push({fecha:hoy(),comida:A.comida,n:'🍲 '+A.recSel.n,cant:A.cant+' porción'+(A.cant==1?'':'es'),kcal:${t.kcal}*A.cant/${r.porciones||1},p:${t.p}*A.cant/${r.porciones||1},c:${t.c}*A.cant/${r.porciones||1},g:${t.g}*A.cant/${r.porciones||1},az:${t.az}*A.cant/${r.porciones||1}});save();vib(30);cerrar();render();setTimeout(revisarRacha,350)">✓ Agregar a ${A.comida}</button>`;
+  <button class="btn green" onclick="if(!(A.cant>0)){aviso('Elige cuántas porciones');return}db.comidas.push({fecha:hoy(),comida:A.comida,n:'🍲 '+A.recSel.n,cant:A.cant+' porción'+(A.cant==1?'':'es'),kcal:${t.kcal}*A.cant/${r.porciones||1},p:${t.p}*A.cant/${r.porciones||1},c:${t.c}*A.cant/${r.porciones||1},g:${t.g}*A.cant/${r.porciones||1},az:${t.az}*A.cant/${r.porciones||1}});save();vib(30);cerrar();render();setTimeout(revisarRacha,350)">✓ Agregar a ${A.comida}</button>`;
 }
 // ===== Lectura de tabla nutrimental (OCR) =====
 function leerTabla(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');
@@ -967,7 +969,8 @@ function vistaVoz(){const v=A.voz;
   <button class="btn green" ${sel.length?'':'disabled style="opacity:.5"'} onclick="agregarVoz()">✓ ${A.rec?'Agregar a la receta':'Agregar '+Math.round(tot)+' kcal'}</button></div>`}
 // ===== Racha de gym y logros =====
 const metaDias=()=>Math.max(1,Math.min(7,(db.perfil&&db.perfil.dias)||3));
-function diasSemana(w){return new Set(db.registros.filter(r=>semanaDe(r.fecha)===w).map(r=>r.fecha).concat(db.cardio.filter(c=>semanaDe(c.fecha)===w).map(c=>c.fecha))).size}
+let _ds={k:null,m:null};function diasSemana(w){const k=db.registros.length+':'+db.cardio.length;if(_ds.k!==k){_ds.k=k;_ds.m={};for(const r of db.registros){const s=semanaDe(r.fecha);(_ds.m[s]=_ds.m[s]||new Set()).add(r.fecha)}for(const c of db.cardio){const s=semanaDe(c.fecha);(_ds.m[s]=_ds.m[s]||new Set()).add(c.fecha)}}return _ds.m[w]?_ds.m[w].size:0}
+function diasSemanaViejo(w){return new Set(db.registros.filter(r=>semanaDe(r.fecha)===w).map(r=>r.fecha).concat(db.cardio.filter(c=>semanaDe(c.fecha)===w).map(c=>c.fecha))).size}
 function rachaGym(){const m=metaDias();let w=semanaDe(hoy()),n=0;const prev=x=>{const d=new Date(x+'T12:00');d.setDate(d.getDate()-7);return fstr(d)};
   if(diasSemana(w)>=m)n++;w=prev(w);while(diasSemana(w)>=m&&n<600){n++;w=prev(w)}return n}
 function mejorRachaGym(){const ws=[...new Set(db.registros.map(r=>semanaDe(r.fecha)))].sort();let best=0,cur=0,pv=null;const m=metaDias();
@@ -1068,7 +1071,7 @@ function vCompetir(){const cs=db.compas||[];
    <button class="btn" onclick="compartirCodigo()">📤 Compartir mi código</button></div>
   <div class="card"><h2>2 · Pega el código de tu compa</h2><textarea id="codCompa" rows="3" placeholder="Pega aquí el mensaje que te mandó (ENTRENOS:…)" style="width:100%;margin-top:10px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:14px;resize:none"></textarea>
    <button class="btn green" style="margin-top:10px" onclick="agregarCompa()">⚔️ Agregar y competir</button></div>
-  ${cs.length?`<div class="card"><h2>Tus compas</h2>${cs.map(c=>`<div class="set"><div class="avatar" style="width:38px;height:38px;font-size:16px">${esc(c.n[0].toUpperCase())}</div><div class="grow"><b>${esc(c.n)}</b><div class="mut" style="font-size:12px">Código del ${fmtF(c.f)}</div></div>
+  ${cs.length?`<div class="card"><h2>Tus compas</h2>${cs.map(c=>`<div class="set"><div class="avatar" style="width:38px;height:38px;font-size:16px">${esc(((c.n||'?')[0]||'?').toUpperCase())}</div><div class="grow"><b>${esc(c.n)}</b><div class="mut" style="font-size:12px">Código del ${fmtF(c.f)}</div></div>
     <button class="x" onclick="db.dueloCon='${c.id}';go('duelo')">⚔️</button><button class="x" onclick="confirmar('¿Quitar a ${esc(c.n).replace(/'/g,'')}?','Ya no aparecerá en tus duelos.',()=>{db.compas=db.compas.filter(x=>x.id!=='${c.id}');save();go(db.compas.length?'competir':'inicio')})">✕</button></div>`).join('')}</div>`:''}
   <div class="mut" style="text-align:center;font-size:12px;margin-top:6px">Para actualizar el duelo, vuelvan a mandarse el código cuando quieran.<br>🛡️ Solo cuentan series verificadas: sin saltos imposibles ni registradas de golpe.</div>`}
 const cs_volver=()=>(db.compas||[]).length?'duelo':'inicio';
@@ -1081,7 +1084,7 @@ function vDuelo(){const cs=db.compas||[];if(!cs.length)return vCompetir();const 
   <div class="card" style="background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 25%,var(--card)),color-mix(in srgb,#ff8a3d 20%,var(--card)));text-align:center">
    <div class="row" style="justify-content:space-around;align-items:center"><div>${avatar(58)}<div style="font-weight:700;margin-top:8px">Tú</div></div>
     <div><div style="font-size:42px;font-weight:900;letter-spacing:2px">${yo}<span class="mut" style="font-size:26px"> – </span>${el}</div><div class="mut" style="font-size:12px">${yo>el?'¡Vas ganando! 🔥':yo<el?'Te va ganando 😤':'Empate'}</div></div>
-    <div><div class="avatar" style="width:58px;height:58px;font-size:24px;margin:0 auto;background:linear-gradient(135deg,#ff8a3d,var(--gold))">${esc(c.n[0].toUpperCase())}</div><div style="font-weight:700;margin-top:8px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.n)}</div></div></div>
+    <div><div class="avatar" style="width:58px;height:58px;font-size:24px;margin:0 auto;background:linear-gradient(135deg,#ff8a3d,var(--gold))">${esc(((c.n||'?')[0]||'?').toUpperCase())}</div><div style="font-weight:700;margin-top:8px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.n)}</div></div></div>
    <div class="mut" style="font-size:12px;margin-top:12px">🛡️ Solo series verificadas · Datos de ${esc(c.n)}: ${dias<=0?'de hoy':dias===1?'de ayer':'de hace '+dias+' días'}${c.mes!==y.mes?' · ⚠️ de otro mes, pídele su código nuevo':''}</div></div>
   <div class="card"><h2>🏁 Reto del mes</h2><div class="mut" style="font-size:13px">¿Quién entrena más días en ${(()=>{let n=new Date().toLocaleDateString('es-MX',{month:'long'});return n})()}?</div>
    ${[['Tú',y.dm,'var(--acc)'],[c.n,c.mes===y.mes?c.dm:0,'#ff8a3d']].map(([n,v,col])=>`<div style="margin-top:12px"><div class="row" style="font-size:14px"><span class="grow">${esc(n)}</span><b>${v}</b><span class="mut" style="font-size:12px">días</span></div><div class="bar" style="height:12px"><div style="width:${v/Math.max(1,y.dm,c.dm)*100}%;background:${col}"></div></div></div>`).join('')}</div>
