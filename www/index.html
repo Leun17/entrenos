@@ -1176,7 +1176,7 @@ const _KESP=[
  [/press .*(inclinad|declinad)/,'inclinado'],[/press de hombros|press militar sentado/,'hombrosent'],
  [/cruce|apertura.*(polea|m[aá]quina)|pec deck|contractora/,'cruce'],[/jal[oó]n/,'jalonpecho'],[/remo (bajo|sentado|en m[aá]quina|en polea|hammer|t\b|t-bar)/,'remopolea'],[/remo.*mancuerna|remo (unilateral|meadows|kroc)/,'remomanc'],
  [/face pull|p[aá]jaro|deltoide posterior|posterior en/,'facepull'],[/martillo/,'martillo'],[/predicador|scott/,'predicador'],[/franc[eé]s|extensi[oó]n.*(sobre la cabeza|por encima|nuca|tras nuca)/,'frances'],
- [/prensa/,'prensa'],[/extensi[oó]n (unilateral )?de piernas/,'extpiernas'],[/abducci[oó]n de cadera|aducci[oó]n de cadera|aducci[oó]n unilateral|abducci[oó]n unilateral/,'abduccion'],
+ [/prensa/,'prensa'],[/extensi[oó]n (unilateral )?de (piernas|cu[aá]driceps)|cu[aá]driceps en m[aá]quina/,'extpiernas'],[/abducci[oó]n de cadera|aducci[oó]n de cadera|aducci[oó]n unilateral|abducci[oó]n unilateral/,'abduccion'],
  [/mu[nñ]eca|curl de dedos/,'muneca'],[/crunch.*(polea|m[aá]quina)|rotaci[oó]n (de tronco|en polea)|pullover en polea con/,'crunchpolea']];
 const _icoCache={};
 function iconoDe(ej){if(_icoCache[ej])return _icoCache[ej];const c=CAT.find(x=>x.n===ej);let k=null;const nn=norm(ej);for(const [re,i] of _KESP)if(re.test(nn)){k=i;break}
