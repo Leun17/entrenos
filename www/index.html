@@ -141,7 +141,11 @@ html{background:radial-gradient(90% 45% at 0% 0%,color-mix(in srgb,var(--acc) 40
 :root{--glass:rgba(255,255,255,.055);--glassB:rgba(255,255,255,.13);--glassH:rgba(255,255,255,.09)}
 html[data-tema=claro]{--glass:rgba(255,255,255,.72);--glassB:rgba(20,25,40,.08);--glassH:rgba(255,255,255,.9)}
 html[data-tema=claro] .card{box-shadow:0 8px 24px rgba(40,30,90,.08),inset 0 1px 0 #fff!important}
-.icoej{position:relative;flex:none;border-radius:14px;background:#1a0f0c;border:1px solid color-mix(in srgb,#ff6a3d 28%,transparent);overflow:hidden;box-shadow:0 4px 12px #0005}
+.icoej{position:relative;flex:none;border-radius:14px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--ropa) 22%,var(--card2)),var(--card2) 75%);border:1px solid color-mix(in srgb,var(--ropa) 30%,transparent);overflow:hidden;box-shadow:0 4px 12px #0004}
+:root{--ropa:var(--acc);--equipo:#ff4d5e;--piel:#f4f4f6;--maq:#8a8f99}
+html[data-tema=rosa]{--equipo:#ffb547}
+html[data-tema=claro]{--piel:#ffffff;--maq:#9aa0ab}
+html[data-tema=claro] .icoej{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--ropa) 18%,#2a2f3d),#1f2430 75%)}
 .icok{position:absolute;right:-1px;bottom:-1px;background:var(--acc2);color:#000;font-size:11px;font-weight:900;width:18px;height:18px;border-radius:9px 0 12px 0;display:grid;place-items:center}
 </style>
 </head>
@@ -160,6 +164,7 @@ html[data-tema=claro] .card{box-shadow:0 8px 24px rgba(40,30,90,.08),inset 0 1px
 <script src="version.js"></script>
 <script src="ejercicios.js"></script>
 <script src="cuerpo.js"></script>
+<script src="ejercicios-svg.js"></script>
 <script src="alimentos.js"></script>
 <script>
 const KEY='entrenos-v2';
@@ -1177,7 +1182,10 @@ const _icoCache={};
 function iconoDe(ej){if(_icoCache[ej])return _icoCache[ej];const c=CAT.find(x=>x.n===ej);let k=null;const nn=norm(ej);for(const [re,i] of _KESP)if(re.test(nn)){k=i;break}
   if(!k)k=c&&PATRON[c.pat];
   if(!k){const n=norm(ej);for(const [re,i] of _KICO)if(re.test(n)){k=i;break}}return _icoCache[ej]=k||'banca'}
-function icoEj(ej,sz=46,hecho=false){return `<div class="icoej" style="width:${sz}px;height:${sz}px"><img src="ejercicios-img/${iconoDe(ej)}.webp" width="${sz}" height="${sz}" alt="" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover">${hecho?'<span class="icok">✓</span>':''}</div>`}
+const _svgCache={};
+function svgEj(k){if(_svgCache[k])return _svgCache[k];const t=typeof TRAZOS!=='undefined'&&TRAZOS[k];if(!t)return '';const F={gris:'var(--maq)',equipo:'var(--equipo)',ropa:'var(--ropa)',piel:'var(--piel)'};
+  return _svgCache[k]=`<svg viewBox="0 0 ${t.w} ${t.w}" width="100%" height="100%" style="display:block">${['gris','equipo','ropa','piel'].filter(n=>t.p[n]).map(n=>`<path d="${t.p[n]}" fill="${F[n]}" fill-rule="evenodd"/>`).join('')}</svg>`}
+function icoEj(ej,sz=46,hecho=false){const k=iconoDe(ej),sv=svgEj(k);return `<div class="icoej" style="width:${sz}px;height:${sz}px">${sv||`<img src="ejercicios-img/${k}.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`}${hecho?'<span class="icok">✓</span>':''}</div>`}
 const GR_ES={Pectoral:'Pecho','Serrato anterior':'Pecho',Deltoide:'Hombro','Deltoide lateral':'Hombro','Deltoide posterior':'Hombro','Dorsal ancho':'Espalda','Espalda media':'Espalda',Trapecio:'Trapecio','Erectores espinales':'Lumbar','Bíceps braquial':'Bíceps','Tríceps':'Tríceps','Cuádriceps':'Cuádriceps',Isquiotibiales:'Femoral','Glúteo mayor':'Glúteo','Glúteo medio y menor':'Glúteo',Aductores:'Aductor',Gastrocnemio:'Pantorrilla','Sóleo':'Pantorrilla','Tibial anterior':'Tibial','Recto abdominal':'Abdomen',Oblicuos:'Oblicuos'};
 function subEj(ej){const c=CAT.find(x=>x.n===ej);if(c)return (GR_ES[c.g]||c.g)+' · '+c.e.split('/')[0].trim();const m=Object.entries(musculosDe(ej)).sort((a,b)=>b[1]-a[1])[0];return m?m[0]:''}
 // ===== Mapa muscular y recuperación =====
