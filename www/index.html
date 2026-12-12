@@ -141,6 +141,8 @@ html{background:radial-gradient(90% 45% at 0% 0%,color-mix(in srgb,var(--acc) 40
 :root{--glass:rgba(255,255,255,.055);--glassB:rgba(255,255,255,.13);--glassH:rgba(255,255,255,.09)}
 html[data-tema=claro]{--glass:rgba(255,255,255,.72);--glassB:rgba(20,25,40,.08);--glassH:rgba(255,255,255,.9)}
 html[data-tema=claro] .card{box-shadow:0 8px 24px rgba(40,30,90,.08),inset 0 1px 0 #fff!important}
+.icoej{position:relative;flex:none;border-radius:14px;background:linear-gradient(145deg,color-mix(in srgb,#ff8a3d 16%,var(--card2)),var(--card2));border:1px solid color-mix(in srgb,#ff8a3d 22%,transparent);overflow:hidden}
+.icok{position:absolute;right:-1px;bottom:-1px;background:var(--acc2);color:#000;font-size:11px;font-weight:900;width:18px;height:18px;border-radius:9px 0 12px 0;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -158,6 +160,7 @@ html[data-tema=claro] .card{box-shadow:0 8px 24px rgba(40,30,90,.08),inset 0 1px
 <script src="version.js"></script>
 <script src="ejercicios.js"></script>
 <script src="cuerpo.js"></script>
+<script src="iconos.js"></script>
 <script src="alimentos.js"></script>
 <script>
 const KEY='entrenos-v2';
@@ -253,8 +256,8 @@ function vRutina(){
   r.ejercicios.forEach((e,i)=>{
     const u=ultimo(e),d=hechoHoy(e),nh=db.registros.filter(x=>x.ej===e&&x.fecha===hoy()).length;
     o+=`<div class="ex ${d?'done':''}" ${S.edit?'':`onclick="go('ejercicio',{ej:${i}})"`}>
-      ${S.edit?`<div class="row" style="flex-direction:column;gap:2px"><button class="x" onclick="mover(${i},-1)">▲</button><button class="x" onclick="mover(${i},1)">▼</button></div>`:`<div class="chk">${d?'✓':''}</div>`}
-      <div class="grow"><b>${esc(e)}</b><div class="mut">${d?`${nh} series hoy`:u?`Última vez: ${pU(u.peso)} × ${u.reps}`:'Sin registros aún'}</div></div>
+      ${S.edit?`<div class="row" style="flex-direction:column;gap:2px"><button class="x" onclick="mover(${i},-1)">▲</button><button class="x" onclick="mover(${i},1)">▼</button></div>`:icoEj(e,48,d)}
+      <div class="grow"><b>${esc(e)}</b><div class="mut" style="font-size:12px">${esc(subEj(e))}</div><div class="mut" style="font-size:12px;color:${d?'var(--acc2)':'var(--mut)'}">${d?`✓ ${nh} series hoy`:u?`Última vez: ${pU(u.peso)} × ${u.reps}`:'Sin registros aún'}</div></div>
       ${S.edit?`<button class="x" style="color:var(--warn)" onclick="borrarEj(${i})">🗑</button>`:'<span class="mut">›</span>'}</div>`;
   });
   o+=`<div class="row" style="margin-top:12px"><input id="nuevoEj" placeholder="Buscar ejercicio… (ej. press, curl, sentadilla)" autocomplete="off" oninput="sugerir(this.value)" onkeydown="event.key==='Enter'&&addEj()"><button class="icon" style="background:var(--acc)" onclick="addEj()">＋</button></div><div id="sug"></div></div>`;
@@ -272,7 +275,7 @@ function vEjercicio(){
   const sig=r.ejercicios[S.ej+1];
   if(S.peso==null){S.peso=aU(u?u.peso:20);S.reps=u?u.reps:10}
   return `<button class="back" onclick="S.peso=null;go('rutina')">‹ ${esc(r.nombre)}</button>
-  <h1>${esc(e)}</h1><div class="sub">${pr?`🏆 Récord: ${pU(pr)}`:'Primera vez, ¡a darle!'}</div>
+  <div class="row" style="gap:14px;align-items:center;margin-bottom:6px">${icoEj(e,60)}<div class="grow"><h1 style="margin:0">${esc(e)}</h1><div class="mut" style="font-size:13px">${esc(subEj(e))}</div></div></div><div class="sub">${pr?`🏆 Récord: ${pU(pr)}`:'Primera vez, ¡a darle!'}</div>
   ${tarjetaHerramientas(e)}
   <div class="card">
     <div class="row" style="gap:10px">
@@ -416,7 +419,7 @@ function borrarReg(k){db.registros.splice(k,1);save();render()}
 function addEj(nombre){const v=(nombre||$('#nuevoEj').value).trim();if(!v)return;const a=rut(S.rut).ejercicios;
   if(a.includes(v)){vib(80);return}a.push(v);save();vib(20);render();setTimeout(()=>$('#nuevoEj')?.focus(),0)}
 const norm=t=>String(t??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const CAT=(typeof CATALOGO!=='undefined'?CATALOGO:[]).map(c=>({n:c[0],g:c[1],e:c[2],s:c[3],k:norm(c.join(' '))}));
+const CAT=(typeof CATALOGO!=='undefined'?CATALOGO:[]).map(c=>({n:c[0],g:c[1],e:c[2],s:c[3],pat:c[4]||'',k:norm(c.slice(0,4).join(' '))}));
 function sugerir(q){
   const box=$('#sug');const ws=norm(q).split(/\s+/).filter(Boolean);
   if(!ws.length){box.innerHTML='';return}
@@ -424,7 +427,7 @@ function sugerir(q){
   const res=CAT.filter(c=>ws.every(w=>c.k.includes(w))&&!ya.includes(c.n))
     .map(c=>({...c,sc:(norm(c.n).startsWith(ws[0])?0:norm(c.n).includes(ws[0])?1:2)})).sort((a,b)=>a.sc-b.sc||a.n.length-b.n.length).slice(0,8);
   const hl=t=>{let h=esc(t);ws.forEach(w=>{const i=norm(h).indexOf(w);if(i>=0&&!h.slice(0,i+w.length).includes('<'))h=h.slice(0,i)+'<b style="color:var(--acc2)">'+h.slice(i,i+w.length)+'</b>'+h.slice(i+w.length)});return h};
-  box.innerHTML=res.map((c,i)=>`<div class="ex" style="padding:11px 14px" onclick="addEj(CAT_RES[${i}])"><div class="grow"><div>${hl(c.n)}</div><div class="mut">${esc(c.g)} · ${esc(c.e)}</div></div><span style="color:var(--acc);font-size:20px">＋</span></div>`).join('')
+  box.innerHTML=res.map((c,i)=>`<div class="ex" style="padding:9px 12px" onclick="addEj(CAT_RES[${i}])">${icoEj(c.n,38)}<div class="grow"><div>${hl(c.n)}</div><div class="mut">${esc(c.g)} · ${esc(c.e)}</div></div><span style="color:var(--acc);font-size:20px">＋</span></div>`).join('')
     +(res.length?'':`<div class="mut" style="padding:12px 4px">No está en el catálogo. Toca ＋ para agregar "<b>${esc(q)}</b>" tal cual.</div>`);
   window.CAT_RES=res.map(c=>c.n);
 }
@@ -1149,6 +1152,18 @@ function tarjetaRecordatorios(){const c=recCfg(),sw=(k)=>`<button class="icon" s
   ${fila('🍽️','Registrar comidas',`Todos los días a las ${c.comida.h}`,'comida',hora('comida','h',c.comida.h))}
   ${LN?'':'<div class="mut" style="font-size:12px;margin-top:8px">Los recordatorios funcionan en la app instalada.</div>'}</div>`}
 
+
+// ===== Iconos de ejercicios =====
+const _KICO=[[/press (de )?banca|press inclinado|press declinado|fondos|flexiones|press de pecho/,'banca'],[/apertura|cruce|pec deck|contractora/,'apertura'],[/press militar|press de hombro|arnold|press por encima/,'hombro'],
+ [/lateral|p[aá]jaro|face pull|posterior|rotaci[oó]n/,'lateral'],[/remo/,'remo'],[/dominad|jal[oó]n(?! de tr)|pull ?over/,'jalon'],[/tr[ií]ceps|press franc|patada|jal[oó]n de tr/,'triceps'],[/curl femoral|femoral/,'femoral'],
+ [/curl|martillo|mu[nñ]eca|antebrazo|granjero/,'curl'],[/zancada|b[uú]lgara|desplante|step/,'zancada'],[/peso muerto|rumano|buenos d[ií]as|lumbar/,'bisagra'],[/hip thrust|gl[uú]te|puente|patada de gl/,'hipthrust'],
+ [/sentadilla|prensa|hack|extensi[oó]n de (piernas|cu[aá]d)/,'sentadilla'],[/pantorrilla|gemelo|tal[oó]n|talones/,'pantorrilla'],[/encogim|cuello/,'encogimiento'],[/abdom|crunch|plancha|obl[ií]cu|elevaci[oó]n de piernas|rueda/,'abdomen']];
+const _icoCache={};
+function iconoDe(ej){if(_icoCache[ej])return _icoCache[ej];const c=CAT.find(x=>x.n===ej);let k=c&&typeof PATRON!=='undefined'&&PATRON[c.pat];
+  if(!k){const n=norm(ej);for(const [re,i] of _KICO)if(re.test(n)){k=i;break}}return _icoCache[ej]=k||'banca'}
+function icoEj(ej,sz=46,hecho=false){const svg=typeof ICON!=='undefined'?ICON[iconoDe(ej)]:'';return `<div class="icoej" style="width:${sz}px;height:${sz}px"><svg viewBox="0 0 64 64" width="${sz}" height="${sz}">${svg}</svg>${hecho?'<span class="icok">✓</span>':''}</div>`}
+const GR_ES={Pectoral:'Pecho','Serrato anterior':'Pecho',Deltoide:'Hombro','Deltoide lateral':'Hombro','Deltoide posterior':'Hombro','Dorsal ancho':'Espalda','Espalda media':'Espalda',Trapecio:'Trapecio','Erectores espinales':'Lumbar','Bíceps braquial':'Bíceps','Tríceps':'Tríceps','Cuádriceps':'Cuádriceps',Isquiotibiales:'Femoral','Glúteo mayor':'Glúteo','Glúteo medio y menor':'Glúteo',Aductores:'Aductor',Gastrocnemio:'Pantorrilla','Sóleo':'Pantorrilla','Tibial anterior':'Tibial','Recto abdominal':'Abdomen',Oblicuos:'Oblicuos'};
+function subEj(ej){const c=CAT.find(x=>x.n===ej);if(c)return (GR_ES[c.g]||c.g)+' · '+c.e.split('/')[0].trim();const m=Object.entries(musculosDe(ej)).sort((a,b)=>b[1]-a[1])[0];return m?m[0]:''}
 // ===== Mapa muscular y recuperación =====
 const MUSC=['Pecho','Hombros','Trapecio','Espalda','Bíceps','Tríceps','Antebrazo','Abdomen','Glúteos','Cuádriceps','Isquiotibiales','Pantorrillas'];
 const T_BASE={Pecho:72,Espalda:72,Cuádriceps:72,Isquiotibiales:72,Glúteos:72,Hombros:60,Trapecio:60,Bíceps:48,Tríceps:48,Antebrazo:48,Abdomen:48,Pantorrillas:48};
@@ -1375,7 +1390,7 @@ function alternativos(e){const ms=musculosDe(e),prin=Object.entries(ms).sort((a,
   return CAT.filter(c=>c.n!==e&&_M12[c.g]===prin).sort((a,b)=>(yo&&a.e!==yo.e?0:1)-(yo&&b.e!==yo.e?0:1)).slice(0,14).concat([]).map(c=>({...c,prin}))}
 function verAlternativos(){const r=rut(S.rut),e=r.ejercicios[S.ej],al=alternativos(e);window._alt=al.map(a=>a.n);
   modal(`<h2>🔄 Alternativas a ${esc(e)}</h2><div class="mut" style="margin:4px 0 10px">¿Máquina ocupada? Estos trabajan el mismo músculo (${al[0]?al[0].prin.toLowerCase():'—'}).</div>
-   ${al.map((a,i)=>`<div class="ex" style="padding:11px 14px"><div class="grow"><div>${esc(a.n)}</div><div class="mut" style="font-size:12px">${esc(a.e)}</div></div>
+   ${al.map((a,i)=>`<div class="ex" style="padding:9px 12px">${icoEj(a.n,38)}<div class="grow"><div>${esc(a.n)}</div><div class="mut" style="font-size:12px">${esc(a.e)}</div></div>
     <button class="pill" style="flex:0 0 auto;padding:7px 10px;font-size:12px" onclick="cambiarEj(${i},false)">Agregar</button><button class="pill" style="flex:0 0 auto;padding:7px 10px;font-size:12px" onclick="cambiarEj(${i},true)">Reemplazar</button></div>`).join('')||'<div class="mut">No encontré alternativas en el catálogo.</div>'}`)}
 function cambiarEj(i,perm){const r=rut(S.rut),n=window._alt[i];if(perm){r.ejercicios[S.ej]=n;save();aviso('✓ Reemplazado en la rutina')}else{if(!r.ejercicios.includes(n))r.ejercicios.splice(S.ej+1,0,n),save();S.ej=r.ejercicios.indexOf(n);aviso('✓ Agregado a la rutina: '+n)}S.peso=null;cerrar();render()}
 // ---- 4 · Estancamiento / deload ----
