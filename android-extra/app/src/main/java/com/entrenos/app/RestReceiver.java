@@ -111,7 +111,7 @@ public class RestReceiver extends BroadcastReceiver {
              .addAction(0, "+15 s", pi(c, ADD, 2))
              .addAction(0, "⏹ Detener", pi(c, STOP, 3));
         } else {
-            b.setContentTitle("🏋️ Entrenos · Descanso " + fmt(secs))
+            b.setContentTitle("🏋️ Repzo · Descanso " + fmt(secs))
              .setContentText("Toca Iniciar al terminar tu serie")
              .setShowWhen(false)
              .addAction(0, "▶ Iniciar " + fmt(secs), pi(c, START, 1))

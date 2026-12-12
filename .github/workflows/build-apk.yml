@@ -27,11 +27,11 @@ jobs:
           python3 - <<'EOF'
           p='android/app/src/main/AndroidManifest.xml'
           s=open(p).read()
-          r='<receiver android:name=".NutriWidget" android:exported="true" android:label="Entrenos · Nutrición"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_nutri_info"/></receiver><receiver android:name=".NutriSimple" android:exported="true" android:label="Entrenos · Calorías"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_simple_info"/></receiver>'
+          r='<receiver android:name=".NutriWidget" android:exported="true" android:label="Repzo · Nutrición"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_nutri_info"/></receiver><receiver android:name=".NutriSimple" android:exported="true" android:label="Repzo · Calorías"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_simple_info"/></receiver>'
           s=s.replace('</application>',r+'</application>')
           s=s.replace('android:allowBackup="true"','android:allowBackup="false"')
           s=s.replace('<application','<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/><uses-permission android:name="android.permission.VIBRATE"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.CAMERA"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n    <application',1)
-          s=s.replace('</application>','<receiver android:name=".RestReceiver" android:exported="false"/><receiver android:name=".Widgets$RachaWidget" android:exported="true" android:label="Entrenos · Racha"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_racha_info"/></receiver><receiver android:name=".Widgets$ComidaWidget" android:exported="true" android:label="Entrenos · Próxima comida"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_comida_info"/></receiver><receiver android:name=".Widgets$MacrosWidget" android:exported="true" android:label="Entrenos · Macros"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_macros_info"/></receiver><receiver android:name=".Widgets$AtajosWidget" android:exported="true" android:label="Entrenos · Accesos rápidos"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_atajos_info"/></receiver><receiver android:name=".HoyWidget" android:exported="true" android:label="Entrenos · Hoy"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_hoy_info"/></receiver></application>')
+          s=s.replace('</application>','<receiver android:name=".RestReceiver" android:exported="false"/><receiver android:name=".Widgets$RachaWidget" android:exported="true" android:label="Repzo · Racha"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_racha_info"/></receiver><receiver android:name=".Widgets$ComidaWidget" android:exported="true" android:label="Repzo · Próxima comida"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_comida_info"/></receiver><receiver android:name=".Widgets$MacrosWidget" android:exported="true" android:label="Repzo · Macros"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_macros_info"/></receiver><receiver android:name=".Widgets$AtajosWidget" android:exported="true" android:label="Repzo · Accesos rápidos"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_atajos_info"/></receiver><receiver android:name=".HoyWidget" android:exported="true" android:label="Repzo · Hoy"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_hoy_info"/></receiver></application>')
           s=s.replace('</intent-filter>','</intent-filter><intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="entrenos"/></intent-filter><meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>',1)
           open(p,'w').write(s)
           EOF
@@ -67,19 +67,19 @@ jobs:
           }
           EOF
             ./gradlew assembleRelease
-            cp app/build/outputs/apk/release/app-release.apk ../Entrenos.apk
+            cp app/build/outputs/apk/release/app-release.apk ../Repzo.apk
             rm -f app/release.jks
           else
             echo "::warning::Sin llave de firma: se genera APK de prueba (debug)"
             ./gradlew assembleDebug
-            cp app/build/outputs/apk/debug/app-debug.apk ../Entrenos.apk
+            cp app/build/outputs/apk/debug/app-debug.apk ../Repzo.apk
           fi
       - name: Guardar APK de prueba (sin publicar)
         if: github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
-          name: Entrenos-prueba
-          path: Entrenos.apk
+          name: Repzo-prueba
+          path: Repzo.apk
           retention-days: 7
       - name: Publicar descarga
         if: github.ref == 'refs/heads/main'
@@ -87,6 +87,6 @@ jobs:
         with:
           tag_name: v${{ github.run_number }}
           body: ${{ toJSON(github.event.head_commit.message) }}
-          name: Entrenos ${{ env.NOMBRE_VER }}
-          files: Entrenos.apk
+          name: Repzo ${{ env.NOMBRE_VER }}
+          files: Repzo.apk
           make_latest: true
