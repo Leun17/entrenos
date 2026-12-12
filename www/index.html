@@ -129,6 +129,7 @@ body:has(#barraSes){padding-top:calc(env(safe-area-inset-top) + 80px)}
 .chipf{position:absolute;bottom:8px;background:#000a;color:#fff;font-size:12px;padding:4px 10px;border-radius:99px}
 .chk2{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;flex:none}.chk2.on{background:var(--acc2);border-color:var(--acc2);color:#000}
 .herr .pill{white-space:nowrap;font-size:12px;padding:9px 2px;min-width:0}
+.herram{background:var(--card2);border-radius:16px;padding:12px 4px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px}.herram span{font-size:24px}
 </style>
 </head>
 <body>
@@ -139,7 +140,7 @@ body:has(#barraSes){padding-top:calc(env(safe-area-inset-top) + 80px)}
 <nav class="tabs">
   <button data-t="inicio" onclick="go('inicio')"><i>🏋️</i>Entrenos</button>
   <button data-t="progreso" onclick="go('progreso')"><i>📈</i>Progreso</button>
-  <button data-t="nutricion" class="centro" onclick="go('nutricion')"><i>🥗</i>Nutrición</button>
+  <button data-t="nutricion" class="centro" onclick="go('nutricion')"><i>🏠</i>Inicio</button>
   <button data-t="coach" onclick="go('coach')"><i>✨</i>Coach</button>
   <button data-t="perfil" onclick="go('perfil')"><i id="tabAvatar">👤</i>Perfil</button>
 </nav>
@@ -546,7 +547,7 @@ function vPerfil(){
   const num=(k,l,st,u)=>`<div class="stepper"><div class="lbl">${l}</div><input class="val" style="font-size:30px" type="number" inputmode="decimal" value="${P[k]}" onchange="P.${k}=+this.value;render()"><div class="mut" style="margin:-2px 0 6px">${u}</div>
     <div class="ctr"><button onclick="P.${k}=Math.max(1,Math.round((P.${k}-${st})*10)/10);render()">−</button><button onclick="P.${k}=Math.round((P.${k}+${st})*10)/10;render()">+</button></div></div>`;
   return `${prim?'':`<button class="topbtn" style="position:fixed;top:calc(env(safe-area-inset-top) + 16px);right:16px;z-index:3" onclick="P=null;go('ajustes',{volver:'perfil'})" aria-label="Ajustes">⚙️</button>`}
-  <h1>${prim?'¡Bienvenido! 👋':'Tu perfil'}</h1>${prim?'':tarjetaUsuario()+tarjetaAdaptativa()}<div class="sub">${prim?'Cuéntame de ti para calcular cuántas calorías necesitas al día':'Actualiza tus datos y tu objetivo'}</div>
+  <h1>${prim?'¡Bienvenido! 👋':'Tu perfil'}</h1>${prim?'':tarjetaUsuario()+`<div class="card"><h2>🧰 Herramientas</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">${[['⏳','Ayuno','ayuno'],['🛒','Súper','super'],['📏','Cuerpo','cuerpo'],['🏅','Logros','logros'],['🧍','Mapa','mapa'],['⚔️','Competir','competir']].map(([e,t,v])=>`<button class="herram" onclick="go('${v}',{volverL:'perfil',volverM:'perfil'})"><span>${e}</span>${t}</button>`).join('')}</div></div>`+tarjetaAdaptativa()}<div class="sub">${prim?'Cuéntame de ti para calcular cuántas calorías necesitas al día':'Actualiza tus datos y tu objetivo'}</div>
   <div class="card"><h2>Sexo</h2><div class="chips">${['Hombre','Mujer'].map(x=>`<button class="${P.sexo===x?'on':''}" onclick="P.sexo='${x}';render()">${x==='Hombre'?'♂️':'♀️'} ${x}</button>`).join('')}</div>
   <div class="row" style="gap:8px;margin-top:14px">${num('edad','Edad',1,'años')}${num('peso','Peso',0.5,'kg')}${num('altura','Estatura',1,'cm')}</div></div>
   <div class="card"><h2>Actividad diaria</h2><div class="mut">Sin contar el gym</div>${ACT.map((a,i)=>`<button class="opt ${P.act===i?'on':''}" onclick="P.act=${i};render()"><b>${a[0]}</b><small>${a[1]}</small></button>`).join('')}</div>
@@ -564,21 +565,19 @@ function regPeso(kg){if(!(+kg>20&&+kg<400))return alert('Peso no válido');db.pe
 function totDia(f=hoy()){return db.comidas.filter(c=>c.fecha===f).reduce((t,c)=>({kcal:t.kcal+c.kcal,p:t.p+c.p,c:t.c+c.c,g:t.g+c.g,az:t.az+(c.az||0)}),{kcal:0,p:0,c:0,g:0,az:0})}
 function vNutricion(){
   if(!db.perfil)return vPerfil();
-  const m=metas(),t=totDia(),rest=m.kcal-t.kcal,pct=Math.min(1,t.kcal/m.kcal),R=62,L=2*Math.PI*R;
-  const bar=(l,v,mx,col)=>`<div style="flex:1"><div class="mut">${l}</div><b>${Math.round(v)}</b><span class="mut">/${mx} g</span><div class="bar"><div style="width:${Math.min(100,v/mx*100)}%;background:${col}"></div></div></div>`;
+  const m=metas(),t=totDia(),rest=m.kcal-t.kcal,pct=Math.min(1,t.kcal/m.kcal),R=46,L=2*Math.PI*R,h=new Date().getHours();
+  const bar=(l,v,mx,col)=>`<div style="margin-bottom:7px"><div class="row" style="font-size:12px;gap:4px"><span class="grow mut">${l}</span><b style="color:${l.startsWith('🍬')&&v>mx?'var(--warn)':'var(--txt)'}">${Math.round(v)}</b><span class="mut">/ ${mx} g</span></div><div class="bar" style="height:5px;margin-top:3px"><div style="width:${Math.min(100,v/Math.max(1,mx)*100)}%;background:${l.startsWith('🍬')&&v>mx?'var(--warn)':col}"></div></div></div>`;
   const hoyC=db.comidas.map((c,k)=>({...c,k})).filter(c=>c.fecha===hoy());
   const pz=db.pesos.slice(-8);
-  return `<div class="row"><div class="grow"><h1>Nutrición 🥗</h1><div class="sub" style="margin:0">${OBJ[db.perfil.obj].e} ${OBJ[db.perfil.obj].n}</div></div><button class="flama ${rachaNut()?'on':''}" onclick="go('logros',{volverL:S.view})"><span>🔥</span><b>${rachaNut()}</b></button><button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()" aria-label="Menú">${avatar(46)}</button></div>
-  <div class="row" style="gap:6px;margin-top:12px"><button class="pill" onclick="go('ayuno')">⏳ Ayuno</button><button class="pill" onclick="go('super')">🛒 Súper</button><button class="pill" onclick="go('cuerpo')">📏 Cuerpo</button></div>
+  return `<div class="row" style="align-items:center"><div class="grow" style="min-width:0"><div class="mut" style="font-size:14px">${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} 👋 · ${OBJ[db.perfil.obj].e} ${OBJ[db.perfil.obj].n}</div><h1 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nombreUsr())}</h1></div><button class="flama ${rachaNut()?'on':''}" onclick="go('logros',{volverL:S.view})"><span>🔥</span><b>${rachaNut()}</b></button><button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()" aria-label="Menú">${avatar(46)}</button></div>
   ${tarjetaAyunoMini()}${calendarioNut()}
-  <div class="card"><div class="ring"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="var(--card2)" stroke-width="12"/>
-   <circle cx="75" cy="75" r="${R}" fill="none" stroke="${rest<0?'var(--warn)':'url(#rg)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-pct)}" transform="rotate(-90 75 75)" style="transition:stroke-dashoffset .5s"/>
-   <defs><linearGradient id="rg"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="var(--acc2)"/></linearGradient></defs></svg>
-   <div class="c"><div><div style="font-size:30px;font-weight:800">${Math.abs(Math.round(rest))}</div><div class="mut">${rest<0?'kcal de más':'kcal restantes'}</div></div></div></div>
-   <div class="row" style="justify-content:space-around;text-align:center;margin:8px 0 14px"><div><b>${m.kcal}</b><div class="mut">meta</div></div><div><b>${Math.round(t.kcal)}</b><div class="mut">consumidas</div></div></div>
-   <div class="row" style="gap:14px">${bar('Proteína',t.p,m.p,'#ff7a9a')}${bar('Carbos',t.c,m.c,'#ffc542')}${bar('Grasa',t.g,m.g,'#22d3a6')}</div>
-   ${(()=>{const az=t.az||0,lim=m.az,pas=az>lim;return `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="row" style="font-size:14px"><span class="grow">🍬 Azúcar <span class="mut" style="font-size:12px">límite OMS</span></span><b style="color:${pas?'var(--warn)':'var(--txt)'}">${Math.round(az)}</b><span class="mut">/ ${lim} g</span></div>
-    <div class="bar"><div style="width:${Math.min(100,az/lim*100)}%;background:${pas?'var(--warn)':az>lim*.8?'var(--gold)':'#c58cff'}"></div></div>${pas?`<div style="color:var(--warn);font-size:12px;margin-top:6px">⚠️ Te pasaste ${Math.round(az-lim)} g del límite recomendado</div>`:''}</div>`})()}</div>
+  <div class="card" style="padding:14px 16px"><div class="row" style="gap:16px;align-items:center">
+   <div style="position:relative;width:108px;height:108px;flex:none"><svg width="108" height="108" viewBox="0 0 108 108"><circle cx="54" cy="54" r="${R}" fill="none" stroke="var(--card2)" stroke-width="10"/>
+    <circle cx="54" cy="54" r="${R}" fill="none" stroke="${rest<0?'var(--warn)':'url(#rg)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-pct)}" transform="rotate(-90 54 54)" style="transition:stroke-dashoffset .5s"/>
+    <defs><linearGradient id="rg"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="var(--acc2)"/></linearGradient></defs></svg>
+    <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div style="font-size:22px;font-weight:800;line-height:1">${Math.abs(Math.round(rest))}</div><div class="mut" style="font-size:10px">${rest<0?'de más':'restantes'}</div></div></div></div>
+   <div class="grow" style="min-width:0"><div class="row" style="font-size:12px;margin-bottom:8px"><span class="grow mut">🔥 <b style="color:var(--txt)">${Math.round(t.kcal)}</b> / ${m.kcal} kcal</span></div>
+    ${bar('Proteína',t.p,m.p,'#ff7a9a')}${bar('Carbos',t.c,m.c,'#ffc542')}${bar('Grasa',t.g,m.g,'#22d3a6')}${bar('🍬 Azúcar',t.az||0,m.az,'#c58cff')}</div></div></div>
   ${COMIDAS.map(([cm,e])=>{const it=hoyC.filter(c=>c.comida===cm),kc=it.reduce((a,c)=>a+c.kcal,0);
     const mk=Math.round(m.kcal*reparto()[cm]/100);return `<div class="card"><div class="row"><h2 class="grow">${e} ${cm}</h2><span class="mut" style="font-size:13px"><b style="color:${kc>mk*1.15?'var(--warn)':'var(--txt)'}">${Math.round(kc)}</b> / ${mk} kcal</span>${!it.length&&db.comidas.some(c=>c.comida===cm&&c.fecha===(()=>{const d=new Date();d.setDate(d.getDate()-1);return fstr(d)})())?`<button class="icon" style="width:auto;height:34px;padding:0 10px;font-size:12px" onclick="copiarAyer('${cm}')">↺ Ayer</button>`:''}<button class="icon" style="width:34px;height:34px;background:var(--acc)" onclick="abrirAli('${cm}')">＋</button></div>
     <div class="bar" style="height:5px;margin:8px 0 2px"><div style="width:${Math.min(100,kc/Math.max(1,mk)*100)}%;background:${kc>mk*1.15?'var(--warn)':'var(--acc)'}"></div></div>
@@ -872,7 +871,7 @@ function atras(){
     else if(A.verRec){A.verRec=false}
     else{cerrar();return true}
     pintarAli();return true}
-  const padre={cuerpo:'nutricion',ayuno:'nutricion',super:'nutricion',mapa:S.volverM||'progreso',ejercicio:'rutina',rutina:'inicio',cardio:'inicio',logros:S.volverL||'nutricion',competir:cs_volver(),ajustes:S.volver||'inicio'}[S.view];
+  const padre={cuerpo:S.volverL==='perfil'?'perfil':'nutricion',ayuno:S.volverL==='perfil'?'perfil':'nutricion',super:S.volverL==='perfil'?'perfil':'nutricion',mapa:S.volverM||'progreso',ejercicio:'rutina',rutina:'inicio',cardio:'inicio',logros:S.volverL||'nutricion',competir:cs_volver(),ajustes:S.volver||'inicio'}[S.view];
   if(S.view==='ejercicio')S.peso=null;
   if(padre){go(padre);return true}
   if(!db.perfil&&S.view==='perfil'&&S.desde==='inicio')return false;
@@ -1279,7 +1278,7 @@ function usarPlantilla(i){const [n,,rs]=PLANTILLAS[i];let id=Date.now();rs.forEa
 const MEDIDAS=[['cintura','Cintura'],['pecho','Pecho'],['brazo','Brazo'],['pierna','Muslo'],['cadera','Cadera']];
 function vCuerpo(){const ms=db.medidas||[],ult=ms[ms.length-1]||{},pri=ms[0]||{},fs=db.fotosProg||[],pf=db.perfil,imc=pf?pf.peso/((pf.altura/100)**2):0;
   const cat=imc<18.5?['Bajo peso','var(--water)']:imc<25?['Normal','var(--acc2)']:imc<30?['Sobrepeso','var(--gold)']:['Obesidad','var(--warn)'];
-  return `<button class="back" onclick="go('nutricion')">‹ Volver</button><h1>📏 Mi cuerpo</h1><div class="sub">Medidas y fotos de progreso</div>
+  return `<button class="back" onclick="go(S.volverL==='perfil'?'perfil':'nutricion')">‹ Volver</button><h1>📏 Mi cuerpo</h1><div class="sub">Medidas y fotos de progreso</div>
   ${pf?`<div class="card"><div class="row"><div class="grow"><div class="mut" style="font-size:12px">ÍNDICE DE MASA CORPORAL</div><div style="font-size:30px;font-weight:800">${imc.toFixed(1)} <span style="font-size:15px;color:${cat[1]}">${cat[0]}</span></div></div><div style="text-align:right" class="mut">${pf.peso} kg<br>${pf.altura} cm</div></div>
    <div class="mut" style="font-size:11px;margin-top:6px">El IMC no distingue músculo de grasa: si entrenas fuerte puede salir alto. Tus medidas dicen más.</div></div>`:''}
   <div class="card"><h2>Medidas de hoy (cm)</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">${MEDIDAS.map(([k,t])=>`<div><div class="mut" style="font-size:12px;margin-bottom:4px">${t}</div><input id="md_${k}" type="number" inputmode="decimal" step="0.1" placeholder="${ult[k]||'—'}"></div>`).join('')}</div>
@@ -1303,7 +1302,7 @@ const PROTOS=[[12,'12:12'],[14,'14:10'],[16,'16:8'],[18,'18:6'],[20,'20:4']];
 function vAyuno(){const a=(db.ayuno||{}),act=a.activo,h=a.horas||16,R=86,L=2*Math.PI*R;let pct=0,txt='',sub='';
   if(act){const ms=Date.now()-act.inicio,meta=act.horas*36e5;pct=Math.min(1,ms/meta);const fal=Math.max(0,meta-ms);txt=fal?`${Math.floor(fal/36e5)}:${String(Math.floor(fal/6e4)%60).padStart(2,'0')}`:'¡Listo!';sub=fal?'restantes':`${Math.floor(ms/36e5)} h de ayuno`}
   const fase=act?((Date.now()-act.inicio)/36e5):0,F=[[0,'🍽️ Digiriendo'],[4,'📉 Baja el azúcar'],[12,'🔥 Quema de grasa'],[16,'⚡ Cetosis ligera'],[18,'♻️ Autofagia (aprox.)']],fa=F.filter(x=>fase>=x[0]).pop();
-  return `<button class="back" onclick="go('nutricion')">‹ Nutrición</button><h1>⏳ Ayuno intermitente</h1><div class="sub">${act?'Ayuno en curso':'Elige tu protocolo y empieza'}</div>
+  return `<button class="back" onclick="go(S.volverL==='perfil'?'perfil':'nutricion')">‹ Volver</button><h1>⏳ Ayuno intermitente</h1><div class="sub">${act?'Ayuno en curso':'Elige tu protocolo y empieza'}</div>
   <div class="card" style="text-align:center"><svg width="200" height="200" viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--card2)" stroke-width="14"/>
    <circle id="ayRing" cx="100" cy="100" r="${R}" fill="none" stroke="url(#ayG)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-pct)}" transform="rotate(-90 100 100)"/>
    <defs><linearGradient id="ayG"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs>
@@ -1322,7 +1321,7 @@ function tarjetaAyunoMini(){const a=db.ayuno&&db.ayuno.activo;if(!a)return '';co
   return `<div class="card" onclick="go('ayuno')" style="display:flex;align-items:center;gap:12px;cursor:pointer;padding:12px 16px"><span style="font-size:24px">⏳</span><div class="grow"><b>Ayunando</b><div class="mut" style="font-size:13px">${fal?`Faltan ${Math.floor(fal/36e5)} h ${Math.floor(fal/6e4)%60} min`:'¡Ya cumpliste tu meta!'}</div><div class="bar" style="height:6px"><div style="width:${Math.min(100,ms/(a.horas*36e5)*100)}%;background:linear-gradient(90deg,var(--acc),#ff8a3d)"></div></div></div></div>`}
 // ---- lista del súper ----
 function vSuper(){const L=db.super||{items:[]},rs=db.recetas,sel=S.superSel||{};
-  return `<button class="back" onclick="go('nutricion')">‹ Volver</button><h1>🛒 Lista del súper</h1><div class="sub">Arma tu lista desde tus recetas</div>
+  return `<button class="back" onclick="go(S.volverL==='perfil'?'perfil':'nutricion')">‹ Volver</button><h1>🛒 Lista del súper</h1><div class="sub">Arma tu lista desde tus recetas</div>
   ${rs.length?`<div class="card"><h2>1 · ¿Qué vas a cocinar?</h2>${rs.map(r=>`<div class="set"><div class="grow"><b>${esc(r.n)}</b><div class="mut" style="font-size:12px">${r.ings.length} ingredientes · rinde ${r.porciones}</div></div>
     <button class="icon" style="width:32px;height:32px" onclick="S.superSel={...(S.superSel||{}),[${r.id}]:Math.max(0,((S.superSel||{})[${r.id}]||0)-1)};render()">−</button><b style="width:28px;text-align:center">${sel[r.id]||0}</b><button class="icon" style="width:32px;height:32px" onclick="S.superSel={...(S.superSel||{}),[${r.id}]:((S.superSel||{})[${r.id}]||0)+1};render()">+</button></div>`).join('')}
    <div class="mut" style="font-size:12px;margin-top:6px">Número de veces que la vas a preparar</div><button class="btn green" style="margin-top:10px" onclick="armarSuper()">Agregar a la lista</button></div>`:'<div class="card mut">Guarda recetas en Nutrición › ＋ › 🍲 Recetas para armar tu lista automáticamente.</div>'}
