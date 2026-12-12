@@ -106,6 +106,9 @@ html[data-tema=claro] .tabs button.on{color:var(--acc)}
 @keyframes cae{to{top:105%;transform:rotate(720deg) translateX(30px)}}
 .fuego{font-size:64px;animation:late 1s ease-in-out infinite}
 @keyframes late{50%{transform:scale(1.15)}}
+.cal-d{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;border:1.5px solid var(--line)}
+.cal-d.on{border:0;color:#fff;text-shadow:0 1px 2px #0006;font-weight:800}
+.cal-d.hoy{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
 </style>
 </head>
 <body>
@@ -248,31 +251,69 @@ function vEjercicio(){
   ${sig?`<button class="btn ghost" onclick="S.peso=null;go('ejercicio',{ej:${S.ej+1}})">Siguiente: ${esc(sig)} ›</button>`:''}`;
 }
 
-function grafica(e){
-  const por={};regs(e).forEach(r=>{por[r.fecha]=Math.max(por[r.fecha]||0,r.peso)});
-  const pts=Object.entries(por).sort().slice(-12);if(pts.length<2)return '<div class="mut">Necesitas al menos 2 días registrados</div>';
-  const W=320,H=150,P=24,vs=pts.map(p=>p[1]),mn=Math.min(...vs),mx=Math.max(...vs),rg=mx-mn||1;
-  const xy=pts.map((p,i)=>[P+i*(W-2*P)/(pts.length-1),H-P-(p[1]-mn)/rg*(H-2*P)]);
-  const line=xy.map(p=>p.join(',')).join(' ');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".45"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>
-  <polygon points="${P},${H-P} ${line} ${xy[xy.length-1][0]},${H-P}" fill="url(#g)"/>
-  <polyline points="${line}" fill="none" stroke="var(--accL)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-  ${xy.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${vs[i]===mx?'var(--gold)':'var(--acc2)'}"/><text x="${p[0]}" y="${p[1]-9}" text-anchor="middle">${vs[i]}</text>`).join('')}
-  <text x="${P}" y="${H-6}">${fmtF(pts[0][0])}</text><text x="${W-P}" y="${H-6}" text-anchor="end">${fmtF(pts[pts.length-1][0])}</text></svg>`;
-}
 
+const GRUPOS={Pecho:'#ff6b8b',Espalda:'#4fa3ff',Hombro:'#ffb547',Brazos:'#b77bff',Pierna:'#2fd39b',Core:'#ff8a3d',Cardio:'#5fd3ff'};
+const _G={Pectoral:'Pecho','Serrato anterior':'Pecho','Dorsal ancho':'Espalda','Espalda media':'Espalda',Trapecio:'Espalda','Erectores espinales':'Espalda','Rotadores externos':'Hombro','Rotadores internos':'Hombro',Deltoide:'Hombro','Deltoide lateral':'Hombro','Deltoide posterior':'Hombro','Bíceps braquial':'Brazos','Tríceps':'Brazos',Braquiorradial:'Brazos','Antebrazo y agarre':'Brazos','Flexores de muñeca':'Brazos','Extensores de muñeca':'Brazos','Cuádriceps':'Pierna',Isquiotibiales:'Pierna','Glúteo mayor':'Pierna','Glúteo medio y menor':'Pierna',Aductores:'Pierna',Gastrocnemio:'Pierna','Sóleo':'Pierna','Tibial anterior':'Pierna','Recto abdominal':'Core',Oblicuos:'Core','Flexores y extensores cervicales':'Core'};
+const _GK=[[/press banca|pecho|apertura|fondo|cruce|pec/,'Pecho'],[/remo|jal[oó]n|dominad|espalda|pull|peso muerto|encogim/,'Espalda'],[/militar|hombro|lateral|deltoid|press arnold|elevaci/,'Hombro'],[/curl|b[ií]ceps|tr[ií]ceps|extensi[oó]n de tr|martillo|antebrazo/,'Brazos'],[/sentadilla|prensa|pierna|zancada|femoral|cu[aá]driceps|gl[uú]te|hip thrust|pantorrilla|gemelo|rumano/,'Pierna'],[/abdom|plancha|crunch|obl[ií]cu|core/,'Core']];
+function grupoDe(ej){const c=CAT.find(x=>x.n===ej);if(c&&_G[c.g])return _G[c.g];const k=norm(ej);for(const [re,g] of _GK)if(re.test(k))return g;return 'Pecho'}
+function curva(pts){if(pts.length<2)return '';let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+  d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}return d}
+function grafica(e){
+  const por={};regs(e).forEach(r=>{const o=por[r.fecha]||(por[r.fecha]={max:0,rm:0});o.max=Math.max(o.max,r.peso);o.rm=Math.max(o.rm,r.peso*(1+r.reps/30))});
+  const pts=Object.entries(por).sort().slice(-12);if(pts.length<2)return '<div class="mut" style="padding:20px 0;text-align:center">Registra al menos 2 días para ver tu gráfica 📈</div>';
+  const W=340,H=180,L=34,R=12,T=18,B=26,vs=pts.map(p=>p[1].max),rms=pts.map(p=>p[1].rm),mn=Math.floor(Math.min(...vs)*0.95),mx=Math.ceil(Math.max(...rms)*1.02),rg=mx-mn||1;
+  const X=i=>L+i*(W-L-R)/(pts.length-1),Y=v=>T+(1-(v-mn)/rg)*(H-T-B);
+  const xy=vs.map((v,i)=>[X(i),Y(v)]),xr=rms.map((v,i)=>[X(i),Y(v)]),top=Math.max(...vs),c=curva(xy);
+  const grid=[0,.5,1].map(f=>{const v=mn+rg*f,y=Y(v);return `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${L-6}" y="${y+3}" text-anchor="end">${Math.round(v)}</text>`}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="gA" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".45"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient>
+   <linearGradient id="gL" x1="0" x2="1"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="var(--accL)"/></linearGradient></defs>${grid}
+   <path d="${c} L${xy[xy.length-1][0]},${H-B} L${xy[0][0]},${H-B}Z" fill="url(#gA)"/>
+   <path d="${curva(xr)}" fill="none" stroke="var(--acc2)" stroke-width="2" stroke-dasharray="4 5" opacity=".8"/>
+   <path d="${c}" fill="none" stroke="url(#gL)" stroke-width="3.5" stroke-linecap="round"/>
+   ${xy.map((q,i)=>vs[i]===top?`<circle cx="${q[0]}" cy="${q[1]}" r="9" fill="var(--gold)" opacity=".25"/><circle cx="${q[0]}" cy="${q[1]}" r="5" fill="var(--gold)"/><text x="${q[0]>W-60?q[0]+6:q[0]}" y="${q[1]-12}" text-anchor="${q[0]>W-60?'end':'middle'}" style="fill:var(--gold);font-weight:700">🏆 ${vs[i]}</text>`:`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="var(--card)" stroke="var(--accL)" stroke-width="2"/>`).join('')}
+   <text x="${L}" y="${H-6}">${fmtF(pts[0][0])}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${fmtF(pts[pts.length-1][0])}</text></svg>
+   <div class="row mut" style="font-size:12px;gap:16px;justify-content:center"><span><b style="color:var(--accL)">━</b> Peso máximo</span><span><b style="color:var(--acc2)">┅</b> 1RM estimado</span></div>`;
+}
+function semanaDe(f){const d=new Date(f+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return fstr(d)}
 function vProgreso(){
   const ejs=[...new Set(db.registros.map(r=>r.ej))];
-  if(!ejs.length)return '<h1>Progreso</h1><div class="empty"><div>📈</div>Cuando registres series aquí verás tu evolución</div>';
+  if(!ejs.length&&!db.cardio.length)return '<h1>Progreso</h1><div class="empty"><div>📈</div>Cuando registres series aquí verás tu evolución</div>';
   window.EJS_P=ejs;if(!S.chartEj||!ejs.includes(S.chartEj))S.chartEj=ejs[ejs.length-1];
-  const e=S.chartEj,rs=regs(e);
-  const dias=[...new Set(db.registros.map(r=>r.fecha))].sort().reverse().slice(0,8);
-  return `<h1>Progreso</h1><div class="sub">Tu evolución ejercicio por ejercicio</div>
-  <div class="chips" style="margin:0 0 12px">${ejs.map(x=>`<button class="${x===e?'on':''}" onclick="S.chartEj=EJS_P[${ejs.indexOf(x)}];render()">${esc(x)}</button>`).join('')}</div>
-  <div class="stats"><div class="stat"><b>${record(e)}</b><span>récord kg</span></div><div class="stat"><b>${Math.max(...rs.map(r=>r.reps))}</b><span>máx reps</span></div><div class="stat"><b>${rs.length}</b><span>series</span></div></div>
-  <div class="card"><h2>Peso máximo por día</h2>${grafica(e)}</div>
-  <div class="card"><h2>Entrenos recientes</h2>${dias.map(f=>{const rr=db.registros.filter(r=>r.fecha===f);const ej=[...new Set(rr.map(r=>r.ej))];
-    return `<div class="set"><div class="n" style="width:auto;padding:0 8px">${fmtF(f)}</div><div class="grow"><b>${rr.length} series</b><div class="mut">${esc(ej.join(', '))}</div></div></div>`}).join('')}</div>`;
+  // semana actual vs anterior
+  const sw=semanaDe(hoy()),pw=(()=>{const d=new Date(sw+'T12:00');d.setDate(d.getDate()-7);return fstr(d)})();
+  const stat=w=>{const rs=db.registros.filter(r=>semanaDe(r.fecha)===w);return {dias:new Set(rs.map(r=>r.fecha).concat(db.cardio.filter(c=>semanaDe(c.fecha)===w).map(c=>c.fecha))).size,series:rs.length,vol:rs.reduce((a,r)=>a+r.peso*r.reps,0)}};
+  const a=stat(sw),b=stat(pw),delta=(x,y)=>y?Math.round((x-y)/y*100):null,dv=delta(a.vol,b.vol);
+  const chip=d=>d==null?'':`<span style="font-size:12px;font-weight:700;color:${d>=0?'var(--acc2)':'var(--warn)'}">${d>=0?'▲':'▼'} ${Math.abs(d)}%</span>`;
+  // calendario mes
+  const hoyD=new Date();S.mesP=S.mesP||0;const base=new Date(hoyD.getFullYear(),hoyD.getMonth()+S.mesP,1),y=base.getFullYear(),m=base.getMonth(),off=(base.getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
+  let nombre=base.toLocaleDateString('es-MX',{month:'long',year:'numeric'});nombre=nombre[0].toUpperCase()+nombre.slice(1);
+  const diaG={};db.registros.forEach(r=>{(diaG[r.fecha]=diaG[r.fecha]||{})[grupoDe(r.ej)]=(diaG[r.fecha][grupoDe(r.ej)]||0)+1});db.cardio.forEach(c=>{(diaG[c.fecha]=diaG[c.fecha]||{}).Cardio=(diaG[c.fecha].Cardio||0)+3});
+  let diasMes=0;const celdas=Array.from({length:off},()=>'<div></div>').concat(Array.from({length:nd},(_,i)=>{const f=fstr(new Date(y,m,i+1)),g=diaG[f];
+    if(!g)return `<div class="cal-d ${f===hoy()?'hoy':''}" style="opacity:${f>hoy()?.35:1}">${i+1}</div>`;diasMes++;
+    const ord=Object.entries(g).sort((p,q)=>q[1]-p[1]).map(x=>GRUPOS[x[0]]),bg=ord.length>1?`conic-gradient(${ord.map((c,k)=>`${c} ${k/ord.length*360}deg ${(k+1)/ord.length*360}deg`).join(',')})`:ord[0];
+    return `<div class="cal-d on ${f===hoy()?'hoy':''}" style="background:${bg}">${i+1}</div>`}));
+  // volumen por semana (8)
+  const sems=Array.from({length:8},(_,k)=>{const d=new Date(sw+'T12:00');d.setDate(d.getDate()-7*(7-k));const w=fstr(d);return [w,stat(w).vol]}),vmx=Math.max(1,...sems.map(x=>x[1]));
+  const barras=`<svg viewBox="0 0 340 130" width="100%"><defs><linearGradient id="gB" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accL)"/><stop offset="1" stop-color="var(--acc)" stop-opacity=".5"/></linearGradient></defs>
+    ${sems.map(([w,v],k)=>{const h=Math.max(3,v/vmx*92),x=10+k*41;return `<rect x="${x}" y="${104-h}" width="28" height="${h}" rx="7" fill="${k===7?'url(#gB)':'var(--card2)'}" ${k===7?'':'stroke="var(--line)"'}/>${v?`<text x="${x+14}" y="${98-h}" text-anchor="middle" style="font-size:9px">${v>=1000?(v/1000).toFixed(1)+'t':v}</text>`:''}<text x="${x+14}" y="122" text-anchor="middle">${fmtF(w)}</text>`}).join('')}</svg>`;
+  // reparto muscular del mes
+  const rep={};db.registros.filter(r=>r.fecha.slice(0,7)===fstr(base).slice(0,7)).forEach(r=>{const g=grupoDe(r.ej);rep[g]=(rep[g]||0)+1});const rmx=Math.max(1,...Object.values(rep));
+  const e=S.chartEj,rs=e?regs(e):[];
+  return `<h1>Progreso</h1><div class="sub">Tu evolución en el gym</div>
+  <div class="card" style="background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 22%,var(--card)),var(--card))"><div class="mut" style="font-weight:600">Esta semana</div>
+   <div class="row" style="margin-top:10px;text-align:center"><div><div style="font-size:26px;font-weight:800">${a.dias}</div><div class="mut" style="font-size:12px">días</div></div>
+   <div><div style="font-size:26px;font-weight:800">${a.series}</div><div class="mut" style="font-size:12px">series</div></div>
+   <div><div style="font-size:26px;font-weight:800">${a.vol>=1000?(a.vol/1000).toFixed(1)+'t':a.vol}</div><div class="mut" style="font-size:12px">volumen ${chip(dv)}</div></div></div></div>
+  <div class="card"><div class="row"><button class="x" onclick="S.mesP--;render()">‹</button><b class="grow" style="text-align:center">${nombre}</b><button class="x" onclick="S.mesP=Math.min(0,S.mesP+1);render()" style="opacity:${S.mesP<0?1:.3}">›</button></div>
+   <div class="mut" style="text-align:center;font-size:12px;margin-top:2px">${diasMes} días entrenados</div>
+   <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:7px 5px;margin-top:12px">${'LMMJVSD'.split('').map(l=>`<div class="mut" style="text-align:center;font-size:11px">${l}</div>`).join('')}${celdas.join('')}</div>
+   <div style="display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;margin-top:12px">${Object.entries(GRUPOS).map(([g,c])=>`<span class="mut" style="font-size:12px"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:4px"></i>${g}</span>`).join('')}</div></div>
+  <div class="card"><div class="row"><h2 class="grow">Volumen semanal</h2><span class="mut" style="font-size:12px">kg × reps</span></div>${barras}</div>
+  ${Object.keys(rep).length?`<div class="card"><h2>Músculos trabajados este mes</h2>${Object.entries(rep).sort((p,q)=>q[1]-p[1]).map(([g,n])=>`<div style="margin-top:12px"><div class="row" style="font-size:14px"><span class="grow">${g}</span><b>${n}</b><span class="mut" style="font-size:12px">series</span></div>
+    <div class="bar" style="height:10px"><div style="width:${n/rmx*100}%;background:${GRUPOS[g]}"></div></div></div>`).join('')}</div>`:''}
+  ${ejs.length?`<div class="card"><h2>Por ejercicio</h2><div class="chips" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">${ejs.map((x,k)=>`<button class="${x===e?'on':''}" style="white-space:nowrap" onclick="S.chartEj=EJS_P[${k}];render()">${esc(x)}</button>`).join('')}</div>
+   <div class="row" style="margin:14px 0 4px;text-align:center"><div><b style="font-size:20px;color:var(--gold)">${record(e)}</b><div class="mut" style="font-size:12px">récord kg</div></div><div><b style="font-size:20px">${Math.round(Math.max(...rs.map(r=>r.peso*(1+r.reps/30))))}</b><div class="mut" style="font-size:12px">1RM estimado</div></div><div><b style="font-size:20px">${rs.length}</b><div class="mut" style="font-size:12px">series</div></div></div>
+   ${grafica(e)}</div>`:''}`;
 }
 
 function vAjustes(){
