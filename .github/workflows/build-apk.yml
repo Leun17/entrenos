@@ -20,6 +20,7 @@ jobs:
       - name: Preparar proyecto Android
         run: |
           npm install
+          echo "window.APP_VER=${{ github.run_number }};" > www/version.js
           npx cap add android
           cp -r android-extra/. android/
           python3 - <<'EOF'
@@ -76,6 +77,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
+          body: ${{ toJSON(github.event.head_commit.message) }}
           name: Entrenos v${{ github.run_number }}
           files: Entrenos.apk
           make_latest: true

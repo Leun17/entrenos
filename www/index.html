@@ -133,6 +133,7 @@ html[data-tema=claro] .tabs button.on{color:var(--acc)}
   <button data-t="coach" onclick="go('coach')"><i>✨</i>Coach</button>
   <button data-t="perfil" onclick="go('perfil')"><i id="tabAvatar">👤</i>Perfil</button>
 </nav>
+<script src="version.js"></script>
 <script src="ejercicios.js"></script>
 <script src="alimentos.js"></script>
 <script>
@@ -341,6 +342,7 @@ function vAjustes(){
   <div class="card"><div class="row"><div class="grow"><h2>🔒 Descanso en pantalla de bloqueo</h2><div class="mut">Notificación con temporizador que puedes iniciar sin desbloquear. Suena una alarma al terminar.</div></div>
   <button class="icon" style="width:54px;background:${db.notifDescanso!==false?'var(--acc2)':'var(--card2)'}" onclick="db.notifDescanso=db.notifDescanso===false;save();if(db.notifDescanso===false){RT&&RT.hide()}else{activarNotif()}render()">${db.notifDescanso!==false?'ON':'OFF'}</button></div>
   ${RT&&db.notifDescanso!==false?`<div id="rtEstado" class="mut" style="margin-top:10px">Revisando permisos…</div>`:''}</div>
+  ${tarjetaRecordatorios()}
   <div class="card"><div class="row"><div class="grow"><h2>🔊 Sonidos</h2><div class="mut">Sonidos al tomar agua, guardar series, récords y fin del descanso</div></div>
   <button class="icon" style="width:54px;background:${localStorage.getItem('sonidos')!=='off'?'var(--acc2)':'var(--card2)'}" onclick="localStorage.setItem('sonidos',localStorage.getItem('sonidos')==='off'?'on':'off');SFX.ok();render()">${localStorage.getItem('sonidos')!=='off'?'ON':'OFF'}</button></div></div>
   <div class="card"><div class="row"><div class="grow"><h2>💊 Registrar creatina</h2><div class="mut">Muestra el recordatorio diario en Nutrición y en el widget</div></div>
@@ -351,7 +353,7 @@ function vAjustes(){
   <div class="card"><h2>🤖 Coach IA</h2><div class="mut" style="margin:4px 0 10px">Funciona gratis sin configurar nada. Opcional: pega una key gratuita de Google Gemini (aistudio.google.com → Get API key) para respuestas más rápidas.</div>
   <input type="password" placeholder="Key de Gemini (opcional)" value="${esc(localStorage.getItem('gemKey')||'')}" onchange="localStorage.setItem('gemKey',this.value.trim());render()">
   <div class="mut" style="margin-top:8px">Usando: <b>${localStorage.getItem('gemKey')?'Google Gemini':'IA gratuita (Pollinations)'}</b></div></div>
-  <div class="mut" style="text-align:center">Entrenos v3</div>`;
+  <div class="card" style="text-align:center"><div class="mut">Entrenos <b style="color:var(--txt)">v${window.APP_VER||'prueba'}</b></div><button class="btn ghost" style="margin-top:10px" onclick="buscarActualizacion(true)">🔄 Buscar actualización</button></div>`;
 }
 
 // acciones
@@ -754,7 +756,7 @@ function limpiarDB(d){
   o.recetas=arr(d.recetas).filter(r=>r&&typeof r==='object').map((r,i)=>({id:num(r.id,0,1e15)||Date.now()+i,n:str(r.n,80)||'Receta',foto:fotoOK(r.foto),porciones:num(r.porciones,1,100)||1,ings:arr(r.ings).filter(Boolean).map(x=>({n:str(x.n),gr:num(x.gr,0,1e4),kcal:num(x.kcal,0,2e4),p:num(x.p,0,2e3),c:num(x.c,0,2e3),g:num(x.g,0,2e3),az:num(x.az,0,2e3)}))}));
   o.agua={};for(const [k,v] of Object.entries(d.agua||{}))if(fec(k))o.agua[k]=num(v,0,50);
   o.crea={};for(const [k,v] of Object.entries(d.crea||{}))if(fec(k)&&v)o.crea[k]=true;
-  o.descanso=[0,60,90,120,180].includes(d.descanso)?d.descanso:90;o.notifDescanso=d.notifDescanso!==false;o.miId=typeof d.miId==='string'?d.miId.replace(/[^a-z0-9]/gi,'').slice(0,12):undefined;o.dueloCon=typeof d.dueloCon==='string'?d.dueloCon.slice(0,12):undefined;o.compas=[];if(Array.isArray(d.compas))for(const c of d.compas.slice(0,20)){try{o.compas.push(leerCodigo('ENTRENOS:'+b64e(JSON.stringify({...c,v:1}))))}catch(e){}}if(d.usuario&&typeof d.usuario==='object')o.usuario={nombre:str(d.usuario.nombre,30),foto:fotoOK(d.usuario.foto)};if(d.logros&&typeof d.logros==='object'){o.logros={};for(const [k,v] of Object.entries(d.logros))if(/^[a-z0-9]+$/.test(k)&&/^\d{4}-\d{2}-\d{2}$/.test(v))o.logros[k]=v}o.hitosNut=Array.isArray(d.hitosNut)?d.hitosNut.filter(x=>typeof x==='string').slice(-200):[];o.creaOn=d.creaOn!==false;o.perfilOmitido=!!d.perfilOmitido;
+  o.descanso=[0,60,90,120,180].includes(d.descanso)?d.descanso:90;o.notifDescanso=d.notifDescanso!==false;if(d.recordatorios&&typeof d.recordatorios==='object'){const r=d.recordatorios,hh=x=>/^\d{2}:\d{2}$/.test(x)?x:undefined;o.recordatorios={agua:{on:!!(r.agua&&r.agua.on),cada:[1,2,3].includes(r.agua&&r.agua.cada)?r.agua.cada:2,de:num(r.agua&&r.agua.de,5,12)||9,a:num(r.agua&&r.agua.a,15,23)||21},crea:{on:!!(r.crea&&r.crea.on),h:hh(r.crea&&r.crea.h)||'09:00'},gym:{on:!!(r.gym&&r.gym.on),h:hh(r.gym&&r.gym.h)||'18:00',dias:arr(r.gym&&r.gym.dias).filter(x=>[1,2,3,4,5,6,7].includes(x))},comida:{on:!!(r.comida&&r.comida.on),h:hh(r.comida&&r.comida.h)||'21:00'}}}o.miId=typeof d.miId==='string'?d.miId.replace(/[^a-z0-9]/gi,'').slice(0,12):undefined;o.dueloCon=typeof d.dueloCon==='string'?d.dueloCon.slice(0,12):undefined;o.compas=[];if(Array.isArray(d.compas))for(const c of d.compas.slice(0,20)){try{o.compas.push(leerCodigo('ENTRENOS:'+b64e(JSON.stringify({...c,v:1}))))}catch(e){}}if(d.usuario&&typeof d.usuario==='object')o.usuario={nombre:str(d.usuario.nombre,30),foto:fotoOK(d.usuario.foto)};if(d.logros&&typeof d.logros==='object'){o.logros={};for(const [k,v] of Object.entries(d.logros))if(/^[a-z0-9]+$/.test(k)&&/^\d{4}-\d{2}-\d{2}$/.test(v))o.logros[k]=v}o.hitosNut=Array.isArray(d.hitosNut)?d.hitosNut.filter(x=>typeof x==='string').slice(-200):[];o.creaOn=d.creaOn!==false;o.perfilOmitido=!!d.perfilOmitido;
   const pf=d.perfil;if(pf&&typeof pf==='object')o.perfil={sexo:pf.sexo==='Mujer'?'Mujer':'Hombre',edad:num(pf.edad,10,100)||25,peso:num(pf.peso,20,400)||70,altura:num(pf.altura,100,250)||170,act:[0,1,2].includes(pf.act)?pf.act:0,dias:num(Math.round(pf.dias),0,7),obj:['mant','def','defi','reco','vol'].includes(pf.obj)?pf.obj:'mant'};
   return o;
 }
@@ -1068,8 +1070,47 @@ function ajustarTabs(){const t=document.querySelector('.tabs button[data-t=perfi
   if(hay&&t.dataset.t!=='duelo'){t.dataset.t='duelo';t.setAttribute('onclick',"go('duelo')");t.innerHTML='<i>⚔️</i>Duelo'}
   else if(!hay&&t.dataset.t!=='perfil'){t.dataset.t='perfil';t.setAttribute('onclick',"go('perfil')");t.innerHTML='<i id="tabAvatar">👤</i>Perfil'}}
 
+// ===== Aviso de actualización =====
+async function buscarActualizacion(manual){const mi=+(window.APP_VER||0);if(!mi&&!manual)return;
+  if(!manual&&Date.now()-(+localStorage.getItem('upd_chk')||0)<6*3600e3)return;localStorage.setItem('upd_chk',Date.now());
+  try{const r=await fetch('https://api.github.com/repos/Leun17/entrenos/releases/latest',{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw 0;const j=await r.json();
+    const v=+String(j.tag_name||'').replace(/\D/g,'');const a=(j.assets||[]).find(x=>/\.apk$/.test(x.name));
+    if(!(v>mi)||!a){if(manual)aviso(mi?'✓ Tienes la versión más nueva (v'+mi+')':'Versión de prueba');return}
+    if(!manual&&localStorage.getItem('upd_omit')==String(v))return;
+    const notas=String(j.body||'').split('\n').filter(l=>l.trim()&&!/^Co-Authored|^Claude-Session/i.test(l)).slice(0,8);
+    $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)cerrar()"><div class="sheet"><div style="text-align:center"><div style="font-size:48px">🚀</div><h2 style="font-size:21px;margin:6px 0">¡Hay versión nueva!</h2><div class="mut">v${mi} → <b style="color:var(--acc2)">v${v}</b> · ${(a.size/1048576).toFixed(1)} MB</div></div>
+      ${notas.length?`<div class="card" style="margin-top:14px;background:var(--card2)"><b style="font-size:14px">Novedades</b>${notas.map(n=>`<div class="mut" style="font-size:13px;margin-top:6px">• ${esc(n.replace(/^[-*•]\s*/,''))}</div>`).join('')}</div>`:''}
+      <button class="btn green" style="margin-top:14px" onclick="descargarApk('${esc(a.browser_download_url)}')">⬇️ Descargar e instalar</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="localStorage.setItem('upd_omit','${v}');cerrar()">Ahora no</button>
+      <div class="mut" style="font-size:12px;text-align:center;margin-top:10px">Tus datos se conservan al instalar encima.</div></div></div>`}catch(e){if(manual)aviso('No se pudo revisar (¿sin internet?)')}}
+function descargarApk(u){cerrar();if(RT&&RT.abrirUrl)RT.abrirUrl({url:u}).catch(()=>window.open(u,'_blank'));else window.open(u,'_blank');aviso('⬇️ Al terminar la descarga, ábrela e instala')}
+// ===== Recordatorios =====
+const LN=(()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;return (C.Plugins&&C.Plugins.LocalNotifications)||C.registerPlugin('LocalNotifications')})();
+const REC_DEF={agua:{on:false,cada:2,de:9,a:21},crea:{on:false,h:'09:00'},gym:{on:false,h:'18:00',dias:[2,3,4,5,6]},comida:{on:false,h:'21:00'}};
+const recCfg=()=>{const r=db.recordatorios||{};const o={};for(const k in REC_DEF)o[k]={...REC_DEF[k],...(r[k]||{})};return o};
+const hm=t=>{const [h,m]=String(t).split(':').map(Number);return {hour:h||0,minute:m||0}};
+async function reprogramar(){if(!LN)return;try{
+  const pend=await LN.getPending();if(pend.notifications.length)await LN.cancel({notifications:pend.notifications.filter(n=>n.id>=1000&&n.id<2000).map(n=>({id:n.id}))});
+  const c=recCfg(),ns=[],base={channelId:'recordatorios',smallIcon:'ic_stat_name'};delete base.smallIcon;
+  if(c.agua.on)for(let h=c.agua.de,i=0;h<=c.agua.a&&i<20;h+=c.agua.cada,i++)ns.push({...base,id:1000+i,title:'💧 Hora de tomar agua',body:'Un vaso más y vas por tu meta del día',schedule:{on:{hour:h,minute:0},allowWhileIdle:true}});
+  if(c.crea.on)ns.push({...base,id:1100,title:'💊 ¿Ya tomaste tu creatina?',body:'3–5 g y sigue tu racha 🔥',schedule:{on:hm(c.crea.h),allowWhileIdle:true}});
+  if(c.gym.on)c.gym.dias.forEach(d=>ns.push({...base,id:1200+d,title:'🏋️ ¡Hoy toca entrenar!',body:'Tu racha de gym te espera 💪',schedule:{on:{weekday:d,...hm(c.gym.h)},allowWhileIdle:true}}));
+  if(c.comida.on)ns.push({...base,id:1300,title:'🍽️ ¿Registraste tus comidas?',body:'Anota lo de hoy para no perder tu racha de nutrición',schedule:{on:hm(c.comida.h),allowWhileIdle:true}});
+  if(ns.length){await LN.createChannel({id:'recordatorios',name:'Recordatorios',importance:4,visibility:1,vibration:true});const p=await LN.requestPermissions();if(p.display!=='granted'){aviso('⚠️ Activa las notificaciones para los recordatorios');return}await LN.schedule({notifications:ns})}
+}catch(e){aviso('No se pudieron programar: '+(e.message||e))}}
+function setRec(k,campo,v){db.recordatorios=db.recordatorios||{};db.recordatorios[k]={...recCfg()[k],[campo]:v};save();reprogramar();render()}
+function tarjetaRecordatorios(){const c=recCfg(),sw=(k)=>`<button class="icon" style="width:54px;background:${c[k].on?'var(--acc2)':'var(--card2)'}" onclick="setRec('${k}','on',${!c[k].on})">${c[k].on?'ON':'OFF'}</button>`,
+  hora=(k,campo,v)=>`<input type="time" value="${v}" style="width:auto;padding:8px 10px" onchange="setRec('${k}','${campo}',this.value)">`,fila=(e,t,d,k,extra)=>`<div style="padding:12px 0;border-top:1px solid var(--line)"><div class="row"><div class="grow"><b>${e} ${t}</b><div class="mut" style="font-size:12px">${d}</div></div>${sw(k)}</div>${c[k].on&&extra?`<div style="margin-top:10px">${extra}</div>`:''}</div>`;
+  return `<div class="card"><h2>🔔 Recordatorios</h2><div class="mut" style="font-size:13px;margin-bottom:6px">Notificaciones en tu celular, aunque la app esté cerrada</div>
+  ${fila('💧','Tomar agua',`Cada ${c.agua.cada} h de ${c.agua.de}:00 a ${c.agua.a}:00`,'agua',`<div class="row" style="gap:8px;flex-wrap:wrap"><span class="mut">Cada</span>${[1,2,3].map(n=>`<button class="pill" style="flex:0 0 auto;padding:7px 12px;${c.agua.cada===n?'background:var(--acc)':''}" onclick="setRec('agua','cada',${n})">${n} h</button>`).join('')}<span class="mut">de</span><select style="background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:7px" onchange="setRec('agua','de',+this.value)">${[6,7,8,9,10].map(h=>`<option ${c.agua.de===h?'selected':''}>${h}</option>`).join('')}</select><span class="mut">a</span><select style="background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:7px" onchange="setRec('agua','a',+this.value)">${[18,19,20,21,22].map(h=>`<option ${c.agua.a===h?'selected':''}>${h}</option>`).join('')}</select></div>`)}
+  ${fila('💊','Creatina',`Todos los días a las ${c.crea.h}`,'crea',hora('crea','h',c.crea.h))}
+  ${fila('🏋️','Entrenar',`${c.gym.dias.length} días a la semana a las ${c.gym.h}`,'gym',`<div class="chips" style="margin:0 0 10px">${[[2,'L'],[3,'M'],[4,'M'],[5,'J'],[6,'V'],[7,'S'],[1,'D']].map(([d,l])=>`<button class="${c.gym.dias.includes(d)?'on':''}" style="min-width:38px" onclick="setRec('gym','dias',${c.gym.dias.includes(d)?JSON.stringify(c.gym.dias.filter(x=>x!==d)):JSON.stringify([...c.gym.dias,d])})">${l}</button>`).join('')}</div>${hora('gym','h',c.gym.h)}`)}
+  ${fila('🍽️','Registrar comidas',`Todos los días a las ${c.comida.h}`,'comida',hora('comida','h',c.comida.h))}
+  ${LN?'':'<div class="mut" style="font-size:12px;margin-top:8px">Los recordatorios funcionan en la app instalada.</div>'}</div>`}
+
 revisarLogros();
 render();
+setTimeout(()=>buscarActualizacion(false),2500);
 </script>
 </body>
 </html>

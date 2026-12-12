@@ -72,6 +72,19 @@ public class RestTimer extends Plugin {
     }
 
     @PluginMethod
+    public void abrirUrl(PluginCall call) {
+        String u = call.getString("url", "");
+        if (u.startsWith("https://github.com/Leun17/entrenos/")) {
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i);
+            } catch (Exception ignored) {}
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
     public void felicitar(PluginCall call) {
         RestReceiver.felicitar(getContext(), call.getString("titulo", "¡Racha!"), call.getString("texto", ""));
         call.resolve();
