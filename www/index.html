@@ -359,8 +359,6 @@ function vAjustes(){
   ${RT&&db.notifDescanso!==false?`<div id="rtEstado" class="mut" style="margin-top:10px">Revisando permisos…</div>`:''}</div>
   <div class="card"><div class="row"><div class="grow"><h2>⚖️ Unidades de peso</h2><div class="mut" style="font-size:12px">Para tus series y la calculadora de discos</div></div>
    <div class="chips" style="margin:0">${['kg','lb'].map(u=>`<button class="${UN()===u?'on':''}" onclick="localStorage.setItem('unidad','${u}');S.peso=null;render()">${u}</button>`).join('')}</div></div></div>
-  <div class="card"><h2>❤️ Health Connect</h2><div class="mut" style="font-size:13px;margin:4px 0 10px">Lee tus pasos y calorías activas de tu reloj o de la app de salud de tu celular (Google Fit, Samsung Health, Mi Fitness…)</div>
-   ${db.salud&&db.salud.on?`<div class="row"><span class="grow">✅ Conectado</span><span class="mut">Meta de pasos</span><input type="number" inputmode="numeric" value="${db.salud.metaPasos||8000}" style="width:90px" onchange="db.salud.metaPasos=Math.max(1000,Math.min(50000,+this.value||8000));save()"></div><button class="btn ghost" style="margin-top:10px" onclick="leerSalud(true).then(()=>aviso('✓ Actualizado'))">🔄 Actualizar ahora</button>`:`<button class="btn" onclick="conectarSalud()">Conectar Health Connect</button>`}</div>
   ${tarjetaRecordatorios()}
   <div class="card"><div class="row"><div class="grow"><h2>🔊 Sonidos</h2><div class="mut">Sonidos al tomar agua, guardar series, récords y fin del descanso</div></div>
   <button class="icon" style="width:54px;background:${localStorage.getItem('sonidos')!=='off'?'var(--acc2)':'var(--card2)'}" onclick="localStorage.setItem('sonidos',localStorage.getItem('sonidos')==='off'?'on':'off');SFX.ok();render()">${localStorage.getItem('sonidos')!=='off'?'ON':'OFF'}</button></div></div>
@@ -584,7 +582,7 @@ function vNutricion(){
     <div class="bar" style="height:5px;margin:8px 0 2px"><div style="width:${Math.min(100,kc/Math.max(1,mk)*100)}%;background:${kc>mk*1.15?'var(--warn)':'var(--acc)'}"></div></div>
     ${it.map(c=>`<div class="set"><div class="grow"><b>${esc(c.n)}</b><div class="mut">${esc(c.cant)} · ${Math.round(c.kcal)} kcal · P ${Math.round(c.p)} g</div></div><button class="x" onclick="db.comidas.splice(${c.k},1);save();render()">✕</button></div>`).join('')}</div>`}).join('')}
   <div style="text-align:right;margin:-4px 4px 10px"><button class="x" style="font-size:12px" onclick="editarReparto()">⚙️ Reparto por comida</button></div>
-  ${tarjetaAgua()}${tarjetaSalud()}
+  ${tarjetaAgua()}
   <div class="card"><div class="row"><h2 class="grow">⚖️ Peso corporal</h2><b>${db.perfil.peso} kg</b></div>
    <div class="row" style="margin-top:10px"><input id="pesoHoy" type="number" inputmode="decimal" step="0.1" placeholder="Peso de hoy (kg)"><button class="icon" style="background:var(--acc)" onclick="const v=+$('#pesoHoy').value;if(v>0){regPeso(v);render()}">✓</button></div>
    ${pz.length>1?`<div class="mut" style="margin-top:10px">${pz.map(x=>`${fmtF(x.fecha)}: <b style="color:var(--txt)">${x.kg}</b>`).join(' · ')}</div><div class="mut" style="margin-top:6px">Cambio: ${(pz[pz.length-1].kg-pz[0].kg>0?'+':'')+Math.round((pz[pz.length-1].kg-pz[0].kg)*10)/10} kg</div>`:'<div class="mut" style="margin-top:8px">Pésate 1 vez por semana en ayunas para ver tu tendencia</div>'}${graficaPeso()}</div>
@@ -836,7 +834,7 @@ window.syncWidget=()=>{if(!WB)return;clearTimeout(_wt);_wt=setTimeout(async()=>{
   const t=totDia(),m=db.perfil?metas():{kcal:2000,p:0,c:0,g:0};
   try{await WB.update({data:{fecha:hoy(),kcal:Math.round(t.kcal),meta:m.kcal,p:t.p,pm:m.p,c:t.c,cm:m.c,g:t.g,gm:m.g,agua:db.agua[hoy()]||0,aguaMeta:metaAgua(),crea:!!db.crea[hoy()],creaOn:!!db.creaOn,widgetMod:false,...(()=>{try{const sg=sugerenciaRutina(estadoMusculos());return {rn:rachaNut(),rg:rachaGym(),rutId:sg?sg.r.id:0,rutNom:sg?sg.r.nombre:'',rutPct:sg?sg.p:0}}catch(e){return {}}})()}})}catch(e){}
 },400)};
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){leerSalud();if(await leerWidget())render();syncWidget()}});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){if(await leerWidget())render();syncWidget()}});
 try{db=limpiarDB(db);localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
 leerWidget().then(ch=>{if(ch)render();syncWidget()});
 // ===== Temas =====
@@ -1411,16 +1409,6 @@ function graficaPeso(){const ps=db.pesos.slice(-30);if(ps.length<2)return '';con
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="margin-top:10px">${m?`<line x1="10" x2="${W-10}" y1="${Y(m.kg)}" y2="${Y(m.kg)}" stroke="var(--acc2)" stroke-dasharray="4 4"/><text x="${W-10}" y="${Y(m.kg)-4}" text-anchor="end" style="font-size:10px;fill:var(--acc2)">meta ${m.kg}</text>`:''}
    ${ps.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.kg)}" r="2.5" fill="var(--mut)" opacity=".6"/>`).join('')}<path d="${curva(tr.map((v,i)=>[X(i),Y(v)]))}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/>
    <text x="10" y="${H-4}" style="font-size:10px">${fmtF(ps[0].fecha)}</text><text x="${W-10}" y="${H-4}" text-anchor="end" style="font-size:10px">${fmtF(ps[ps.length-1].fecha)}</text></svg><div class="mut" style="font-size:11px;text-align:center">Puntos: pesajes · Línea: tendencia (sin altibajos de agua)</div>`}
-// ---- 14 · Health Connect ----
-const HC=(()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;return (C.Plugins&&C.Plugins.HealthPlugin)||C.registerPlugin('HealthPlugin')})();
-async function conectarSalud(){if(!HC){aviso('Health Connect funciona en la app instalada');return}try{const {available}=await HC.isHealthAvailable();if(!available){aviso('Instala "Health Connect" de Google Play');RT&&RT.abrirUrl&&0;return}
-  await HC.requestHealthPermissions({permissions:['READ_STEPS','READ_ACTIVE_CALORIES']});db.salud={...(db.salud||{}),on:true};save();await leerSalud(true)}catch(e){aviso('No se pudo conectar: '+(e.message||e))}}
-async function leerSalud(forzar){if(!HC||!(db.salud&&db.salud.on))return;const k='hc_'+hoy();if(!forzar&&Date.now()-(+sessionStorage.getItem(k)||0)<10*6e4)return;sessionStorage.setItem(k,Date.now());
-  try{const ini=new Date();ini.setHours(0,0,0,0);const q=t=>HC.queryAggregated({startDate:ini.toISOString(),endDate:new Date().toISOString(),dataType:t,bucket:'day'}).then(r=>Math.round((r.aggregatedData||[]).reduce((a,x)=>a+x.value,0))).catch(()=>0);
-    const [pasos,kcal]=await Promise.all([q('steps'),q('active-calories')]);db.salud={...db.salud,[hoy()]:{pasos,kcal}};localStorage.setItem(KEY,JSON.stringify(db));if(S.view==='nutricion')render()}catch(e){}}
-function tarjetaSalud(){const s=db.salud;if(!s||!s.on)return '';const d=s[hoy()]||{pasos:0,kcal:0},meta=s.metaPasos||8000;
-  return `<div class="card" style="display:flex;align-items:center;gap:14px"><div style="font-size:30px">👟</div><div class="grow"><div class="row"><b class="grow">${d.pasos.toLocaleString('es-MX')} pasos</b><span class="mut" style="font-size:13px">🔥 ${d.kcal} kcal activas</span></div>
-   <div class="bar" style="height:8px"><div style="width:${Math.min(100,d.pasos/meta*100)}%;background:linear-gradient(90deg,var(--acc2),var(--water))"></div></div><div class="mut" style="font-size:11px;margin-top:4px">Meta ${meta.toLocaleString('es-MX')} · de Health Connect${s.sumar?' · sumadas a tu meta':''}</div></div></div>`}
 // ---- 20 / 21 · Coach: guardar rutina y voz ----
 function extraerRutina(t){const m=String(t).match(/```rutina\s*([\s\S]*?)```/);if(!m)return null;try{const o=JSON.parse(m[1]);const rs=(Array.isArray(o)?o:[o]).filter(r=>r&&r.nombre&&Array.isArray(r.ejercicios)).slice(0,7).map(r=>({nombre:String(r.nombre).slice(0,50),ejercicios:r.ejercicios.map(x=>String(x).slice(0,80)).filter(Boolean).slice(0,15)}));return rs.length?rs:null}catch{return null}}
 function guardarRutinaCoach(i){const rs=extraerRutina(chat[i].content);if(!rs)return;let id=Date.now();rs.forEach(r=>db.rutinas.push({id:id++,nombre:r.nombre,emoji:'🔥',ejercicios:r.ejercicios}));chat[i].guardada=true;localStorage.setItem('chat',JSON.stringify(chat));save();SFX.record();aviso('✓ '+rs.length+' rutina'+(rs.length>1?'s':'')+' guardada'+(rs.length>1?'s':''));render()}
@@ -1439,7 +1427,7 @@ function abrirEnlace(url){const m=String(url||'').match(/^entrenos:\/\/([a-z]+)\
   App.addListener('appUrlOpen',e=>setTimeout(()=>abrirEnlace(e.url),150));App.getLaunchUrl&&App.getLaunchUrl().then(r=>r&&r.url&&setTimeout(()=>abrirEnlace(r.url),400)).catch(()=>{})})();
 
 revisarLogros();
-render();barraSesion();setTimeout(()=>leerSalud(),1500);
+render();barraSesion();
 setTimeout(()=>buscarActualizacion(false),2500);
 </script>
 </body>

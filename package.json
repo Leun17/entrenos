@@ -11,8 +11,7 @@
     "@capacitor/app": "^7.1.0",
     "@pantrist/capacitor-plugin-ml-kit-text-recognition": "7.0.0",
     "@capacitor-community/speech-recognition": "7.0.1",
-    "@capacitor/local-notifications": "7.0.7",
-    "capacitor-health": "7.0.0"
+    "@capacitor/local-notifications": "7.0.7"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
