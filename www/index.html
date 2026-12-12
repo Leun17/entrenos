@@ -49,6 +49,12 @@ input:focus{border-color:var(--acc)}
 .tabs button{flex:1;background:none;padding:10px 0;border-radius:16px;color:var(--mut);font-size:11px;font-weight:600}
 .tabs button i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
 .tabs button.on{background:var(--card2);color:var(--txt)}
+.tabs{overflow:visible}
+.tabs button.centro{flex:0 0 72px;margin-top:-26px;padding:0;background:none!important;color:var(--mut)}
+.tabs button.centro i{width:62px;height:62px;margin:0 auto 3px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,var(--acc),var(--accL));box-shadow:0 8px 22px color-mix(in srgb,var(--acc) 45%,transparent);border:4px solid var(--bg)}
+.tabs button.centro.on{color:var(--txt)}
+.topbtn{position:absolute;top:0;right:0;width:42px;height:42px;border-radius:14px;background:var(--card2);display:grid;place-items:center;font-size:19px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 110px);transform:translateX(-50%);background:var(--card2);color:var(--txt);border:1px solid var(--line);padding:10px 18px;border-radius:99px;font-size:14px;z-index:20;animation:in .2s;white-space:nowrap}
 .timer{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);background:linear-gradient(135deg,var(--acc),var(--accL));border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:6;box-shadow:0 10px 30px #0008}
 .timer b{font-size:26px;font-variant-numeric:tabular-nums}.timer button{background:#ffffff26;border-radius:12px;padding:8px 12px;font-weight:700}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -100,11 +106,11 @@ html[data-tema=claro] .tabs button.on{color:var(--acc)}
 <div id="timer"></div>
 <div id="modal"></div>
 <nav class="tabs">
-  <button data-t="inicio" onclick="go('inicio')"><i>🏠</i>Inicio</button>
-  <button data-t="progreso" onclick="go('progreso')"><i>📈</i>Progreso</button>
   <button data-t="nutricion" onclick="go('nutricion')"><i>🥗</i>Nutrición</button>
-  <button data-t="coach" onclick="go('coach')"><i>🤖</i>Coach</button>
-  <button data-t="ajustes" onclick="go('ajustes')"><i>⚙️</i>Ajustes</button>
+  <button data-t="progreso" onclick="go('progreso')"><i>📈</i>Progreso</button>
+  <button data-t="inicio" class="centro" onclick="go('inicio')"><i>🏠</i>Inicio</button>
+  <button data-t="coach" onclick="go('coach')"><i>✨</i>Coach</button>
+  <button data-t="perfil" onclick="go('perfil')"><i>👤</i>Perfil</button>
 </nav>
 <script src="ejercicios.js"></script>
 <script src="alimentos.js"></script>
@@ -134,7 +140,7 @@ const hechoHoy=ej=>db.registros.some(r=>r.ej===ej&&r.fecha===hoy());
 function go(v,extra={}){S={...S,view:v,...extra};window.scrollTo(0,0);render()}
 
 function render(){
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='nutricion'&&S.view==='perfil')));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='perfil'&&S.view==='ajustes')));
   $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,coach:vCoach,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil})[S.view]();
   if(S.view==='coach'){const c=$('#chat');if(c)window.scrollTo(0,document.body.scrollHeight)}
 }
@@ -144,7 +150,7 @@ function vInicio(){
   const dias=new Set(db.registros.map(r=>r.fecha));
   const semana=[...dias].filter(f=>(Date.now()-new Date(f))/864e5<7).length;
   const h=new Date().getHours();
-  let o=`<h1>${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} 👋</h1><div class="sub">¿Qué toca entrenar hoy?</div>
+  let o=`<div style="position:relative;padding-right:50px"><button class="topbtn" onclick="go('ajustes',{volver:'inicio'})" aria-label="Ajustes">⚙️</button><h1>${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} 👋</h1><div class="sub">¿Qué toca entrenar hoy?</div></div>
   <div class="stats"><div class="stat"><b>${semana}</b><span>días esta semana</span></div>
   <div class="stat"><b>${dias.size}</b><span>entrenos totales</span></div>
   <div class="stat"><b>${db.registros.length}</b><span>series</span></div></div>`;
@@ -241,7 +247,7 @@ function vProgreso(){
 }
 
 function vAjustes(){
-  return `<h1>Ajustes</h1><div class="sub">Tus datos se guardan solo en este celular</div>
+  return `<button class="back" onclick="go(S.volver||'inicio')">‹ ${S.volver==='perfil'?'Perfil':'Inicio'}</button><h1>Ajustes</h1><div class="sub">Tus datos se guardan solo en este celular</div>
   <div class="card"><h2>🎨 Tema</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">${TEMAS.map(([k,nm,bg,cd,ac,a2])=>`<button onclick="ponerTema('${k}')" style="background:${bg};border:2px solid ${(localStorage.getItem('tema')||'oscuro')===k?ac:'transparent'};border-radius:18px;padding:12px;text-align:left">
     <div style="background:${cd};border-radius:10px;padding:8px;display:flex;gap:6px;align-items:center"><span style="width:18px;height:18px;border-radius:50%;background:${ac}"></span><span style="width:18px;height:18px;border-radius:50%;background:${a2}"></span><span style="flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,${ac},${a2})"></span></div>
     <div style="color:${k==='claro'?'#171a23':'#eef1f7'};font-weight:700;font-size:14px;margin-top:8px">${nm}</div></button>`).join('')}</div></div>
@@ -414,7 +420,7 @@ function vPerfil(){
   const prim=!db.perfil,m=metas(P);
   const num=(k,l,st,u)=>`<div class="stepper"><div class="lbl">${l}</div><input class="val" style="font-size:30px" type="number" inputmode="decimal" value="${P[k]}" onchange="P.${k}=+this.value;render()"><div class="mut" style="margin:-2px 0 6px">${u}</div>
     <div class="ctr"><button onclick="P.${k}=Math.max(1,Math.round((P.${k}-${st})*10)/10);render()">−</button><button onclick="P.${k}=Math.round((P.${k}+${st})*10)/10;render()">+</button></div></div>`;
-  return `${prim?'':`<button class="back" onclick="P=null;go('nutricion')">‹ Nutrición</button>`}
+  return `${prim?'':`<button class="topbtn" style="position:fixed;top:calc(env(safe-area-inset-top) + 16px);right:16px;z-index:3" onclick="P=null;go('ajustes',{volver:'perfil'})" aria-label="Ajustes">⚙️</button>`}
   <h1>${prim?'¡Bienvenido! 👋':'Tu perfil'}</h1><div class="sub">${prim?'Cuéntame de ti para calcular cuántas calorías necesitas al día':'Actualiza tus datos y tu objetivo'}</div>
   <div class="card"><h2>Sexo</h2><div class="chips">${['Hombre','Mujer'].map(x=>`<button class="${P.sexo===x?'on':''}" onclick="P.sexo='${x}';render()">${x==='Hombre'?'♂️':'♀️'} ${x}</button>`).join('')}</div>
   <div class="row" style="gap:8px;margin-top:14px">${num('edad','Edad',1,'años')}${num('peso','Peso',0.5,'kg')}${num('altura','Estatura',1,'cm')}</div></div>
@@ -428,7 +434,7 @@ function vPerfil(){
   <button class="btn" onclick="guardarPerfil()">${prim?'Empezar 🚀':'Guardar'}</button>
   ${prim?`<button class="btn ghost" style="margin-top:10px" onclick="db.perfilOmitido=true;save();P=null;go('inicio')">Ahora no</button>`:''}`;
 }
-function guardarPerfil(){const nuevo=!db.perfil;if(!db.perfil||db.perfil.peso!==P.peso)regPeso(P.peso);db.perfil={...P};P=null;save();go(nuevo&&S.desde==='inicio'?'inicio':'nutricion')}
+function guardarPerfil(){const nuevo=!db.perfil;if(!db.perfil||db.perfil.peso!==P.peso)regPeso(P.peso);db.perfil={...P};P=null;save();if(nuevo)go(S.desde==='inicio'?'inicio':'nutricion');else{render();aviso('✓ Perfil guardado')}}
 function regPeso(kg){if(!(+kg>20&&+kg<400))return alert('Peso no válido');db.pesos=db.pesos.filter(x=>x.fecha!==hoy());db.pesos.push({fecha:hoy(),kg:+kg});if(db.perfil)db.perfil.peso=+kg;save()}
 function totDia(f=hoy()){return db.comidas.filter(c=>c.fecha===f).reduce((t,c)=>({kcal:t.kcal+c.kcal,p:t.p+c.p,c:t.c+c.c,g:t.g+c.g}),{kcal:0,p:0,c:0,g:0})}
 function vNutricion(){
@@ -698,6 +704,7 @@ const _go0=go;go=function(v,extra){const antes=S.view;_go0(v,extra);if(RT&&(v===
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sincronizarRT();if(S.view==='ajustes')estadoRT()}});
 sincronizarRT();
 // ===== Botón "atrás" de Android =====
+function aviso(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1900)}
 function atras(){
   const m=document.querySelector('#modal .modal');
   if(m){
@@ -711,15 +718,16 @@ function atras(){
     else if(A.verRec){A.verRec=false}
     else{cerrar();return true}
     pintarAli();return true}
-  const padre={ejercicio:'rutina',rutina:'inicio',cardio:'inicio',perfil:db.perfil?'nutricion':null}[S.view];
+  const padre={ejercicio:'rutina',rutina:'inicio',cardio:'inicio',ajustes:S.volver||'inicio'}[S.view];
   if(S.view==='ejercicio')S.peso=null;
   if(padre){go(padre);return true}
-  if(S.view!=='inicio'){go('inicio');return true}
-  return false;
+  if(!db.perfil&&S.view==='perfil'&&S.desde==='inicio')return false;
+  if(Date.now()-(window._atras||0)<2000)return false;
+  window._atras=Date.now();aviso('Presiona atrás otra vez para salir');return true;
 }
 (()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
   const App=(C.Plugins&&C.Plugins.App)||C.registerPlugin('App');
-  App.addListener('backButton',()=>{if(!atras())App.minimizeApp()});})();
+  App.addListener('backButton',()=>{if(!atras())App.exitApp()});})();
 render();
 </script>
 </body>
