@@ -679,6 +679,29 @@ const _render0=render;render=function(){_render0();if(S.view==='ajustes')estadoR
 const _go0=go;go=function(v,extra){const antes=S.view;_go0(v,extra);if(RT&&(v==='rutina'||v==='ejercicio')&&antes!=='rutina'&&antes!=='ejercicio')activarNotif()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sincronizarRT();if(S.view==='ajustes')estadoRT()}});
 sincronizarRT();
+// ===== Botón "atrás" de Android =====
+function atras(){
+  const m=document.querySelector('#modal .modal');
+  if(m){
+    if(!m.dataset.ali){cerrar();return true}
+    if(A.cargando)return true;
+    if(A.manual){A.manual=null}
+    else if(A.recSel){A.recSel=null}
+    else if(A.rec&&A.buscIng){if(A.sel)A.sel=null;else A.buscIng=false}
+    else if(A.rec){A.rec=null}
+    else if(A.sel){A.sel=null}
+    else if(A.verRec){A.verRec=false}
+    else{cerrar();return true}
+    pintarAli();return true}
+  const padre={ejercicio:'rutina',rutina:'inicio',cardio:'inicio',perfil:db.perfil?'nutricion':null}[S.view];
+  if(S.view==='ejercicio')S.peso=null;
+  if(padre){go(padre);return true}
+  if(S.view!=='inicio'){go('inicio');return true}
+  return false;
+}
+(()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
+  const App=(C.Plugins&&C.Plugins.App)||C.registerPlugin('App');
+  App.addListener('backButton',()=>{if(!atras())App.minimizeApp()});})();
 render();
 </script>
 </body>
