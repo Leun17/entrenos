@@ -240,6 +240,7 @@ function vEjercicio(){
       <div class="stepper"><div class="lbl">Reps</div><input class="val" type="number" inputmode="numeric" value="${S.reps}" onchange="S.reps=+this.value">
         <div class="ctr"><button onclick="paso('reps',-1)">−</button><button onclick="paso('reps',1)">+</button></div></div>
     </div>
+    <button class="pill" style="width:100%;margin-top:12px" onclick="dictarSerie()">🎙️ Dictar peso y repeticiones</button>
     <button class="btn green" style="margin-top:14px" onclick="addSerie()">✓ Guardar serie ${hoyS.length+1}</button>
     ${db.descanso?`<button class="btn ghost" style="margin-top:10px" onclick="iniciarTimer(db.descanso);vib(20);SFX.inicio()">⏱️ Iniciar descanso · ${Math.floor(db.descanso/60)}:${String(db.descanso%60).padStart(2,'0')}</button>`:''}
   </div>
@@ -535,6 +536,7 @@ function abrirAli(cm){A={comida:cm,sel:null,q:'',modo:'por',cant:1};pintarAli()}
 function pintarAli(){
   let h;
   if(A.cargando){h=`<div class="empty"><div>🔎</div>Buscando producto ${esc(A.cargando)}…</div>`}
+  else if(A.voz){h=vistaVoz()}
   else if(A.manual){h=formManual()}
   else if(A.recSel){h=usarReceta()}
   else if(A.rec&&!A.buscIng){h=editorReceta()}
@@ -546,7 +548,8 @@ function pintarAli(){
     window.ALI_RES=res;
     h=`${A.buscIng?`<button class="back" onclick="A.buscIng=false;pintarAli()">‹ Receta</button><h2>Agregar ingrediente</h2>`:`<div class="row"><h2 class="grow">Agregar a ${A.comida}</h2><button style="background:none;color:var(--mut);font-size:13px;padding:4px" onclick="A.manual={n:'',kcal:'',p:'',c:'',g:'',pg:''};pintarAli()">✍️ manual</button></div>`}
     ${A.buscIng?'':`<div class="row" style="margin-top:12px"><button class="btn" style="padding:12px" onclick="escanear()">📷 Escanear</button><button class="btn" style="padding:12px;background:linear-gradient(135deg,#ff8a4c,#ffc542);box-shadow:0 8px 24px #ff8a4c40" onclick="A.verRec=true;pintarAli()">🍲 Recetas</button></div>
-    <div class="row" style="gap:8px;margin-top:8px"><button class="pill" onclick="const c=prompt('Escribe los números del código de barras:');if(c)buscarCodigo(c.replace(/\\D/g,''))">⌨️ Teclear código</button><button class="pill" onclick="A.manual={n:'',kcal:'',p:'',c:'',g:'',pg:''};leerTabla()">📸 Tabla nutrimental</button></div>`}
+    <div class="row" style="gap:8px;margin-top:8px"><button class="pill" onclick="const c=prompt('Escribe los números del código de barras:');if(c)buscarCodigo(c.replace(/\\D/g,''))">⌨️ Teclear código</button><button class="pill" onclick="A.manual={n:'',kcal:'',p:'',c:'',g:'',pg:''};leerTabla()">📸 Tabla nutrimental</button></div>
+    <button class="pill" style="width:100%;margin-top:8px;padding:13px" onclick="dictarComida()">🎙️ Decir lo que comí</button>`}
     <input id="qa" style="margin-top:12px" placeholder="Buscar alimento… (ej. tomate, pollo, tortilla)" autocomplete="off" value="${esc(A.q)}" oninput="A.q=this.value;pintarAli();const i=$('#qa');i.focus();i.setSelectionRange(99,99)">
     ${!ws.length&&res.length?'<div class="mut" style="margin-top:12px">Recientes</div>':''}
     ${res.map((a,i)=>`<div class="ex" style="padding:11px 14px" onclick="A.sel=ALI_RES[${i}];A.modo='por';A.cant=1;pintarAli()"><div class="grow"><div>${a.codigo?'📦 ':''}${esc(a.n)}${a.marca?` <span class="mut">· ${esc(a.marca)}</span>`:''}</div><div class="mut">${a.kcal} kcal por 100 g · 1 ${esc(a.por)} = ${a.pg} g</div></div><span style="color:var(--acc)">›</span></div>`).join('')}
@@ -783,7 +786,8 @@ function atras(){
   if(m){
     if(!m.dataset.ali){cerrar();return true}
     if(A.cargando)return true;
-    if(A.manual){A.manual=null}
+    if(A.voz){A.voz=null}
+    else if(A.manual){A.manual=null}
     else if(A.recSel){A.recSel=null}
     else if(A.rec&&A.buscIng){if(A.sel)A.sel=null;else A.buscIng=false}
     else if(A.rec){A.rec=null}
@@ -835,6 +839,54 @@ function celebrar(n,msg){SFX.record();vib([80,60,80,60,200]);
     <div class="fuego">🔥</div><div style="font-size:56px;font-weight:900;line-height:1;margin-top:6px">${n}</div><div class="mut" style="font-weight:600">${n===1?'día':'días seguidos'} cumpliendo tu meta</div>
     <h2 style="margin:16px 0 20px;font-size:19px">${esc(msg)}</h2><button class="btn" onclick="cerrar()">¡Vamos! 💪</button></div></div>`;
   if(RT)RT.felicitar({titulo:'🔥 Racha de '+n+(n===1?' día':' días'),texto:msg}).catch(()=>{})}
+// ===== Voz =====
+async function escuchar(aviso){const C=window.Capacitor;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()){const SR=(C.Plugins&&C.Plugins.SpeechRecognition)||C.registerPlugin('SpeechRecognition');
+    const {available}=await SR.available();if(!available)throw new Error('Tu celular no tiene reconocimiento de voz de Google');
+    const pm=await SR.requestPermissions();if(pm&&pm.speechRecognition&&pm.speechRecognition!=='granted')throw new Error('Necesito permiso del micrófono');
+    const r=await SR.start({language:'es-MX',maxResults:1,prompt:aviso,popup:true,partialResults:false});return ((r&&r.matches)||[])[0]||''}
+  const W=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!W)return prompt(aviso+' (escríbelo):')||'';
+  return new Promise((ok,err)=>{const r=new W();r.lang='es-MX';r.onresult=e=>ok(e.results[0][0].transcript);r.onerror=e=>err(new Error(e.error));r.onend=()=>ok('');r.start()})}
+const NUMS={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,quince:15,veinte:20,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,medio:0.5,media:0.5};
+function numeros(t){t=norm(t).replace(/(\d),(\d)/g,'$1.$2');const out=[];let acc=null,dec=null;const _p=out.push.bind(out);out.push=v=>{if(dec!=null){v=+(dec+'.'+String(v).replace('.',''));dec=null}return _p(v)};
+  for(const w of t.split(/\s+/)){if(/^\d+(\.\d+)?$/.test(w)){if(acc!=null){out.push(acc);acc=null}out.push(+w);continue}
+    if(w==='y'&&acc!=null)continue;if(NUMS[w]!=null){acc=(acc||0)+NUMS[w];continue}if((w==='punto'||w==='coma')&&acc!=null){dec=acc;acc=null;continue}if(acc!=null){out.push(acc);acc=null}}
+  if(acc!=null)out.push(acc);return out}
+async function dictarSerie(){try{const t=await escuchar('Di el peso y las repeticiones, ej. "80 kilos por 8"');if(!t)return;
+  const n=numeros(t);
+  if(!n.length){aviso('No entendí: "'+t+'"');SFX.error();return}
+  if(n.length>=2){S.peso=n[0];S.reps=Math.round(n[1])}else if(/rep|vece/i.test(t))S.reps=Math.round(n[0]);else S.peso=n[0];
+  SFX.ok();render();aviso('🎙️ "'+t+'"')}catch(e){aviso(e.message||'No se pudo usar el micrófono')}}
+async function dictarComida(){try{const t=await escuchar('¿Qué comiste? ej. "2 huevos y una tortilla"');if(!t)return;
+  A.voz={texto:t,items:null};pintarAli();
+  let items=null;try{items=await interpretarComidaIA(t)}catch(e){}
+  if(!items||!items.length)items=interpretarComidaLocal(t);
+  A.voz.items=items;pintarAli()}catch(e){aviso(e.message||'No se pudo usar el micrófono')}}
+function buscarAli(q){const sing=w=>w.length>4&&/es$/.test(w)&&!/(ces|ses)$/.test(w)?w.slice(0,-2):w.length>3&&/s$/.test(w)?w.slice(0,-1):w;const ws=norm(q).split(/\s+/).filter(w=>w.length>2).map(sing);if(!ws.length)return null;const todos=[...ALI_MIOS(),...ALI];
+  for(let k=ws.length;k>=1;k--){const r=todos.filter(a=>ws.slice(0,k).every(w=>a.k.includes(w))).sort((a,b)=>(a.i<1183?0:1)-(b.i<1183?0:1)||a.n.length-b.n.length)[0];if(r)return r}return null}
+function itemDe(nombre,gr,est){const a=buscarAli(nombre);if(a){const f=gr/100;return {n:a.n,gr,kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f,base:'db',on:true}}
+  if(est)return {n:nombre,gr,kcal:+est.kcal||0,p:+est.p||0,c:+est.c||0,g:+est.g||0,base:'ia',on:true};return null}
+async function interpretarComidaIA(t){
+  const prompt=`El usuario dijo lo que comió: "${t}". Devuelve SOLO un JSON array. Cada elemento: {"buscar":"nombre corto y genérico del alimento en español de México (ej. 'huevo entero','tortilla de maíz','arroz blanco cocido')","gramos":número estimado de gramos totales consumidos,"kcal":número,"p":proteína g,"c":carbohidratos g,"g":grasa g} con los valores para ESA cantidad. Usa porciones típicas mexicanas si no dice cantidad.`;
+  const key=localStorage.getItem('gemKey');let out;
+  if(key){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}]})});out=(await r.json()).candidates[0].content.parts.map(p=>p.text).join('')}
+  else{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'user',content:prompt}],private:true})});out=(await r.json()).choices[0].message.content}
+  const arr=JSON.parse(out.slice(out.indexOf('['),out.lastIndexOf(']')+1));
+  return arr.slice(0,12).map(x=>itemDe(String(x.buscar||''),Math.max(1,Math.min(3000,Math.round(+x.gramos||100))),x)).filter(Boolean);
+}
+function interpretarComidaLocal(t){return norm(t).replace(/^(desayune|comi|cene|me comi|tome|almorce)\s+/,'').split(/,|\by\b|\bcon\b|\bmas\b/).map(x=>x.trim()).filter(Boolean).map(parte=>{
+  const n=numeros(parte)[0]||1,nombre=parte.replace(/\b(\d+(\.\d+)?|un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|medio|media|de|del|la|el|los|las|piezas?|tazas?|vasos?|rebanadas?)\b/g,' ').trim();
+  const a=buscarAli(nombre);return a?{n:a.n,gr:Math.round(n*a.pg),kcal:a.kcal*n*a.pg/100,p:a.p*n*a.pg/100,c:a.c*n*a.pg/100,g:a.g*n*a.pg/100,base:'db',on:true}:null}).filter(Boolean)}
+function agregarVoz(){const sel=A.voz.items.filter(x=>x.on);sel.forEach(x=>db.comidas.push({fecha:hoy(),comida:A.comida,n:x.n,cant:Math.round(x.gr)+' g',kcal:x.kcal,p:x.p,c:x.c,g:x.g}));save();vib(30);SFX.ok();cerrar();render();setTimeout(revisarRacha,350)}
+function vistaVoz(){const v=A.voz;
+  if(!v.items)return `<button class="back" onclick="A.voz=null;pintarAli()">‹ Buscar</button><h2>🎙️ "${esc(v.texto)}"</h2><div class="empty"><div>🤖</div>Calculando calorías…</div>`;
+  const sel=v.items.filter(x=>x.on),tot=sel.reduce((a,x)=>a+x.kcal,0);
+  return `<button class="back" onclick="A.voz=null;pintarAli()">‹ Buscar</button><h2>🎙️ "${esc(v.texto)}"</h2>
+  ${v.items.length?v.items.map((x,i)=>`<div class="set" style="opacity:${x.on?1:.4}"><div class="grow"><b>${esc(x.n)}</b><div class="mut">${x.gr} g · ${Math.round(x.kcal)} kcal · P ${Math.round(x.p)} g${x.base==='ia'?' · estimado':''}</div></div>
+    <button class="x" onclick="A.voz.items[${i}].on=!A.voz.items[${i}].on;pintarAli()">${x.on?'✓':'○'}</button></div>`).join(''):'<div class="mut" style="padding:14px 0">No reconocí alimentos. Intenta de nuevo o búscalos a mano.</div>'}
+  <div class="row" style="margin-top:14px"><button class="btn ghost" style="width:auto;flex:0 0 auto;padding:12px 16px" onclick="dictarComida()">🎙️ Otra vez</button>
+  <button class="btn green" ${sel.length?'':'disabled style="opacity:.5"'} onclick="agregarVoz()">✓ Agregar ${Math.round(tot)} kcal</button></div>`}
 render();
 </script>
 </body>
