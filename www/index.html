@@ -98,6 +98,14 @@ html[data-tema=claro] .tabs button.on{color:var(--acc)}
 .composer2 textarea::placeholder{color:var(--mut)}
 .send{width:46px;height:46px;border-radius:50%;background:var(--line);color:var(--mut);display:grid;place-items:center;flex:none;transition:background .2s,color .2s}
 .send.on{background:var(--acc);color:#fff}
+.racha{display:flex;align-items:center;gap:4px;background:var(--card2);border-radius:99px;padding:6px 12px;opacity:.55}
+.racha.on{opacity:1;background:color-mix(in srgb,#ff8a3d 18%,var(--card2));box-shadow:0 0 18px color-mix(in srgb,#ff8a3d 25%,transparent)}
+.racha span{font-size:18px}.racha b{font-size:18px}.racha small{color:var(--mut);font-size:12px}
+.confeti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confeti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:cae linear forwards}
+@keyframes cae{to{top:105%;transform:rotate(720deg) translateX(30px)}}
+.fuego{font-size:64px;animation:late 1s ease-in-out infinite}
+@keyframes late{50%{transform:scale(1.15)}}
 </style>
 </head>
 <body>
@@ -467,7 +475,8 @@ function vNutricion(){
   const hoyC=db.comidas.map((c,k)=>({...c,k})).filter(c=>c.fecha===hoy());
   const pz=db.pesos.slice(-8);
   return `<div class="row"><div class="grow"><h1>Nutrición 🥗</h1><div class="sub" style="margin:0">${OBJ[db.perfil.obj].e} ${OBJ[db.perfil.obj].n}</div></div><button class="icon" onclick="go('perfil')">👤</button></div>
-  <div class="card" style="margin-top:14px"><div class="ring"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="var(--card2)" stroke-width="12"/>
+  ${calendarioNut()}
+  <div class="card"><div class="ring"><svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${R}" fill="none" stroke="var(--card2)" stroke-width="12"/>
    <circle cx="75" cy="75" r="${R}" fill="none" stroke="${rest<0?'var(--warn)':'url(#rg)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-pct)}" transform="rotate(-90 75 75)" style="transition:stroke-dashoffset .5s"/>
    <defs><linearGradient id="rg"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="var(--acc2)"/></linearGradient></defs></svg>
    <div class="c"><div><div style="font-size:30px;font-weight:800">${Math.abs(Math.round(rest))}</div><div class="mut">${rest<0?'kcal de más':'kcal restantes'}</div></div></div></div>
@@ -518,7 +527,7 @@ function pintarAli(){
 function guardarAli(){const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;if(!gr)return;
   if(A.buscIng){A.rec.ings.push({n:a.n,gr:Math.round(gr),kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f});A.buscIng=false;A.sel=null;A.q='';pintarAli();return}
   db.comidas.push({fecha:hoy(),comida:A.comida,n:a.n,cant:A.modo==='por'?`${A.cant} ${a.por} (${Math.round(gr)} g)`:`${Math.round(gr)} g`,kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f});
-  save();vib(30);SFX.ok();cerrar();render()}
+  save();vib(30);SFX.ok();cerrar();render();setTimeout(revisarRacha,350)}
 // ===== Escáner de código de barras =====
 async function escanear(){
   const C=window.Capacitor,nativo=C&&C.isNativePlatform&&C.isNativePlatform();
@@ -605,7 +614,7 @@ function usarReceta(){const r=A.recSel,t=totRec(r),f=A.cant/(r.porciones||1);
   <div class="stepper" style="margin-top:12px"><div class="lbl">Porciones</div><input class="val" type="number" inputmode="decimal" value="${A.cant}" onchange="A.cant=Math.max(0,+this.value);pintarAli()">
    <div class="ctr"><button onclick="A.cant=Math.max(0.5,A.cant-0.5);pintarAli()">−</button><button onclick="A.cant+=0.5;pintarAli()">+</button></div></div>
   <div class="stats" style="margin-top:12px"><div class="stat"><b>${Math.round(t.kcal*f)}</b><span>kcal</span></div><div class="stat"><b>${Math.round(t.p*f)}</b><span>proteína g</span></div><div class="stat"><b>${Math.round(t.c*f)}/${Math.round(t.g*f)}</b><span>carbos/grasa</span></div></div>
-  <button class="btn green" onclick="db.comidas.push({fecha:hoy(),comida:A.comida,n:'🍲 '+A.recSel.n,cant:A.cant+' porción'+(A.cant==1?'':'es'),kcal:${t.kcal}*A.cant/${r.porciones||1},p:${t.p}*A.cant/${r.porciones||1},c:${t.c}*A.cant/${r.porciones||1},g:${t.g}*A.cant/${r.porciones||1}});save();vib(30);cerrar();render()">✓ Agregar a ${A.comida}</button>`;
+  <button class="btn green" onclick="db.comidas.push({fecha:hoy(),comida:A.comida,n:'🍲 '+A.recSel.n,cant:A.cant+' porción'+(A.cant==1?'':'es'),kcal:${t.kcal}*A.cant/${r.porciones||1},p:${t.p}*A.cant/${r.porciones||1},c:${t.c}*A.cant/${r.porciones||1},g:${t.g}*A.cant/${r.porciones||1}});save();vib(30);cerrar();render();setTimeout(revisarRacha,350)">✓ Agregar a ${A.comida}</button>`;
 }
 // ===== Lectura de tabla nutrimental (OCR) =====
 function leerTabla(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.capture='environment';
@@ -665,7 +674,7 @@ function limpiarDB(d){
   o.recetas=arr(d.recetas).filter(r=>r&&typeof r==='object').map((r,i)=>({id:num(r.id,0,1e15)||Date.now()+i,n:str(r.n,80)||'Receta',foto:fotoOK(r.foto),porciones:num(r.porciones,1,100)||1,ings:arr(r.ings).filter(Boolean).map(x=>({n:str(x.n),gr:num(x.gr,0,1e4),kcal:num(x.kcal,0,2e4),p:num(x.p,0,2e3),c:num(x.c,0,2e3),g:num(x.g,0,2e3)}))}));
   o.agua={};for(const [k,v] of Object.entries(d.agua||{}))if(fec(k))o.agua[k]=num(v,0,50);
   o.crea={};for(const [k,v] of Object.entries(d.crea||{}))if(fec(k)&&v)o.crea[k]=true;
-  o.descanso=[0,60,90,120,180].includes(d.descanso)?d.descanso:90;o.creaOn=d.creaOn!==false;o.perfilOmitido=!!d.perfilOmitido;
+  o.descanso=[0,60,90,120,180].includes(d.descanso)?d.descanso:90;o.notifDescanso=d.notifDescanso!==false;o.hitosNut=Array.isArray(d.hitosNut)?d.hitosNut.filter(x=>typeof x==='string').slice(-200):[];o.creaOn=d.creaOn!==false;o.perfilOmitido=!!d.perfilOmitido;
   const pf=d.perfil;if(pf&&typeof pf==='object')o.perfil={sexo:pf.sexo==='Mujer'?'Mujer':'Hombre',edad:num(pf.edad,10,100)||25,peso:num(pf.peso,20,400)||70,altura:num(pf.altura,100,250)||170,act:[0,1,2].includes(pf.act)?pf.act:0,dias:num(Math.round(pf.dias),0,7),obj:['mant','def','defi','reco','vol'].includes(pf.obj)?pf.obj:'mant'};
   return o;
 }
@@ -751,6 +760,40 @@ function atras(){
 (()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
   const App=(C.Plugins&&C.Plugins.App)||C.registerPlugin('App');
   App.addListener('backButton',()=>{if(!atras())App.exitApp()});})();
+// ===== Racha de nutrición =====
+const fstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function diaCumplido(f){if(!db.perfil)return 0;const t=totDia(f);if(t.kcal<=0)return 0;const m=metas();return Math.abs(t.kcal-m.kcal)<=m.kcal*0.1&&t.p>=m.p*0.9?2:1}
+function rachaNut(){let n=0;const d=new Date();if(diaCumplido(fstr(d))!==2)d.setDate(d.getDate()-1);while(diaCumplido(fstr(d))===2&&n<2000){n++;d.setDate(d.getDate()-1)}return n}
+function mejorRachaNut(){const dias=[...new Set(db.comidas.map(c=>c.fecha))].sort();let best=0,cur=0,prev=null;
+  for(const f of dias){if(diaCumplido(f)===2){const d=new Date(f+'T12:00');if(prev&&(d-prev)/864e5<1.5)cur++;else cur=1;prev=d;best=Math.max(best,cur)}else{cur=0;prev=null}}return best}
+function celdaDia(f,letra,chico){const st=diaCumplido(f),esHoy=f===hoy(),fut=f>hoy(),num=+f.slice(8);
+  const bg=st===2?'var(--acc2)':'transparent',bd=st===2?'var(--acc2)':st===1?'var(--gold)':esHoy?'var(--acc)':'var(--line)';
+  return `<div style="text-align:center;opacity:${fut?.35:1}">${letra?`<div class="mut" style="font-size:11px;margin-bottom:5px">${letra}</div>`:''}
+   <div style="width:${chico?30:36}px;height:${chico?30:36}px;margin:0 auto;border-radius:50%;background:${bg};border:2px ${st===1?'dashed':'solid'} ${bd};display:grid;place-items:center;font-size:${chico?12:13}px;font-weight:700;color:${st===2?'#000':'var(--txt)'};${esHoy?'box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)':''}">${st===2?'✓':num}</div></div>`}
+function calendarioNut(){if(!db.perfil)return '';const r=rachaNut(),hoyD=new Date();
+  const lunes=new Date(hoyD);lunes.setDate(hoyD.getDate()-((hoyD.getDay()+6)%7));
+  const sem=Array.from({length:7},(_,i)=>{const d=new Date(lunes);d.setDate(lunes.getDate()+i);return celdaDia(fstr(d),'LMMJVSD'[i])}).join('');
+  let mes='';if(S.verMes){const y=hoyD.getFullYear(),m=hoyD.getMonth(),pri=new Date(y,m,1),off=(pri.getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
+    let nombre=pri.toLocaleDateString('es-MX',{month:'long',year:'numeric'});nombre=nombre[0].toUpperCase()+nombre.slice(1);let cum=0;
+    const celdas=Array.from({length:off},()=>'<div></div>').concat(Array.from({length:nd},(_,i)=>{const f=fstr(new Date(y,m,i+1));if(diaCumplido(f)===2)cum++;return celdaDia(f,'',true)}));
+    mes=`<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="row"><b class="grow">${nombre}</b><span class="mut">${cum} días cumplidos</span></div>
+     <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px 4px;margin-top:10px">${'LMMJVSD'.split('').map(l=>`<div class="mut" style="text-align:center;font-size:11px">${l}</div>`).join('')}${celdas.join('')}</div>
+     <div class="row mut" style="font-size:12px;margin-top:10px;gap:14px;justify-content:center"><span>🟢 Cumplido</span><span>🟡 Registrado</span><span>Mejor racha: <b style="color:var(--txt)">${mejorRachaNut()} días</b></span></div></div>`}
+  return `<div class="card" style="margin-top:14px"><div class="row"><div class="grow"><b>Tu semana</b><div class="mut" style="font-size:12px">Meta ±10 % y proteína al 90 %</div></div>
+   <div class="racha ${r?'on':''}"><span>🔥</span><b>${r}</b><small>${r===1?'día':'días'}</small></div></div>
+   <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px">${sem}</div>
+   <button style="background:none;color:var(--acc);font-size:13px;font-weight:600;width:100%;margin-top:10px" onclick="S.verMes=!S.verMes;render()">${S.verMes?'Ocultar mes ▴':'Ver mes ▾'}</button>${mes}</div>`}
+const HITOS={1:'¡Primer día cumplido! Así empieza todo 💪',3:'3 días seguidos. ¡Vas agarrando ritmo!',5:'¡5 días! Tu cuerpo ya lo está notando',7:'¡Una semana completa! Eso es disciplina 🏆',10:'¡10 días seguidos! Imparable',14:'¡Dos semanas! Ya casi es un hábito',21:'21 días: oficialmente es un hábito 🧠',30:'¡UN MES completo! Eres otro nivel',50:'¡50 días! Muy poca gente llega aquí',75:'¡75 días! Leyenda en construcción',100:'¡100 DÍAS! 💯 Increíble',150:'¡150 días! Esto ya es tu estilo de vida',200:'¡200 días de constancia!',365:'¡UN AÑO ENTERO! 👑'};
+function revisarRacha(){if(!db.perfil||diaCumplido(hoy())!==2)return;const n=rachaNut();if(!HITOS[n])return;
+  const d=new Date();d.setDate(d.getDate()-n+1);const clave=fstr(d)+':'+n;db.hitosNut=db.hitosNut||[];if(db.hitosNut.includes(clave))return;
+  db.hitosNut.push(clave);localStorage.setItem(KEY,JSON.stringify(db));celebrar(n,HITOS[n])}
+function celebrar(n,msg){SFX.record();vib([80,60,80,60,200]);
+  const conf=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['var(--acc)','var(--acc2)','var(--gold)','var(--water)','#ff7a9a'][i%5]};animation-delay:${Math.random()*.6}s;animation-duration:${1.6+Math.random()*1.4}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');
+  $('#modal').innerHTML=`<div class="modal" style="align-items:center;justify-content:center" onclick="if(event.target===this)cerrar()"><div class="confeti">${conf}</div>
+   <div class="card" style="margin:24px;text-align:center;padding:28px 20px;position:relative">
+    <div class="fuego">🔥</div><div style="font-size:56px;font-weight:900;line-height:1;margin-top:6px">${n}</div><div class="mut" style="font-weight:600">${n===1?'día':'días seguidos'} cumpliendo tu meta</div>
+    <h2 style="margin:16px 0 20px;font-size:19px">${esc(msg)}</h2><button class="btn" onclick="cerrar()">¡Vamos! 💪</button></div></div>`;
+  if(RT)RT.felicitar({titulo:'🔥 Racha de '+n+(n===1?' día':' días'),texto:msg}).catch(()=>{})}
 render();
 </script>
 </body>

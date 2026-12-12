@@ -49,6 +49,28 @@ public class RestReceiver extends BroadcastReceiver {
         }
     }
 
+    static void felicitar(Context c, String titulo, String texto) {
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            if (nm.getNotificationChannel("logros_v1") == null) {
+                NotificationChannel ch = new NotificationChannel("logros_v1", "Rachas y logros", NotificationManager.IMPORTANCE_DEFAULT);
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(ch);
+            }
+        }
+        Notification n = new NotificationCompat.Builder(c, "logros_v1")
+                .setSmallIcon(android.R.drawable.star_on)
+                .setContentTitle(titulo)
+                .setContentText(texto)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(texto))
+                .setColor(0xFFFF8A3D)
+                .setAutoCancel(true)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setContentIntent(abrir(c))
+                .build();
+        notificar(c, 4300 + (int) (System.currentTimeMillis() % 1000), n);
+    }
+
     static PendingIntent pi(Context c, String act, int rq) {
         Intent i = new Intent(c, RestReceiver.class).setAction(c.getPackageName() + act);
         return PendingIntent.getBroadcast(c, rq, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

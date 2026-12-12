@@ -72,6 +72,12 @@ public class RestTimer extends Plugin {
     }
 
     @PluginMethod
+    public void felicitar(PluginCall call) {
+        RestReceiver.felicitar(getContext(), call.getString("titulo", "¡Racha!"), call.getString("texto", ""));
+        call.resolve();
+    }
+
+    @PluginMethod
     public void pedirNotificaciones(PluginCall call) {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(getContext(), "android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(getActivity(), new String[]{"android.permission.POST_NOTIFICATIONS"}, 4203);
