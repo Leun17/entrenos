@@ -1430,7 +1430,12 @@ function hablar(t){const limpio=String(t).replace(/```[\s\S]*?```/g,'').replace(
 function callar(){if(RT&&RT.callar)RT.callar().catch(()=>{});if(window.speechSynthesis)speechSynthesis.cancel()}
 async function dictarCoach(){try{const t=await escuchar('Pregúntale a tu Coach');if(t){window._vozCoach=true;preguntar(t)}}catch(e){aviso(e.message||'No se pudo usar el micrófono')}}
 // ---- 15/16 · enlaces desde widget y accesos rápidos ----
-function abrirEnlace(url){const m=String(url||'').match(/^entrenos:\/\/([a-z]+)\/?(\d*)/);if(!m)return;const [,q,id]=m;cerrar();
+function abrirEnlace(url){const m=String(url||'').match(/^entrenos:\/\/([a-z]+)\/?([^/?#]*)/);if(!m)return;const q=m[1],id=decodeURIComponent(m[2]||'');cerrar();
+  if(q==='logros'){go('logros',{volverL:'nutricion'});return}
+  if(q==='comida'){go('nutricion');abrirAli(COMIDAS.some(c=>c[0]===id)?id:COMIDAS[Math.min(3,[11,16,21,24].findIndex(h=>new Date().getHours()<h))][0]);return}
+  if(q==='foto'){go('nutricion');abrirAli('Snacks');setTimeout(fotoPlato,300);return}
+  if(q==='voz'){go('coach');setTimeout(dictarCoach,300);return}
+
   if(q==='agua'){go('nutricion');aguaSet((db.agua[hoy()]||0)+1);aviso('💧 +1 vaso')}
   else if(q==='escanear'){go('nutricion');abrirAli('Snacks');setTimeout(escanear,300)}
   else if(q==='coach'){go('coach');setTimeout(()=>document.getElementById('q')?.focus(),200)}

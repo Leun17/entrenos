@@ -55,6 +55,7 @@ public class NutriWidget extends AppWidgetProvider {
         for (int id : ids) pintar(c, m, id);
         NutriSimple.refrescar(c);
         HoyWidget.refrescar(c);
+        Widgets.refrescarTodos(c);
     }
 
     @Override
