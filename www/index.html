@@ -164,7 +164,7 @@ html[data-tema=claro] .icoej{background:radial-gradient(circle at 50% 40%,color-
 .objcard{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:10px;font-size:13px}
 
 /* Indicador deslizante de pestañas */
-.tabs button:not(.centro){position:relative;z-index:1}.tabs button.on:not(.centro){background:none}
+.tabs button:not(.centro){position:relative;z-index:1}.tabs button.centro{position:relative;z-index:3}.tabs button.on:not(.centro){background:none}
 .tabind{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:16px;background:var(--card2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent);transition:transform .38s cubic-bezier(.3,1.25,.4,1),width .38s cubic-bezier(.3,1.25,.4,1),opacity .2s;z-index:0;pointer-events:none}
 /* Barra flotante para publicar */
 #fabPub{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:4;display:flex;align-items:center;gap:10px;margin-left:auto;height:52px;max-width:calc(100% - 32px);padding:0 8px 0 18px;border-radius:99px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);border:1px solid var(--glassB,var(--line));color:var(--mut);font-size:15px;box-shadow:0 10px 30px #0006;transition:max-width .35s cubic-bezier(.3,1.2,.4,1),padding .35s,transform .3s;overflow:hidden;white-space:nowrap;animation:vIn .35s both}
@@ -194,10 +194,8 @@ button:active,.chips button:active,.pill:active,.herram:active{transform:scale(.
 .tabs button:active{transform:scale(.86)}
 .tabs button.on i{animation:tabPop .45s cubic-bezier(.3,1.7,.5,1)}
 @keyframes tabPop{0%{transform:scale(.7) translateY(4px)}100%{transform:none}}
-@keyframes vIn{from{opacity:0;transform:translateX(var(--dx,0)) translateY(var(--dy,10px))}to{opacity:1;transform:none}}
-#app.anim{animation:vIn .32s cubic-bezier(.2,.8,.2,1) both}
-#app.anim>.card,#app.anim>.stats,#app.anim>.chips{animation:vIn .4s cubic-bezier(.2,.8,.2,1) both}
-#app.anim>.card:nth-of-type(1){animation-delay:.02s}#app.anim>.card:nth-of-type(2){animation-delay:.05s}#app.anim>.card:nth-of-type(3){animation-delay:.08s}#app.anim>.card:nth-of-type(4){animation-delay:.11s}#app.anim>.card:nth-of-type(5){animation-delay:.14s}#app.anim>.card:nth-of-type(6){animation-delay:.17s}#app.anim>.card:nth-of-type(n+7){animation-delay:.2s}
+@keyframes vIn{from{opacity:0;transform:translate3d(var(--dx,0),var(--dy,8px),0)}to{opacity:1;transform:none}}
+#app.anim>*:not(.composer):not(.composer2):not(.topbtn):not(.timer):not([style*="position:fixed"]){animation:vIn .2s cubic-bezier(.2,.8,.2,1) both}
 .modal{animation:fadeIn .22s ease both}.modal .sheet{animation:sheetUp .38s cubic-bezier(.2,.9,.25,1.05) both}
 .modal.out{animation:fadeOut .2s ease both}.modal.out .sheet{animation:sheetDown .2s ease-in both}
 @keyframes fadeIn{from{background:#0000}}@keyframes fadeOut{to{background:#0000}}
@@ -270,8 +268,8 @@ const record=ej=>Math.max(0,...regs(ej).map(r=>r.peso));
 const hechoHoy=ej=>db.registros.some(r=>r.ej===ej&&r.fecha===hoy());
 const _TABS=['inicio','social','nutricion','coach','perfil','duelo'];
 function animVista(de,a){const app=$('#app');if(!app||de===a)return;const i=_TABS.indexOf(de),j=_TABS.indexOf(a);let dx='0px',dy='10px';
-  if(i>=0&&j>=0){dx=(j>i?28:-28)+'px';dy='0px'}else if(j<0&&i>=0){dx='32px';dy='0px'}else if(i<0&&j>=0){dx='-32px';dy='0px'}
-  app.style.setProperty('--dx',dx);app.style.setProperty('--dy',dy);app.classList.remove('anim');void app.offsetWidth;app.classList.add('anim');clearTimeout(animVista.t);animVista.t=setTimeout(()=>app.classList.remove('anim'),650)}
+  if(i>=0&&j>=0){dx=(j>i?18:-18)+'px';dy='0px'}else if(j<0&&i>=0){dx='20px';dy='0px'}else if(i<0&&j>=0){dx='-20px';dy='0px'}
+  app.style.setProperty('--dx',dx);app.style.setProperty('--dy',dy);app.classList.remove('anim');void app.offsetWidth;app.classList.add('anim');clearTimeout(animVista.t);animVista.t=setTimeout(()=>app.classList.remove('anim'),260)}
 function go(v,extra={}){const de=S.view;if(v!==S.view)SFX.tap();S={...S,view:v,...extra};window.scrollTo(0,0);render();animVista(de,v);if(v==='duelo'||v==='competir')syncDuelos()}
 
 function render(){
@@ -782,15 +780,14 @@ function guardarReceta(){const r=A.rec;if(!r.n.trim()){alert('Ponle nombre a la 
 function usarReceta(){const r=A.recSel,t=totRec(r),f=A.cant/(r.porciones||1),rid=String(r.id),fav=(db.favRec||[]).includes(rid);
   return `<div class="row"><button class="back grow" style="text-align:left" onclick="A.recSel=null;pintarAli()">‹ Recetas</button><button class="x" style="font-size:22px" onclick="togFav('favRec','${rid}');pintarAli()">${fav?'❤️':'🤍'}</button></div>
   ${r.foto?`<img src="${fotoOK(r.foto)}" style="width:100%;height:180px;object-fit:cover;border-radius:18px;margin:6px 0 10px">`:r.emoji?`<div class="recemo" style="height:120px;font-size:64px;margin:6px 0 10px">${r.emoji}</div>`:''}<h2>${esc(r.n)}</h2>
-  ${r.cat?`<div class="mut" style="font-size:13px">⏱ ${r.min} min · ${r.porciones} porci${r.porciones==1?'ón':'ones'}</div>
-   <div class="card" style="margin:10px 0;padding:12px 14px"><b style="font-size:14px">Ingredientes</b>${r.ings.map(x=>`<div class="row" style="font-size:13px;margin-top:6px"><span class="grow">${esc(x.n.split(',')[0])}</span><span class="mut">${x.gr} g</span></div>`).join('')}</div>
-   <div class="card" style="margin:0 0 10px;padding:12px 14px"><b style="font-size:14px">Preparación</b>${r.pasos.map((x,i)=>`<div class="row" style="font-size:13px;margin-top:8px;align-items:flex-start;gap:8px"><b style="color:var(--acc);min-width:16px">${i+1}</b><span>${esc(x)}</span></div>`).join('')}</div>
-   <button class="pill" style="width:100%;margin-bottom:6px" onclick="guardarCopiaReceta()">📋 Copiar a mis recetas para editarla</button>`:`<div class="mut">${r.ings.map(x=>esc(x.n.split(',')[0])).join(' · ')}</div>`}
+  ${r.cat?`<div class="mut" style="font-size:13px">⏱ ${r.min} min · ${r.porciones} porci${r.porciones==1?'ón':'ones'}</div>`:`<div class="mut">${r.ings.map(x=>esc(x.n.split(',')[0])).join(' · ')}</div>`}
   <div class="stepper" style="margin-top:12px"><div class="lbl">Porciones</div><input class="val" type="number" inputmode="decimal" value="${A.cant}" onchange="A.cant=Math.max(0,+this.value);pintarAli()">
    <div class="ctr"><button onclick="A.cant=Math.max(0.5,A.cant-0.5);pintarAli()">−</button><button onclick="A.cant+=0.5;pintarAli()">+</button></div></div>
   <div class="stats" style="margin-top:12px"><div class="stat"><b>${Math.round(t.kcal*f)}</b><span>kcal</span></div><div class="stat"><b>${Math.round(t.p*f)}</b><span>proteína g</span></div><div class="stat"><b>${Math.round(t.c*f)}/${Math.round(t.g*f)}</b><span>carbos/grasa</span></div></div>
   <div class="mut" style="text-align:center;margin:-4px 0 12px">🍬 Azúcar ${Math.round(t.az*f*10)/10} g</div>
-  <button class="btn green" onclick="if(!(A.cant>0)){aviso('Elige cuántas porciones');return}db.comidas.push({fecha:hoy(),comida:A.comida,n:'🍲 '+A.recSel.n,cant:A.cant+' porción'+(A.cant==1?'':'es'),kcal:${t.kcal}*A.cant/${r.porciones||1},p:${t.p}*A.cant/${r.porciones||1},c:${t.c}*A.cant/${r.porciones||1},g:${t.g}*A.cant/${r.porciones||1},az:${t.az}*A.cant/${r.porciones||1}});save();vib(30);cerrar();render();setTimeout(revisarRacha,350)">✓ Agregar a ${A.comida}</button>`;
+  <button class="btn green" onclick="if(!(A.cant>0)){aviso('Elige cuántas porciones');return}db.comidas.push({fecha:hoy(),comida:A.comida,n:'🍲 '+A.recSel.n,cant:A.cant+' porción'+(A.cant==1?'':'es'),kcal:${t.kcal}*A.cant/${r.porciones||1},p:${t.p}*A.cant/${r.porciones||1},c:${t.c}*A.cant/${r.porciones||1},g:${t.g}*A.cant/${r.porciones||1},az:${t.az}*A.cant/${r.porciones||1}});save();vib(30);cerrar();render();setTimeout(revisarRacha,350)">✓ Agregar a ${A.comida}</button>${r.cat?`   <div class="card" style="margin:10px 0;padding:12px 14px"><b style="font-size:14px">Ingredientes</b>${r.ings.map(x=>`<div class="row" style="font-size:13px;margin-top:6px"><span class="grow">${esc(x.n.split(',')[0])}</span><span class="mut">${x.gr} g</span></div>`).join('')}</div>
+   <div class="card" style="margin:0 0 10px;padding:12px 14px"><b style="font-size:14px">Preparación</b>${r.pasos.map((x,i)=>`<div class="row" style="font-size:13px;margin-top:8px;align-items:flex-start;gap:8px"><b style="color:var(--acc);min-width:16px">${i+1}</b><span>${esc(x)}</span></div>`).join('')}</div>
+   <button class="pill" style="width:100%;margin-bottom:6px" onclick="guardarCopiaReceta()">📋 Copiar a mis recetas para editarla</button>`:''}`;
 }
 // ===== Lectura de tabla nutrimental (OCR) =====
 function leerTabla(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');
