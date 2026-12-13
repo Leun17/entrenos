@@ -229,10 +229,8 @@ function vInicio(){
   let o=`<div class="row" style="align-items:center;margin-bottom:16px"><div class="grow" style="min-width:0"><div class="mut" style="font-size:14px">${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} 👋 · ¿Qué toca entrenar?</div><h1 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nombreUsr())}</h1></div>
    <button class="flama ${rachaNut()?'on':''}" onclick="go('logros',{volverL:S.view})"><span>🔥</span><b>${rachaNut()}</b></button>
    <button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()" aria-label="Menú">${avatar(46)}</button></div>
-  <div class="stats"><div class="stat"><b>${semana}</b><span>días esta semana</span></div>
-  <div class="stat"><b>${dias.size}</b><span>entrenos totales</span></div>
-  <div class="stat"><b>${db.registros.length}</b><span>series</span></div></div>`;
-  o+=tarjetaRachaGym()+tarjetaMapaMini()+`<div class="card rut" onclick="go('progreso')"><div class="em" style="background:linear-gradient(135deg,#5b8cff33,#46e3b722)">📈</div><div class="grow"><h2>Progreso</h2><div class="mut">Gráficas, récords y peso</div></div><span class="mut" style="font-size:22px">›</span></div>`;
+`;
+  o+=tarjetaResumenGym(semana,dias.size)+tarjetaMapaMini()+`<div class="card rut" onclick="go('progreso')"><div class="em" style="background:linear-gradient(135deg,#5b8cff33,#46e3b722)">📈</div><div class="grow"><h2>Progreso</h2><div class="mut">Gráficas, récords y peso</div></div><span class="mut" style="font-size:22px">›</span></div>`;
   db.rutinas.forEach(r=>{
     const n=r.ejercicios.filter(hechoHoy).length;
     o+=`<div class="card rut" onclick="go('rutina',{rut:${r.id},edit:false})">${imgRutina(r)}
@@ -997,6 +995,12 @@ function rachaGym(){const m=metaDias();let w=semanaDe(hoy()),n=0;const prev=x=>{
   if(diasSemana(w)>=m)n++;w=prev(w);while(diasSemana(w)>=m&&n<600){n++;w=prev(w)}return n}
 function mejorRachaGym(){const ws=[...new Set(db.registros.map(r=>semanaDe(r.fecha)))].sort();let best=0,cur=0,pv=null;const m=metaDias();
   for(const w of ws){if(diasSemana(w)>=m){cur=pv&&(new Date(w)-new Date(pv))/864e5<8?cur+1:1;pv=w;best=Math.max(best,cur)}else{cur=0;pv=null}}return best}
+function tarjetaResumenGym(semana,total){const m=metaDias(),h=diasSemana(semanaDe(hoy())),r=rachaGym();
+  return `<div class="card" style="padding:12px 14px" onclick="go('logros',{volverL:'inicio'})"><div class="row" style="align-items:center;gap:12px">
+   <div class="racha ${r?'on':''}" style="padding:6px 10px;border-radius:14px;gap:4px;flex:none"><span style="font-size:18px">🔥</span><b style="font-size:18px">${r}</b><small style="font-size:11px">sem</small></div>
+   <div class="grow" style="min-width:0"><div class="row" style="font-size:13px;gap:4px"><b class="grow">Racha de gym</b><span class="mut">${Math.min(h,m)}/${m} días${h>=m?' ✅':''}</span></div>
+    <div style="display:flex;gap:4px;margin-top:6px">${Array.from({length:m},(_,i)=>`<div style="flex:1;height:6px;border-radius:4px;background:${i<h?'linear-gradient(90deg,#ff8a3d,var(--gold))':'var(--card2)'}"></div>`).join('')}</div></div></div>
+   <div class="row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);text-align:center">${[[semana,'esta semana'],[total,'entrenos'],[db.registros.length,'series']].map(([v,t])=>`<div class="grow"><b style="font-size:17px">${v}</b><div class="mut" style="font-size:11px">${t}</div></div>`).join('')}</div></div>`}
 function tarjetaRachaGym(){const m=metaDias(),h=diasSemana(semanaDe(hoy())),r=rachaGym();
   return `<div class="card" style="display:flex;align-items:center;gap:14px"><div class="racha ${r?'on':''}" style="flex-direction:column;padding:10px 14px;border-radius:18px;gap:0"><span style="font-size:24px">🔥</span><b style="font-size:22px">${r}</b><small>${r===1?'semana':'semanas'}</small></div>
    <div class="grow"><b>Racha de gym</b><div class="mut" style="font-size:13px">Esta semana: ${Math.min(h,m)}/${m} días${h>=m?' · ✅ cumplida':''}</div>
