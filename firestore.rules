@@ -57,6 +57,20 @@ service cloud.firestore {
       }
     }
 
+    // Duelos: estadísticas públicas de cada quien (solo números de gym)
+    match /stats/{uid} {
+      allow read: if logueado();
+      allow write: if soy(uid) && request.resource.data.keys().hasOnly(['d'])
+        && request.resource.data.d is string && request.resource.data.d.size() < 4000;
+      allow delete: if soy(uid);
+    }
+    // Buzón de retos: "fulano te agregó"
+    match /retos/{uid}/de/{otro} {
+      allow read, delete: if soy(uid);
+      allow create, update: if soy(otro) && otro != uid && request.resource.data.keys().hasOnly(['n'])
+        && texto(request.resource.data.n, 30);
+    }
+
     // Reportes (solo crear; el admin los lee)
     match /reportes/{rid} {
       allow create: if logueado() && request.resource.data.uid == request.auth.uid
