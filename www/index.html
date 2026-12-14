@@ -899,7 +899,7 @@ function limpiarDB(d){
   o.registros=arr(d.registros).filter(r=>r&&fec(r.fecha)).map(r=>({ej:str(r.ej,80),peso:num(r.peso,0,2000),reps:num(r.reps,0,1000),fecha:r.fecha,pr:!!r.pr,...(r.ts?{ts:num(r.ts,0,9e15)}:{}),...(r.ver===false?{ver:false}:{})}));
   o.cardio=arr(d.cardio).filter(c=>c&&fec(c.fecha)).map(c=>({act:str(c.act,30),min:num(c.min,0,1440),km:num(c.km,0,500),int:['Baja','Media','Alta'].includes(c.int)?c.int:'Media',fecha:c.fecha}));
   o.comidas=arr(d.comidas).filter(c=>c&&fec(c.fecha)).map(c=>({fecha:c.fecha,comida:COMIDAS.map(x=>x[0]).includes(c.comida)?c.comida:'Snacks',n:str(c.n),cant:str(c.cant,60),kcal:num(c.kcal,0,2e4),p:num(c.p,0,2e3),c:num(c.c,0,2e3),g:num(c.g,0,2e3),az:num(c.az,0,2e3)}));
-  o.bienvenida=!!d.bienvenida;o.onbHecho=!!d.onbHecho;if(d.onb&&typeof d.onb==='object'){const L=x=>arr(x).filter(v=>typeof v==='string'&&v.length<20).slice(0,10),T=x=>typeof x==='string'?x.slice(0,20):undefined;o.onb={como:L(d.onb.como),habitos:T(d.onb.habitos),obst:L(d.onb.obst),motiv:T(d.onb.motiv),intentos:L(d.onb.intentos),sueno:T(d.onb.sueno),registro:T(d.onb.registro),salud:L(d.onb.salud),extra:L(d.onb.extra),fuerza:T(d.onb.fuerza),estilo:T(d.onb.estilo),fecha:T(d.onb.fecha)}}o.prefsHecho=!!d.prefsHecho;if(d.prefs&&typeof d.prefs==='object'){const okc=k=>typeof k==='string'&&k.length<20;o.prefs={dieta:['omni','pesce','vege','vegano'].includes(d.prefs.dieta)?d.prefs.dieta:'omni',alergias:arr(d.prefs.alergias).filter(okc).slice(0,20),noGusta:arr(d.prefs.noGusta).filter(okc).slice(0,20)}}o.pro=!!d.pro;o.inst=num(d.inst,0,9e15)||Date.now();if(d.coachUso&&typeof d.coachUso==='object')o.coachUso={f:str(d.coachUso.f,10),n:num(d.coachUso.n,0,999)};if(d.plan&&Array.isArray(d.plan.dias))o.plan={creado:num(d.plan.creado,0,9e15),dias:d.plan.dias.slice(0,7).filter(x=>x&&fec(x.f)).map(x=>({f:x.f,c:Object.fromEntries(Object.entries(x.c||{}).filter(([k,v])=>COMIDAS.some(c=>c[0]===k)&&v&&v.id).map(([k,v])=>[k,{id:str(v.id,40),porc:num(v.porc,0.5,3)||1}]))}))};o.planElegido=!!d.planElegido;o.favAli=arr(d.favAli).map(x=>str(x,120)).slice(0,300);o.favRec=arr(d.favRec).map(x=>str(x,40)).slice(0,300);o.bloqueados=arr(d.bloqueados).map(x=>str(x,64)).filter(Boolean);
+  o.bienvenida=!!d.bienvenida;o.nombreCambio=num(d.nombreCambio,0,9e15)||0;o.onbHecho=!!d.onbHecho;if(d.onb&&typeof d.onb==='object'){const L=x=>arr(x).filter(v=>typeof v==='string'&&v.length<20).slice(0,10),T=x=>typeof x==='string'?x.slice(0,20):undefined;o.onb={como:L(d.onb.como),habitos:T(d.onb.habitos),obst:L(d.onb.obst),motiv:T(d.onb.motiv),intentos:L(d.onb.intentos),sueno:T(d.onb.sueno),registro:T(d.onb.registro),salud:L(d.onb.salud),extra:L(d.onb.extra),fuerza:T(d.onb.fuerza),estilo:T(d.onb.estilo),fecha:T(d.onb.fecha)}}o.prefsHecho=!!d.prefsHecho;if(d.prefs&&typeof d.prefs==='object'){const okc=k=>typeof k==='string'&&k.length<20;o.prefs={dieta:['omni','pesce','vege','vegano'].includes(d.prefs.dieta)?d.prefs.dieta:'omni',alergias:arr(d.prefs.alergias).filter(okc).slice(0,20),noGusta:arr(d.prefs.noGusta).filter(okc).slice(0,20)}}o.pro=!!d.pro;o.inst=num(d.inst,0,9e15)||Date.now();if(d.coachUso&&typeof d.coachUso==='object')o.coachUso={f:str(d.coachUso.f,10),n:num(d.coachUso.n,0,999)};if(d.plan&&Array.isArray(d.plan.dias))o.plan={creado:num(d.plan.creado,0,9e15),dias:d.plan.dias.slice(0,7).filter(x=>x&&fec(x.f)).map(x=>({f:x.f,c:Object.fromEntries(Object.entries(x.c||{}).filter(([k,v])=>COMIDAS.some(c=>c[0]===k)&&v&&v.id).map(([k,v])=>[k,{id:str(v.id,40),porc:num(v.porc,0.5,3)||1}]))}))};o.planElegido=!!d.planElegido;o.favAli=arr(d.favAli).map(x=>str(x,120)).slice(0,300);o.favRec=arr(d.favRec).map(x=>str(x,40)).slice(0,300);o.bloqueados=arr(d.bloqueados).map(x=>str(x,64)).filter(Boolean);
   o.pesos=arr(d.pesos).filter(x=>x&&fec(x.fecha)).map(x=>({fecha:x.fecha,kg:num(x.kg,20,400)}));
   const ali=a=>({n:str(a.n)||'Alimento',marca:str(a.marca,60),kcal:num(a.kcal,0,1000),p:num(a.p,0,100),c:num(a.c,0,100),g:num(a.g,0,100),az:a.az==null||a.az===''?null:num(a.az,0,100),por:str(a.por,30)||'porción',pg:num(a.pg,1,5000)||100,codigo:str(a.codigo,32).replace(/\D/g,'')});
   o.misAli=arr(d.misAli).filter(a=>a&&typeof a==='object').map(ali);
@@ -1161,9 +1161,9 @@ function tarjetaUsuario(){const u=db.usuario||{};
   return `<div class="card" style="display:flex;align-items:center;gap:16px;margin-top:12px">
    <div style="flex:none;text-align:center">${avatar(76)}
     <div style="display:flex;gap:5px;margin-top:8px"><button class="icon" style="width:38px;height:32px;font-size:15px" onclick="elegirFoto(true,fotoPerfil)" aria-label="Tomar foto">📷</button><button class="icon" style="width:38px;height:32px;font-size:15px" onclick="elegirFoto(false,fotoPerfil)" aria-label="Galería">🖼️</button></div></div>
-   <div class="grow"><div class="mut" style="font-size:12px;margin-bottom:4px">Tu nombre</div><input value="${esc(u.nombre||'')}" maxlength="30" placeholder="¿Cómo te llamas?" onchange="db.usuario={...(db.usuario||{}),nombre:this.value.trim().slice(0,30)};save();pintarTabAvatar();aviso('✓ Nombre guardado')">
-   ${u.foto?`<button style="background:none;color:var(--mut);font-size:12px;padding:6px 0 0" onclick="db.usuario.foto='';save();render()">Quitar foto</button>`:''}</div></div>`}
-function fotoPerfil(inp){const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const S2=256,sz=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=S2;
+   <div class="grow"><div class="mut" style="font-size:12px;margin-bottom:4px">Tu nombre</div><input value="${esc(u.nombre||'')}" maxlength="30" placeholder="¿Cómo te llamas?" onchange="cambiarNombre(this)" ${diasParaNombre()>0?'readonly onclick="aviso(\'Podrás cambiar tu nombre en '+diasParaNombre()+' día(s)\')"':''}>${diasParaNombre()>0?`<div class="mut" style="font-size:11px;margin-top:4px">🔒 Podrás cambiarlo en ${diasParaNombre()} día${diasParaNombre()==1?'':'s'}</div>`:''}
+   ${u.foto?`<button style="background:none;color:var(--mut);font-size:12px;padding:6px 0 0" onclick="db.usuario.foto='';save();render();syncPerfilPublico(true)">Quitar foto</button>`:''}</div></div>`}
+function fotoPerfil(inp){setTimeout(()=>syncPerfilPublico(true),1500);const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const S2=256,sz=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=S2;
   cv.getContext('2d').drawImage(img,(img.width-sz)/2,(img.height-sz)/2,sz,sz,0,0,S2,S2);URL.revokeObjectURL(img.src);db.usuario={...(db.usuario||{}),foto:cv.toDataURL('image/jpeg',0.8)};save();SFX.ok();render()};img.src=URL.createObjectURL(f)}
 function cerrarMenuUsr(){const m=document.getElementById('menuUsr');if(!m)return;m.id='';m.classList.add('out');m.style.pointerEvents='none';setTimeout(()=>m.remove(),170)}
 function abrirMenu(){if(document.getElementById('menuUsr'))return;SFX.tap();const d=document.createElement('div');d.id='menuUsr';
@@ -1917,8 +1917,10 @@ setTimeout(syncComunidad,2500);
 const RK={lista:null,t:0,cargando:false,ver:false,modo:'global',fotos:{}};
 const puntosMes=o=>o.mes!==hoy().slice(0,7)?0:Math.round((o.dm||0)*100+(o.sm||0)*5+(o.pr||0)*15+Math.min(o.rg||0,52)*20+Math.min(o.rn||0,31)*10);
 async function cargarRanking(forzar){if(RK.cargando||(!forzar&&RK.lista&&Date.now()-RK.t<3e5))return;RK.cargando=true;
-  try{await subirMisStats(true).catch(()=>{});const res=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'stats'}],limit:1000}});
-    const bl=db.bloqueados||[];RK.lista=res.filter(x=>x.document).map(x=>{const uid=x.document.name.split('/').pop();let o={};try{o=JSON.parse(deFS(x.document.fields.d))}catch{}return {uid,n:String(o.n||'Atleta').slice(0,30),p:puntosMes(o),dm:o.dm||0,pro:!!o.pro}}).filter(x=>!bl.includes(x.uid)).sort((a,b)=>b.p-a.p||b.dm-a.dm);RK.t=Date.now()}
+  try{await syncPerfilPublico().catch(()=>{});await subirMisStats(true).catch(()=>{});const res=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'stats'}],limit:1000}});
+    const us=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'usuarios'}],limit:2000}}).catch(()=>[]);const perf={};(us||[]).filter(x=>x.document).forEach(x=>{const d=docObj(x.document);perf[d.id]=d});
+    const bl=db.bloqueados||[];RK.lista=res.filter(x=>x.document).map(x=>{const uid=x.document.name.split('/').pop();let o={};try{o=JSON.parse(deFS(x.document.fields.d))}catch{}const pu=perf[uid];return pu?{uid,n:String(pu.nombre||o.n||'Atleta').slice(0,30),p:puntosMes(o),dm:o.dm||0,pro:!!o.pro}:null}).filter(x=>x&&!bl.includes(x.uid)).sort((a,b)=>b.p-a.p||b.dm-a.dm);
+    RK.fotos={};Object.values(perf).forEach(d=>{RK.fotos[d.id]=d.foto&&fotoOK(d.foto)?d.foto:''});RK.t=Date.now()}
   catch(e){RK.err=e.message}RK.cargando=false;if(S.view==='social')render();fotosRanking()}
 async function fotosRanking(){for(const x of filasRanking().filter(x=>!(x.uid in RK.fotos)).slice(0,12)){RK.fotos[x.uid]='';try{const d=docObj(await fsReq('GET','/usuarios/'+x.uid));RK.fotos[x.uid]=d.foto&&fotoOK(d.foto)?d.foto:''}catch{}}if(S.view==='social')render()}
 function filasRanking(){if(!RK.lista)return [];const me=fbAuth()&&fbAuth().uid,amigos=new Set((db.compas||[]).map(c=>c.u).filter(Boolean));
@@ -2166,6 +2168,28 @@ function tarjetaConsejo(){const o=db.onb;if(!o)return '';const C=[];
   const mo=new MutationObserver(chk);mo.observe(document.getElementById('modal'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});mo.observe(document.body,{childList:true});
   // en celulares viejos, el deslizamiento táctil fuera de la ventana no debe mover el fondo
   document.addEventListener('touchmove',e=>{if(!document.documentElement.classList.contains('bloqueo'))return;if(!e.target.closest('.sheet,.mcaja,.rueda,.chips,.card[style*="overflow"]'))e.preventDefault()},{passive:false})})();
+
+// ===== Perfil público (nombre y foto) =====
+const ENFRIA_NOMBRE=14;
+function diasParaNombre(){if(!db.nombreCambio||!(db.usuario&&db.usuario.nombre))return 0;return Math.max(0,Math.ceil((db.nombreCambio+ENFRIA_NOMBRE*864e5-Date.now())/864e5))}
+function cambiarNombre(inp){const v=inp.value.trim().slice(0,30),ant=(db.usuario&&db.usuario.nombre)||'';if(v===ant)return;
+  if(v.length<2){aviso('El nombre debe tener al menos 2 letras');inp.value=ant;return}
+  const d=diasParaNombre();if(d>0){aviso(`Podrás cambiar tu nombre en ${d} día${d==1?'':'s'}`);inp.value=ant;return}
+  const primero=!ant;db.usuario={...(db.usuario||{}),nombre:v};if(!primero)db.nombreCambio=Date.now();save();pintarTabAvatar();
+  aviso(primero?'✓ Nombre guardado':`✓ Nombre guardado. Podrás volver a cambiarlo en ${ENFRIA_NOMBRE} días`);syncPerfilPublico(true);render()}
+async function syncPerfilPublico(forzar){const a=localStorage.getItem('fbAuth')&&fbAuth();if(!a||!navigator.onLine)return;
+  const nom=nombreUsr().slice(0,30),foto=miniAvatar()||'';if(nom.length<2)return;const firma=a.uid+'|'+nom+'|'+foto.length+'|'+foto.slice(-40);
+  if(!forzar&&localStorage.getItem('perfilPub')===firma)return;
+  try{await fsReq('PATCH',`/usuarios/${a.uid}?updateMask.fieldPaths=nombre&updateMask.fieldPaths=foto&updateMask.fieldPaths=act`,{fields:{nombre:aFS(nom),foto:aFS(foto),act:aFS(Date.now())}});localStorage.setItem('perfilPub',firma);
+    await subirMisStats(true).catch(()=>{});if(RK.lista){RK.t=0}}catch(e){}}
+// ===== Verificar que la cuenta siga existiendo =====
+async function verificarCuenta(){const a=localStorage.getItem('fbAuth')&&fbAuth();if(!a||!navigator.onLine)return;if(Date.now()-(verificarCuenta._u||0)<6e5)return;verificarCuenta._u=Date.now();
+  try{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FB.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:await token()})});
+    const j=await r.json().catch(()=>({}));const msg=(j.error&&j.error.message)||'';
+    if(/USER_NOT_FOUND|USER_DISABLED|INVALID_ID_TOKEN|TOKEN_EXPIRED/.test(msg)){localStorage.removeItem('fbAuth');localStorage.removeItem('perfilPub');SOC.posts=[];RK.lista=null;aviso(/DISABLED/.test(msg)?'Tu cuenta fue desactivada':'Tu sesión terminó. Vuelve a iniciar sesión');render()}}
+  catch(e){if(/expir|Inicia/i.test(e.message||'')){RK.lista=null;render()}}}
+setTimeout(()=>{verificarCuenta();syncPerfilPublico()},3000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){verificarCuenta();syncPerfilPublico()}});
 </script>
 </body>
 </html>
