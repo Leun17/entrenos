@@ -297,9 +297,9 @@ function go(v,extra={}){const de=S.view;if(v!==S.view)SFX.tap();S={...S,view:v,.
 
 function render(){
   if(!db.bienvenida&&!localStorage.getItem('fbAuth')&&S.view!=='bienvenida'){S.view='bienvenida'}
-  document.body.classList.toggle('sinTabs',S.view==='bienvenida');
+  document.body.classList.toggle('sinTabs',S.view==='bienvenida'||(S.view==='prefs'&&!db.prefsHecho));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='perfil'&&S.view==='ajustes')||(b.dataset.t==='inicio'&&S.view==='progreso')||(b.dataset.t==='duelo'&&S.view==='competir')));
-  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,logros:vLogros,mapa:vMapa,cuerpo:vCuerpo,ayuno:vAyuno,super:vSuper,competir:vCompetir,duelo:vDuelo,coach:vCoach,social:vSocial,plan:vPlan,pro:vPro,bienvenida:vBienvenida,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil})[S.view]();
+  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,logros:vLogros,mapa:vMapa,cuerpo:vCuerpo,ayuno:vAyuno,super:vSuper,competir:vCompetir,duelo:vDuelo,coach:vCoach,social:vSocial,plan:vPlan,pro:vPro,prefs:vPrefs,bienvenida:vBienvenida,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil})[S.view]();
   if(S.view==='coach'){const c=$('#chat');if(c)window.scrollTo(0,document.body.scrollHeight)}
 }
 
@@ -564,7 +564,8 @@ function contexto(){
   const ru=db.rutinas.map(r=>`${r.nombre}: ${r.ejercicios.join(', ')}`).join('\n');
   const ca=db.cardio.slice(-20).map(c=>`${c.fecha} ${c.act}: ${c.min} min${c.km?', '+c.km+' km':''}, intensidad ${c.int}`).join('\n');
   const pf=db.perfil?(()=>{const m=metas();return `\nPerfil: ${db.perfil.sexo}, ${db.perfil.edad} años, ${db.perfil.peso} kg, ${db.perfil.altura} cm, entrena ${db.perfil.dias} días/sem, objetivo ${OBJ[db.perfil.obj].n}. Meta diaria: ${m.kcal} kcal, ${m.p} g proteína, ${m.c} g carbos, ${m.g} g grasa. Hoy lleva: ${Math.round(totDia().kcal)} kcal, ${Math.round(totDia().p)} g proteína, ${Math.round(totDia().az)} g de azúcar (límite ${m.az} g).`})():'';
-  return pf+`\n\nCardio reciente:\n${ca||'(sin cardio)'}\nFecha de hoy: ${hoy()}.\nRutinas del usuario:\n${ru||'(ninguna)'}\nÚltimas series registradas:\n${rs||'(sin registros)'}`;
+  const pr=db.prefsHecho?(()=>{const P=prefs(),nom=(l,k)=>(l.find(x=>x[0]===k)||['',k])[1];return `\nPreferencias de comida: ${nom(DIETAS,P.dieta)}${P.alergias.length?'; ALERGIAS/INTOLERANCIAS: '+P.alergias.map(k=>nom(ALERGIAS,k)).join(', '):''}${P.noGusta.length?'; no le gusta: '+P.noGusta.map(k=>nom(NO_GUSTA,k)).join(', '):''}. Nunca sugieras alimentos que choquen con esto.`})():'';
+  return pf+pr+`\n\nCardio reciente:\n${ca||'(sin cardio)'}\nFecha de hoy: ${hoy()}.\nRutinas del usuario:\n${ru||'(ninguna)'}\nÚltimas series registradas:\n${rs||'(sin registros)'}`;
 }
 const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#+\s*(.+)$/gm,'<b>$1</b>').replace(/^\s*[-*]\s+/gm,'• ');
 function vCoach(){
@@ -638,7 +639,7 @@ let P=null,A={};
 function metas(pf=db.perfil){
   const bmr=10*pf.peso+6.25*pf.altura-5*pf.edad+(pf.sexo==='Hombre'?5:-161);
   const fac=Math.min(1.9,ACT[pf.act][2]+pf.dias*0.065);
-  let tdee=bmr*fac;if(pf.adapt&&pf===db.perfil){const g=gastoRealC();if(g.ok)tdee=Math.min(tdee*1.25,Math.max(tdee*.75,tdee*.5+g.tdee*.5))}const o=OBJ[pf.obj],minK=pf.sexo==='Hombre'?1500:1200;
+  let tdee=bmr*fac;if(pf.adapt&&pf===db.perfil){const g=gastoRealC();if(g.ok)tdee=Math.min(tdee*1.25,Math.max(tdee*.75,tdee*.5+g.tdee*.5))}const o=OBJ[pf.obj]||OBJ.mant,minK=pf.sexo==='Hombre'?1500:1200;
   const kcal=Math.max(minK,Math.round(tdee*(1+o.f)/10)*10);
   const p=Math.round(pf.peso*o.pr),g=Math.round(Math.max(pf.peso*0.8,kcal*0.22/9)),c=Math.max(0,Math.round((kcal-p*4-g*9)/4));
   return {bmr:Math.round(bmr),tdee:Math.round(tdee),kcal,p,c,g,fac,az:Math.round(kcal*0.10/4)};
@@ -691,7 +692,7 @@ function vNutricion(){
    ${pz.length>1?`<div class="mut" style="margin-top:10px">${pz.map(x=>`${fmtF(x.fecha)}: <b style="color:var(--txt)">${x.kg}</b>`).join(' · ')}</div><div class="mut" style="margin-top:6px">Cambio: ${(pz[pz.length-1].kg-pz[0].kg>0?'+':'')+Math.round((pz[pz.length-1].kg-pz[0].kg)*10)/10} kg</div>`:'<div class="mut" style="margin-top:8px">Pésate 1 vez por semana en ayunas para ver tu tendencia</div>'}${graficaPeso()}</div>
   ${tarjetaMetaPeso()}`;
 }
-function abrirAli(cm){if(Date.now()-(window._ultSyncAC||0)>3e5){window._ultSyncAC=Date.now();syncComunidad().then(()=>{if($('#modal .modal')&&!A.sel)pintarAli()})}A={comida:cm,sel:null,q:'',modo:'por',cant:1,tab:'buscar',sub:'base',rq:'',rf:cm,rorden:'fit'};pintarAli()}
+function abrirAli(cm){if(Date.now()-(window._ultSyncAC||0)>3e5){window._ultSyncAC=Date.now();syncComunidad().then(()=>{if($('#modal .modal[data-ali="1"]')&&!A.sel&&!A.recSel&&!A.manual&&!A.voz)pintarAli()})}A={comida:cm,sel:null,q:'',modo:'por',cant:1,tab:'buscar',sub:'base',rq:'',rf:cm,rorden:'fit'};pintarAli()}
 function pintarAli(){
   let h;
   if(A.cargando){h=`<div class="empty"><div>🔎</div>Buscando producto ${esc(A.cargando)}…</div>`}
@@ -873,7 +874,7 @@ function limpiarDB(d){
   o.registros=arr(d.registros).filter(r=>r&&fec(r.fecha)).map(r=>({ej:str(r.ej,80),peso:num(r.peso,0,2000),reps:num(r.reps,0,1000),fecha:r.fecha,pr:!!r.pr,...(r.ts?{ts:num(r.ts,0,9e15)}:{}),...(r.ver===false?{ver:false}:{})}));
   o.cardio=arr(d.cardio).filter(c=>c&&fec(c.fecha)).map(c=>({act:str(c.act,30),min:num(c.min,0,1440),km:num(c.km,0,500),int:['Baja','Media','Alta'].includes(c.int)?c.int:'Media',fecha:c.fecha}));
   o.comidas=arr(d.comidas).filter(c=>c&&fec(c.fecha)).map(c=>({fecha:c.fecha,comida:COMIDAS.map(x=>x[0]).includes(c.comida)?c.comida:'Snacks',n:str(c.n),cant:str(c.cant,60),kcal:num(c.kcal,0,2e4),p:num(c.p,0,2e3),c:num(c.c,0,2e3),g:num(c.g,0,2e3),az:num(c.az,0,2e3)}));
-  o.bienvenida=!!d.bienvenida;o.pro=!!d.pro;o.inst=num(d.inst,0,9e15)||Date.now();if(d.coachUso&&typeof d.coachUso==='object')o.coachUso={f:str(d.coachUso.f,10),n:num(d.coachUso.n,0,999)};if(d.plan&&Array.isArray(d.plan.dias))o.plan={creado:num(d.plan.creado,0,9e15),dias:d.plan.dias.slice(0,7).filter(x=>x&&fec(x.f)).map(x=>({f:x.f,c:Object.fromEntries(Object.entries(x.c||{}).filter(([k,v])=>COMIDAS.some(c=>c[0]===k)&&v&&v.id).map(([k,v])=>[k,{id:str(v.id,40),porc:num(v.porc,0.5,3)||1}]))}))};o.planElegido=!!d.planElegido;o.favAli=arr(d.favAli).map(x=>str(x,120)).slice(0,300);o.favRec=arr(d.favRec).map(x=>str(x,40)).slice(0,300);o.bloqueados=arr(d.bloqueados).map(x=>str(x,64)).filter(Boolean);
+  o.bienvenida=!!d.bienvenida;o.prefsHecho=!!d.prefsHecho;if(d.prefs&&typeof d.prefs==='object'){const okc=k=>typeof k==='string'&&k.length<20;o.prefs={dieta:['omni','pesce','vege','vegano'].includes(d.prefs.dieta)?d.prefs.dieta:'omni',alergias:arr(d.prefs.alergias).filter(okc).slice(0,20),noGusta:arr(d.prefs.noGusta).filter(okc).slice(0,20)}}o.pro=!!d.pro;o.inst=num(d.inst,0,9e15)||Date.now();if(d.coachUso&&typeof d.coachUso==='object')o.coachUso={f:str(d.coachUso.f,10),n:num(d.coachUso.n,0,999)};if(d.plan&&Array.isArray(d.plan.dias))o.plan={creado:num(d.plan.creado,0,9e15),dias:d.plan.dias.slice(0,7).filter(x=>x&&fec(x.f)).map(x=>({f:x.f,c:Object.fromEntries(Object.entries(x.c||{}).filter(([k,v])=>COMIDAS.some(c=>c[0]===k)&&v&&v.id).map(([k,v])=>[k,{id:str(v.id,40),porc:num(v.porc,0.5,3)||1}]))}))};o.planElegido=!!d.planElegido;o.favAli=arr(d.favAli).map(x=>str(x,120)).slice(0,300);o.favRec=arr(d.favRec).map(x=>str(x,40)).slice(0,300);o.bloqueados=arr(d.bloqueados).map(x=>str(x,64)).filter(Boolean);
   o.pesos=arr(d.pesos).filter(x=>x&&fec(x.fecha)).map(x=>({fecha:x.fecha,kg:num(x.kg,20,400)}));
   const ali=a=>({n:str(a.n)||'Alimento',marca:str(a.marca,60),kcal:num(a.kcal,0,1000),p:num(a.p,0,100),c:num(a.c,0,100),g:num(a.g,0,100),az:a.az==null||a.az===''?null:num(a.az,0,100),por:str(a.por,30)||'porción',pg:num(a.pg,1,5000)||100,codigo:str(a.codigo,32).replace(/\D/g,'')});
   o.misAli=arr(d.misAli).filter(a=>a&&typeof a==='object').map(ali);
@@ -1140,7 +1141,7 @@ function abrirMenu(){if(document.getElementById('menuUsr'))return;SFX.tap();cons
   const it=(ic,t,fn)=>`<button class="mitem" onclick="cerrarMenuUsr();${fn}"><span>${ic}</span>${t}</button>`;
   d.innerHTML=`<div class="mfondo" onclick="cerrarMenuUsr()"></div><div class="mcaja">
    <div class="row" style="gap:14px;padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:6px">${avatar(52)}<div class="grow" style="min-width:0"><b style="font-size:18px">${esc(nombreUsr())}</b><div class="mut" style="font-size:12px">🔥 ${rachaNut()} días · 🏋️ ${rachaGym()} sem · 🏅 ${Object.keys(db.logros||{}).length}</div></div></div>
-   ${it('👤','Mi perfil y objetivo',"go('perfil')")}${it('🏅','Mis logros',"go('logros',{volverL:S.view})")}${it('⚔️','Competir con un compa',"go('competir')")}${it('📏','Medidas y fotos',"go('cuerpo')")}${it('⏳','Ayuno intermitente',"go('ayuno')")}${it('🛒','Lista del súper',"go('super')")}${it('📅','Plan de comidas semanal',"go('plan',{volverPlan:S.view})")}${it('💎','Repzo Pro',"go('pro',{volverPro:S.view,proMotivo:''})")}${it('🍲','Mis recetas',"go('nutricion');abrirAli('Comida');A.tab='recetas';A.rf='mias';pintarAli()")}
+   ${it('👤','Mi perfil y objetivo',"go('perfil')")}${it('🏅','Mis logros',"go('logros',{volverL:S.view})")}${it('⚔️','Competir con un compa',"go('competir')")}${it('📏','Medidas y fotos',"go('cuerpo')")}${it('⏳','Ayuno intermitente',"go('ayuno')")}${it('🛒','Lista del súper',"go('super')")}${it('🥗','Mis preferencias de comida',"go('prefs',{volverPrefs:S.view})")}${it('📅','Plan de comidas semanal',"go('plan',{volverPlan:S.view})")}${it('💎','Repzo Pro',"go('pro',{volverPro:S.view,proMotivo:''})")}${it('🍲','Mis recetas',"go('nutricion');abrirAli('Comida');A.tab='recetas';A.rf='mias';pintarAli()")}
    ${it('💾','Respaldo de datos',"exportar()")}${it('⚙️','Configuración',"go('ajustes',{volver:['inicio','nutricion'].includes(S.view)?S.view:'nutricion'})")}</div>`;
   document.body.appendChild(d)}
 function vLogros(){const rg=rachaGym(),rn=rachaNut(),rc=rachaCrea();
@@ -1685,12 +1686,20 @@ function vSocialEntrar(bv){const m=S.socModo||'registro';
    <div class="mut" style="font-size:12px;margin:10px 0 4px">Correo</div><input id="soE" type="email" autocomplete="email" placeholder="tu@correo.com">
    <div class="mut" style="font-size:12px;margin:10px 0 4px">Contraseña</div><input id="soP" type="password" autocomplete="${m==='registro'?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres">
    ${m==='registro'?`<label class="row" style="gap:10px;margin-top:14px;font-size:13px;align-items:flex-start"><input id="soOK" type="checkbox" style="width:22px;height:22px;flex:none;margin-top:2px"><span>Tengo <b>13 años o más</b> y acepto las reglas: nada de desnudos, violencia, acoso, spam ni contenido peligroso. Las publicaciones reportadas se ocultan.</span></label>`:''}
-   <button class="btn" style="margin-top:14px" onclick="enviarAuth('${m}')">${m==='registro'?'Crear cuenta':'Entrar'}</button>
-   ${m==='entrar'?`<button style="background:none;color:var(--acc);font-size:13px;width:100%;margin-top:10px" onclick="const e=document.getElementById('soE').value.trim();if(!e){aviso('Escribe tu correo');return}recuperar(e).then(()=>aviso('Te mandamos un correo para cambiar tu contraseña')).catch(x=>aviso(x.message))">¿Olvidaste tu contraseña?</button>`:''}</div>
+   <button class="btn" style="margin-top:14px" onclick="enviarAuth('${m}',this)">${m==='registro'?'Crear cuenta':'Entrar'}</button>
+   ${m==='entrar'?`<button style="background:none;color:var(--acc);font-size:13px;width:100%;margin-top:10px" onclick="const e=document.getElementById('soE').value.trim();if(!e){aviso('Escribe tu correo');return}avisoRecuperar(e)">¿Olvidaste tu contraseña?</button>`:''}</div>
   <div class="mut" style="font-size:11px;text-align:center">Tu correo no se muestra a nadie. Tus datos de entreno y comida siguen solo en tu celular; solo se sube lo que tú publicas.</div>`}
-async function enviarAuth(m){const e=document.getElementById('soE').value.trim(),pw=document.getElementById('soP').value;
-  try{if(m==='registro'){const n=document.getElementById('soN').value.trim();if(n.length<2){aviso('Pon tu nombre (2+ letras)');return}if(!document.getElementById('soOK').checked){aviso('Acepta las reglas para continuar');return}
-      await registro(e,pw,n);db.usuario={...(db.usuario||{}),nombre:n};save()}else await entrar(e,pw);trasEntrar()}catch(x){SFX.error();aviso(x.message)}}
+function avisoRecuperar(e){recuperar(e).then(()=>modal(`<h2>📧 Revisa tu correo</h2><div class="mut" style="margin:10px 0;font-size:14px">Si <b>${esc(e)}</b> tiene cuenta en Repzo, te llegará un correo para cambiar tu contraseña.<br><br>⚠️ Busca también en <b>Spam</b> o <b>Promociones</b>: llega de <i>noreply@entrenos-e6ea3.firebaseapp.com</i>.<br><br>Si entraste con Google, no tienes contraseña: usa "Continuar con Google".</div><button class="btn" onclick="cerrar()">Entendido</button>`)).catch(x=>errorAuth('No se pudo enviar el correo',esc(x.message||'')))}
+function errorAuth(t,det){SFX.error();vib([30,40,30]);modal(`<h2>⚠️ ${esc(t)}</h2>${det?`<div class="mut" style="margin:10px 0;font-size:14px">${det}</div>`:''}<button class="btn" style="margin-top:12px" onclick="cerrar()">Entendido</button>`)}
+async function enviarAuth(m,btn){const e=document.getElementById('soE').value.trim(),pw=document.getElementById('soP').value;
+  if(!navigator.onLine){errorAuth('Sin internet','Conéctate a internet para crear tu cuenta o entrar.');return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)){errorAuth('Revisa tu correo','Escríbelo completo, por ejemplo: nombre@gmail.com');return}
+  if(pw.length<6){errorAuth('Contraseña muy corta','Debe tener al menos 6 caracteres.');return}
+  if(m==='registro'){const n=document.getElementById('soN').value.trim();if(n.length<2){errorAuth('Falta tu nombre','Escribe cómo quieres que te vean los demás (2 letras o más).');return}if(!document.getElementById('soOK').checked){errorAuth('Falta aceptar las reglas','Marca la casilla de "Tengo 13 años o más y acepto las reglas" para continuar.');return}}
+  if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent='Un momento…'}
+  try{const conLimite=(pr)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r(new Error('El servidor tardó demasiado. Revisa tu internet e intenta de nuevo.')),20000))]);
+    if(m==='registro'){const n=document.getElementById('soN').value.trim();await conLimite(registro(e,pw,n));db.usuario={...(db.usuario||{}),nombre:n};save()}else await conLimite(entrar(e,pw));trasEntrar()}
+  catch(x){if(btn){btn.disabled=false;btn.textContent=btn.dataset.t}errorAuth(m==='registro'?'No se pudo crear la cuenta':'No se pudo entrar',esc(x&&x.message||String(x))+'<br><br><span style="font-size:12px">Si sigue fallando, toma captura de este mensaje.</span>')}}
 function nuevaPub(){S.pub={texto:'',foto:'',extra:false};pintarPub()}
 function resumenHoyTxt(){const rs=db.registros.filter(r=>r.fecha===hoy()),t=totDia();const L=[];if(rs.length){const ej=[...new Set(rs.map(r=>r.ej))];L.push(`🏋️ ${rs.length} series · ${ej.length} ejercicios`);const pr=rs.filter(r=>r.pr);if(pr.length)L.push('🏆 Récord: '+pr.map(p=>p.ej+' '+p.peso+' kg').join(', '))}
   if(t.kcal)L.push(`🥗 ${Math.round(t.kcal)} kcal · ${Math.round(t.p)} g proteína`);const r=rachaNut();if(r)L.push(`🔥 Racha de ${r} días`);return L.join('\n')}
@@ -1712,7 +1721,7 @@ async function entrarGoogle(b){if(!GL){aviso('Google solo funciona en la app ins
     guardarAuth(j);if(!db.usuario||!db.usuario.nombre){db.usuario={...(db.usuario||{}),nombre:(g.nombre||j.displayName||'').slice(0,30)};save()}await asegurarPerfil(g.nombre||j.displayName);trasEntrar()}
   catch(e){if(b)b.disabled=false;const m=String(e&&(e.message||e.code)||e||'');if(/^cancelado$/i.test(m))return;SFX.error();
     modal(`<h2>⚠️ No se pudo entrar con Google</h2><div class="mut" style="margin:10px 0">Mándale este mensaje a quien te pasó la app:</div><div style="background:var(--card2);border-radius:12px;padding:12px;font-size:13px;word-break:break-word;user-select:text">${esc(m||'(sin mensaje)')}</div><button class="btn ghost" style="margin-top:12px" onclick="cerrar()">Cerrar</button>`)}}
-function trasEntrar(){db.bienvenida=true;save();setTimeout(syncDuelos,500);SOC.cargado=false;SFX.ok();if(S.view==='bienvenida')S.view='nutricion';render()}
+function trasEntrar(){db.bienvenida=true;save();if(!db.prefsHecho)S.view='prefs';setTimeout(syncDuelos,500);SOC.cargado=false;SFX.ok();if(S.view==='bienvenida')S.view=db.prefsHecho?'nutricion':'prefs';render()}
 function vBienvenida(){const m=S.socModo;document.body.classList.add('sinTabs');
   if(m)return `<button class="topbtn" onclick="S.socModo=null;render()">‹</button>`+vSocialEntrar(true);
   return `<div style="min-height:80vh;display:flex;flex-direction:column;justify-content:center;text-align:center">
@@ -1720,7 +1729,7 @@ function vBienvenida(){const m=S.socModo;document.body.classList.add('sinTabs');
    <button class="btn" style="background:#fff;color:#1f1f1f;display:flex;align-items:center;justify-content:center;gap:10px" onclick="entrarGoogle(this)"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar con Google</button>
    <button class="btn ghost" style="margin-top:12px" onclick="S.socModo='registro';render()">✉️ Crear cuenta con correo</button>
    <button class="btn ghost" style="margin-top:12px" onclick="S.socModo='entrar';render()">Ya tengo cuenta</button>
-   <button style="background:none;color:var(--mut);margin-top:22px;font-size:14px;text-decoration:underline" onclick="db.bienvenida=true;save();S.view='nutricion';render()">Usar sin cuenta</button>
+   <button style="background:none;color:var(--mut);margin-top:22px;font-size:14px;text-decoration:underline" onclick="db.bienvenida=true;save();S.view=db.prefsHecho?'nutricion':'prefs';render()">Usar sin cuenta</button>
    <div class="mut" style="font-size:11px;margin-top:18px">Sin cuenta la app funciona igual; solo necesitas cuenta para la comunidad. Tus datos de entreno y comida se quedan en tu celular.</div></div>`}
 function tarjetaCuenta(){const a=fbAuth();if(!a)return `<div class="card"><h2>👤 Cuenta</h2><div class="mut" style="font-size:13px;margin:6px 0 10px">Crea una cuenta para usar la comunidad</div><button class="btn" onclick="go('social')">Iniciar sesión</button></div>`;
   return `<div class="card"><h2>👤 Cuenta</h2><div class="mut" style="font-size:13px;margin:6px 0 10px">Sesión iniciada${a.email?' · '+esc(a.email):''}</div><button class="btn ghost" onclick="cerrarSesion()">Cerrar sesión</button><button class="btn ghost" style="margin-top:10px;color:var(--warn)" onclick="confirmarBorrarCuenta()">Borrar mi cuenta</button></div>`}
@@ -1796,16 +1805,19 @@ function objetivoComida(cm){if(!db.perfil)return null;const m=metas(),pc=(repart
   for(const k of ['p','c','g'])o[k]=Math.max(0,o[k]);return o}
 function fitReceta(t,o){if(!o)return null;const e=(a,b)=>Math.min(1,Math.abs(a-b)/Math.max(b,1));return Math.max(0,Math.round(100-100*(.45*e(t.kcal,o.kcal)+.3*e(t.p,Math.max(o.p,5))+.15*e(t.c,Math.max(o.c,5))+.1*e(t.g,Math.max(o.g,3)))))}
 function vistaRecetario(){const o=objetivoComida(A.comida),ws=norm(A.rq).split(/\s+/).filter(Boolean),f=A.rf;
-  let rs=[...db.recetas.map(r=>({...r,mia:true})),...recetasCatalogo()];
+  const EXC=excluidos();let rs=[...db.recetas.map(r=>({...r,mia:true})),...recetasCatalogo().filter(r=>recetaPermitida(r,EXC))].filter(r=>r.mia||cumpleAntojo(r));
   if(f==='fav')rs=rs.filter(r=>(db.favRec||[]).includes(String(r.id)));else if(f==='mias')rs=rs.filter(r=>r.mia);else if(f&&f!=='todas')rs=rs.filter(r=>r.mia||r.tipos.includes(TIPO_DE[f]));
   if(ws.length)rs=rs.filter(r=>{const k=norm(r.n+' '+r.ings.map(x=>x.n).join(' '));return ws.every(w=>k.includes(w))});
+  let amplio=false;if(!rs.length&&((S.antojo&&S.antojo.length)||S.antojoTx)&&f&&!['todas','fav','mias'].includes(f)){amplio=true;rs=[...db.recetas.map(r=>({...r,mia:true})),...recetasCatalogo().filter(r=>recetaPermitida(r,EXC))].filter(r=>r.mia||cumpleAntojo(r));if(ws.length)rs=rs.filter(r=>{const k=norm(r.n+' '+r.ings.map(x=>x.n).join(' '));return ws.every(w=>k.includes(w))})}
   const it=rs.map(r=>{const t=totRec(r),pp={kcal:t.kcal/(r.porciones||1),p:t.p/(r.porciones||1),c:t.c/(r.porciones||1),g:t.g/(r.porciones||1)};return {r,pp,fit:fitReceta(pp,o)}});
   const ord=A.rorden;it.sort((a,b)=>ord==='prot'?b.pp.p-a.pp.p:ord==='kcal'?a.pp.kcal-b.pp.kcal:ord==='rapidas'?(a.r.min||99)-(b.r.min||99):(b.fit??0)-(a.fit??0));
   window.REC_RES=it.map(x=>x.r);
   const col=v=>v>=75?'var(--acc2)':v>=50?'var(--gold)':'var(--warn)';
   const ordenes=[['fit','⇅ Mejor opción'],['prot','💪 Más proteína'],['kcal','🪶 Menos kcal'],['rapidas','⏱ Rápidas']];
   return `<div class="mut" style="font-size:13px;font-weight:600">Recetas para ${A.comida}</div>
-   <div class="row rcrear" style="gap:8px;margin-top:10px"><button class="pill" style="padding:12px 8px" onclick="A.rorden='fit';A.rf='${A.comida}';pintarAli()">✨ Para mí</button><button class="pill" style="padding:12px 8px" onclick="A.rec={id:Date.now(),n:'',foto:'',porciones:1,ings:[]};A.recNueva=true;pintarAli()">＋ Crear manualmente</button></div>
+   <div class="row rcrear" style="gap:8px;margin-top:10px"><button class="pill" style="padding:12px 8px" onclick="preguntarAntojo()">✨ Para mí</button><button class="pill" style="padding:12px 8px" onclick="A.rec={id:Date.now(),n:'',foto:'',porciones:1,ings:[]};A.recNueva=true;pintarAli()">＋ Crear manualmente</button></div>
+   ${(S.antojo&&S.antojo.length)||S.antojoTx?`<div class="row" style="margin-top:8px;font-size:12px"><span class="mut grow">😋 Filtrando por: ${esc([...(S.antojo||[]).map(k=>(ANTOJOS.find(a=>a[0]===k)||['',''])[1]),S.antojoTx].filter(Boolean).join(', '))}</span><button style="background:none;color:var(--acc);font-size:12px" onclick="S.antojo=[];S.antojoTx='';A.rq='';pintarAli()">Quitar</button></div>`:''}${!db.prefsHecho?`<div class="row" style="margin-top:8px;font-size:12px;gap:6px" onclick="cerrar();go('prefs',{volverPrefs:'nutricion'})"><span class="grow mut">🥗 ¿Hay algo que no comas? Personaliza tus recetas</span><b style="color:var(--acc)">›</b></div>`:''}
+   ${amplio?`<div class="mut" style="font-size:12px;margin-top:6px">No hubo opciones de ${A.comida.toLowerCase()} con eso; te muestro de todas las comidas 👇</div>`:''}
    <div class="rsticky"><input style="border-radius:99px;padding-left:18px" placeholder="🔍  Buscar recetas" value="${esc(A.rq)}" oninput="A.rq=this.value;pintarAli();const q=document.getElementById('rq');if(q){q.focus();q.setSelectionRange(99,99)}" id="rq">
    <div class="chips" style="margin-top:8px;flex-wrap:nowrap;overflow-x:auto">
     <button class="on" onclick="menuOrden(this)" style="white-space:nowrap">${ordenes.find(x=>x[0]===A.rorden)[1]} ⌄</button>
@@ -1911,7 +1923,7 @@ function comprarPro(){if(!MONETIZAR){aviso('🎁 Durante la beta tienes todo Pro
 function contarCoach(){if(esPro())return true;const h=hoy();db.coachUso=db.coachUso&&db.coachUso.f===h?db.coachUso:{f:h,n:0};if(db.coachUso.n>=LIM_GRATIS.coach){go('pro',{proMotivo:'Usaste tus '+LIM_GRATIS.coach+' preguntas de hoy al Coach',volverPro:'coach'});return false}db.coachUso.n++;save();return true}
 
 // ===== Plan de comidas semanal =====
-function recetasPlan(){return [...recetasCatalogo(),...db.recetas.map(r=>({...r,tipos:'DCNS',mia:true}))]}
+function recetasPlan(todas){const rs=[...recetasCatalogo(),...db.recetas.map(r=>({...r,tipos:'DCNS',mia:true}))];if(todas)return rs;const ex=excluidos();return rs.filter(r=>r.mia||recetaPermitida(r,ex))}
 function generarPlan(){if(!db.perfil){aviso('Primero completa tu perfil para calcular tus calorías');go('perfil');return}
   const m=metas(),rep=reparto(),rs=recetasPlan(),usadas={},dias=[];
   for(let d=0;d<7;d++){const f=fstr(new Date(Date.now()+d*864e5)),dia={f,c:{}};
@@ -1923,7 +1935,7 @@ function generarPlan(){if(!db.perfil){aviso('Primero completa tu perfil para cal
       usadas[el.r.id]=(usadas[el.r.id]||0)+1;dia.c[cm]={id:String(el.r.id),porc:el.porc}}
     dias.push(dia)}
   db.plan={creado:Date.now(),dias};save();SFX.record();vib([40,30,80]);render()}
-function recetaPorId(id){return recetasPlan().find(r=>String(r.id)===String(id))}
+function recetaPorId(id){return recetasPlan(true).find(r=>String(r.id)===String(id))}
 function vPlan(){const P=db.plan,m=db.perfil?metas():null;
   const cab=`<button class="back" onclick="go(S.volverPlan||'nutricion')">‹ Volver</button><div class="row"><div class="grow"><h1 style="margin:0">📅 Plan semanal</h1><div class="sub" style="margin:2px 0 12px">Recetas que cuadran con tus ${m?m.kcal+' kcal':'calorías'}</div></div></div>`;
   if(!P||!P.dias||!P.dias.length||P.dias[P.dias.length-1].f<hoy())return cab+`<div class="card" style="text-align:center;padding:26px 16px"><div style="font-size:56px">🍽️</div><h2 style="margin:8px 0">Arma tu semana en un toque</h2><div class="mut" style="font-size:14px;margin-bottom:16px">Elegimos desayuno, comida, cena y snack para 7 días, con porciones ajustadas a tu meta de calorías y proteína.</div><button class="btn" onclick="generarPlan()">✨ Generar mi plan</button></div>`;
@@ -1985,6 +1997,39 @@ function recordatoriosInteligentes(c,base){const ns=[],ahora=new Date(),hoyS=hoy
     if(f>ahora)ns.push({...base,id:1400,title:'💪 Te extrañamos en el gym',body:'Llevas 4 días sin entrenar. Un entreno corto también cuenta',schedule:{at:f,allowWhileIdle:true}})}
   return ns}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')reprogramar()});
+
+// ===== Preferencias de comida (cuestionario) =====
+const CAT_ALI={res:[/bistec|carne molida|\bres\b/],cerdo:[/cerdo|chorizo|tocino|jamon de cerdo/],aves:[/pollo|pavo|pechuga|muslo/],pescado:[/atun|salmon|tilapia|pescado/],mariscos:[/camaron|marisco/],huevo:[/huevo|clara de huevo/],
+  lacteos:[/^leche(?! de almendra)|queso|yogur|crema acida|cottage|whey|caseina/],gluten:[/\bpan\b|pan integral|tortilla de harina|pasta|bolillo|hot cake|granola/],frutos:[/almendra|nuez|cacahuate|crema de cacahuate/],soya:[/soya|tofu/],
+  champinon:[/champinon/],aguacate:[/aguacate/],picante:[/chile|jalapeno|serrano|chipotle/],cebolla:[/cebolla/],miel:[/miel/]};
+const DIETAS=[['omni','🍗 Como de todo',[]],['pesce','🐟 Pescetariano',['res','cerdo','aves']],['vege','🥚 Vegetariano',['res','cerdo','aves','pescado','mariscos']],['vegano','🌱 Vegano',['res','cerdo','aves','pescado','mariscos','huevo','lacteos','miel']]];
+const ALERGIAS=[['lacteos','🥛 Lácteos / lactosa'],['gluten','🌾 Gluten'],['huevo','🥚 Huevo'],['mariscos','🦐 Mariscos'],['frutos','🥜 Frutos secos y cacahuate'],['soya','🫘 Soya'],['pescado','🐟 Pescado']];
+const NO_GUSTA=[['res','🥩 Res'],['cerdo','🐖 Cerdo'],['pescado','🐟 Pescado'],['champinon','🍄 Champiñones'],['aguacate','🥑 Aguacate'],['picante','🌶️ Picante'],['cebolla','🧅 Cebolla'],['huevo','🥚 Huevo']];
+const prefs=()=>({dieta:'omni',alergias:[],noGusta:[],...(db.prefs||{})});
+function excluidos(){const P=prefs();return new Set([...(DIETAS.find(d=>d[0]===P.dieta)||DIETAS[0])[2],...P.alergias,...P.noGusta])}
+function catsIng(n){const k=norm(n),out=[];for(const [c,res] of Object.entries(CAT_ALI))if(res.some(re=>re.test(k)))out.push(c);return out}
+function recetaPermitida(r,ex){ex=ex||excluidos();if(!ex.size)return true;return !r.ings.some(i=>catsIng(i.n).some(c=>ex.has(c)))}
+function vPrefs(){const P=S.prefsTmp||(S.prefsTmp=JSON.parse(JSON.stringify(prefs()))),prim=!db.prefsHecho;
+  const chip=(lista,k,t)=>`<button class="${P[lista].includes(k)?'on':''}" onclick="const L=S.prefsTmp.${lista};const i=L.indexOf('${k}');if(i>=0)L.splice(i,1);else L.push('${k}');render()">${t}</button>`;
+  return `${prim?'':`<button class="back" onclick="S.prefsTmp=null;go(S.volverPrefs||'perfil')">‹ Volver</button>`}
+  <h1>${prim?'🥗 Personaliza tus recetas':'🥗 Mis preferencias de comida'}</h1><div class="sub">${prim?'3 preguntas rápidas para que el plan y las recetas solo usen lo que sí comes':'El plan semanal, las recetas sugeridas y el Coach respetan esto'}</div>
+  <div class="card"><h2>1 · ¿Cómo comes?</h2><div class="chips" style="margin-top:10px">${DIETAS.map(([k,t])=>`<button class="${P.dieta===k?'on':''}" onclick="S.prefsTmp.dieta='${k}';render()">${t}</button>`).join('')}</div></div>
+  <div class="card"><h2>2 · ¿Alergias o intolerancias?</h2><div class="mut" style="font-size:12px">Marca todas las que apliquen</div><div class="chips" style="margin-top:10px">${ALERGIAS.map(([k,t])=>chip('alergias',k,t)).join('')}</div></div>
+  <div class="card"><h2>3 · ¿Algo que no te guste?</h2><div class="chips" style="margin-top:10px">${NO_GUSTA.map(([k,t])=>chip('noGusta',k,t)).join('')}</div></div>
+  <div class="mut" style="font-size:12px;text-align:center;margin-bottom:10px">Quedan <b style="color:var(--txt)">${recetasPlan().filter(r=>recetaPermitida(r,new Set([...(DIETAS.find(d=>d[0]===P.dieta)||DIETAS[0])[2],...P.alergias,...P.noGusta]))).length}</b> recetas que encajan contigo</div>
+  <button class="btn" onclick="db.prefs=S.prefsTmp;db.prefsHecho=true;S.prefsTmp=null;save();SFX.ok();aviso('✓ Preferencias guardadas');go(S.volverPrefs||'nutricion')">${prim?'Listo, continuar':'Guardar'}</button>
+  ${prim?`<button style="background:none;color:var(--mut);width:100%;margin-top:12px;font-size:14px" onclick="db.prefsHecho=true;S.prefsTmp=null;save();go('nutricion')">Omitir por ahora</button>`:''}
+  <div class="mut" style="font-size:11px;text-align:center;margin-top:10px">⚠️ Si tienes una alergia severa, revisa siempre las etiquetas de los productos.</div><div style="height:90px"></div>`}
+// ¿Qué se te antoja?
+const ANTOJOS=[['aves','🍗 Pollo o pavo'],['res','🥩 Res'],['pescado','🐟 Pescado'],['huevo','🥚 Huevo'],['vege','🥦 Sin carne'],['rapido','⏱️ Algo rápido'],['ligero','🪶 Ligero'],['proteina','💪 Mucha proteína']];
+function preguntarAntojo(){const sel=new Set(S.antojo||[]);modal(`<h2>😋 ¿Qué se te antoja?</h2><div class="mut" style="font-size:13px;margin:4px 0 12px">Elige uno o varios, o escribe un ingrediente</div>
+  <div class="chips">${ANTOJOS.map(([k,t])=>`<button class="${sel.has(k)?'on':''}" onclick="this.classList.toggle('on')" data-k="${k}">${t}</button>`).join('')}</div>
+  <input id="antTx" style="margin-top:12px" placeholder="Ej. atún, avena, tacos…" value="${esc(S.antojoTx||'')}">
+  <button class="btn" style="margin-top:12px" onclick="S.antojo=[...document.querySelectorAll('#modal .chips button.on')].map(b=>b.dataset.k);S.antojoTx=document.getElementById('antTx').value.trim();aplicarAntojo()">Ver recetas</button>
+  <button class="btn ghost" style="margin-top:8px" onclick="S.antojo=[];S.antojoTx='';aplicarAntojo()">Sorpréndeme</button>`);document.querySelector('#modal .modal').dataset.ali='';}
+function aplicarAntojo(){A.rorden=(S.antojo||[]).includes('proteina')?'prot':(S.antojo||[]).includes('ligero')?'kcal':(S.antojo||[]).includes('rapido')?'rapidas':'fit';A.rq=S.antojoTx||'';A.rf=A.comida;A.tab='recetas';const m=$('#modal .modal');if(m)m.remove();pintarAli()}
+function cumpleAntojo(r){const a=S.antojo||[];if(!a.length)return true;const cats=new Set(r.ings.flatMap(i=>catsIng(i.n)));const carnes=['res','cerdo','aves','pescado','mariscos'];
+  const prot=a.filter(k=>['aves','res','pescado','huevo'].includes(k));if(prot.length&&!prot.some(k=>cats.has(k)))return false;if(a.includes('vege')&&carnes.some(c=>cats.has(c)))return false;if(a.includes('rapido')&&(r.min||99)>15)return false;return true}
 </script>
 </body>
 </html>
