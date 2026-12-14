@@ -184,7 +184,8 @@ html[data-tema=claro] .icoej{background:radial-gradient(circle at 50% 40%,color-
 .onb-op .e{font-size:24px;width:32px;text-align:center}.onb-op small{display:block;color:var(--mut);font-size:12px;margin-top:2px;font-weight:400}.onb-op small.fb{color:var(--txt);margin-top:6px;animation:vIn .3s both}
 .onb-op .chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:900;flex:none}
 .onb-op.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}.onb-op.on .chk{background:var(--acc);border-color:var(--acc);color:#fff}
-.onb-pie{position:sticky;bottom:0;margin:18px -16px 0;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,var(--bg) 30%)}
+.onb-pie{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:28px 16px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 92%,transparent) 45%)}
+.onb-pie .btn{max-width:560px;margin-left:auto;margin-right:auto;display:block}
 .rueda{height:200px;overflow-y:auto;scroll-snap-type:y mandatory;text-align:center;-webkit-mask:linear-gradient(transparent,#000 35%,#000 65%,transparent)}.rueda::-webkit-scrollbar{display:none}
 .rueda div:not([style]){height:40px;line-height:40px;scroll-snap-align:center;font-size:20px;color:var(--mut)}.rueda div.sel{color:var(--txt);font-weight:800;font-size:24px}
 .rueda-marca{position:absolute;left:0;right:0;top:80px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--acc) 16%,transparent);pointer-events:none}
@@ -2124,7 +2125,7 @@ function vOnb(){const o=onbD(),p=onbPaso(),d=o.d,N=ONB_PASOS().length,prog=o.i/(
      <div class="onb-pie"><button class="btn" onclick="onbRecordatorios(true)">Activar recordatorios</button><button style="background:none;color:var(--mut);width:100%;margin-top:12px" onclick="onbRecordatorios(false)">Ahora no</button></div>`}
   else if(p.t==='cuenta'){h=`<div style="text-align:center;margin-top:30px"><img src="logo.png" style="width:90px"></div><h1 class="onb-t">¡Casi listo! Guarda tu plan personalizado</h1><div class="mut onb-s">Con una cuenta puedes usar la comunidad, los duelos y el ranking. Tus datos de entreno y comida siempre se quedan en tu celular.</div>
      <div class="onb-pie"><button class="btn" style="background:#fff;color:#1f1f1f" onclick="onbTerminar();entrarGoogle(this)">G&nbsp; Continuar con Google</button><button class="btn ghost" style="margin-top:10px" onclick="onbTerminar();S.view='bienvenida';S.socModo='registro';render()">✉️ Continuar con correo</button><button style="background:none;color:var(--mut);width:100%;margin-top:12px;font-size:14px;text-decoration:underline" onclick="onbTerminar();db.bienvenida=true;save();go('nutricion')">Continuar sin cuenta</button></div>`}
-  return cab+h}
+  return cab+h+'<div style="height:150px"></div>'}
 function onbRecordatorios(si){if(si){db.recordatorios={...(db.recordatorios||{}),gym:{...recCfg().gym,on:true},comida:{...recCfg().comida,on:true}};save();reprogramar()}onbIr(onbD().i+1)}
 function onbTerminar(){const d=onbD().d;db.perfil=onbPerfil();db.prefs={dieta:d.dieta||'omni',alergias:d.alergias||[],noGusta:d.noGusta||[]};db.prefsHecho=true;
   if(d.metaKg&&d.obj!=='mant'){const r=(d.obj==='vol'?{lento:.15,rec:.3,rapido:.5}:{lento:.3,rec:.6,rapido:.9})[d.vel||'rec'],sem=Math.max(1,Math.ceil(Math.abs(d.metaKg-d.peso)/r));db.metaPeso={kg:d.metaKg,fecha:fstr(new Date(Date.now()+sem*7*864e5)),desde:d.peso,inicio:hoy()}}
