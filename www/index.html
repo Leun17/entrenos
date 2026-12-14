@@ -1641,8 +1641,8 @@ function hace(t){if(!t)return 'ahora';const s=(Date.now()-t)/1000;return s<60?'a
 // --- vistas ---
 function vSocial(){const a=fbAuth();if(!a)return vSocialEntrar();if(!SOC.posts.length&&!SOC.cargando&&!SOC.err&&!SOC.cargado){SOC.cargado=true;setTimeout(()=>cargarFeed(),0)}
   const bl=db.bloqueados||[],uid=a.uid,vis=SOC.posts.filter(p=>!bl.includes(p.uid)&&(p.reportes<3||p.uid===uid));
-  return `<div class="row" style="align-items:center"><div class="grow"><h1 style="margin:0">Comunidad</h1><div class="mut" style="font-size:13px">Comparte tu progreso 💪</div></div><button class="icon" onclick="cargarFeed()">🔄</button><button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()">${avatar(42)}</button></div>
-  <div style="height:14px"></div>
+  return `<div class="row" style="align-items:center"><div class="grow"><h1 style="margin:0">Comunidad</h1><div class="mut" style="font-size:13px">Comparte tu progreso 💪</div></div><button class="icon" onclick="cargarFeed();cargarRanking(true)">🔄</button><button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()">${avatar(42)}</button></div>
+  <div style="height:14px"></div>${tarjetaRanking()}
   ${SOC.err?`<div class="card" style="color:var(--warn)">⚠️ ${esc(SOC.err)}</div>`:''}
   ${vis.map(p=>`<div class="card" style="padding:14px">
     <div class="row" style="gap:10px">${p.avatar&&fotoOK(p.avatar)?`<img src="${p.avatar}" style="width:38px;height:38px;border-radius:50%;object-fit:cover">`:`<div class="avatar" style="width:38px;height:38px;font-size:16px">${esc(((p.nombre||'?')[0]||'?').toUpperCase())}</div>`}
@@ -1862,6 +1862,30 @@ async function comunidadPorCodigo(code){const id='cb'+String(code).replace(/\D/g
 async function reportarAlimento(id){if(!localStorage.getItem('fbAuth')){aviso('Inicia sesión para reportar');return}if(!confirm('¿Los datos de este alimento están mal?'))return;const uid=fbAuth().uid;
   try{await commit([wSet(`alimentos/${id}/rep/${uid}`,{t:1},{nuevo:true}),wInc('alimentos/'+id,'reportes',1)]);if(_AC.items[id])_AC.items[id].reportes=(_AC.items[id].reportes||0)+1;localStorage.setItem('aliCom',JSON.stringify(_AC));_ACL=null;aviso('Gracias, lo revisaremos 🙏')}catch(e){aviso(/PERMISSION|permiso/i.test(e.message)?'Ya lo habías reportado':e.message)}}
 setTimeout(syncComunidad,2500);
+
+// ===== Ranking mensual de la comunidad =====
+const RK={lista:null,t:0,cargando:false,ver:false,modo:'global',fotos:{}};
+const puntosMes=o=>o.mes!==hoy().slice(0,7)?0:Math.round((o.dm||0)*100+(o.sm||0)*5+(o.pr||0)*15+Math.min(o.rg||0,52)*20+Math.min(o.rn||0,31)*10);
+async function cargarRanking(forzar){if(RK.cargando||(!forzar&&RK.lista&&Date.now()-RK.t<3e5))return;RK.cargando=true;
+  try{await subirMisStats(true).catch(()=>{});const res=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'stats'}],limit:1000}});
+    const bl=db.bloqueados||[];RK.lista=res.filter(x=>x.document).map(x=>{const uid=x.document.name.split('/').pop();let o={};try{o=JSON.parse(deFS(x.document.fields.d))}catch{}return {uid,n:String(o.n||'Atleta').slice(0,30),p:puntosMes(o),dm:o.dm||0}}).filter(x=>!bl.includes(x.uid)).sort((a,b)=>b.p-a.p||b.dm-a.dm);RK.t=Date.now()}
+  catch(e){RK.err=e.message}RK.cargando=false;if(S.view==='social')render();fotosRanking()}
+async function fotosRanking(){for(const x of filasRanking().filter(x=>!(x.uid in RK.fotos)).slice(0,12)){RK.fotos[x.uid]='';try{const d=docObj(await fsReq('GET','/usuarios/'+x.uid));RK.fotos[x.uid]=d.foto&&fotoOK(d.foto)?d.foto:''}catch{}}if(S.view==='social')render()}
+function filasRanking(){if(!RK.lista)return [];const me=fbAuth()&&fbAuth().uid,amigos=new Set((db.compas||[]).map(c=>c.u).filter(Boolean));
+  const l=RK.modo==='amigos'?RK.lista.filter(x=>x.uid===me||amigos.has(x.uid)):RK.lista;const conPos=l.map((x,i)=>({...x,pos:i+1}));
+  if(RK.ver)return conPos.slice(0,50);const top=conPos.slice(0,3),yo=conPos.find(x=>x.uid===me);return yo&&yo.pos>3?[...top,{sep:true},yo]:top}
+function tarjetaRanking(){if(!RK.lista&&!RK.cargando)setTimeout(()=>cargarRanking(),0);
+  const d=new Date(),fin=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate(),mes=(m=>m[0].toUpperCase()+m.slice(1))(d.toLocaleDateString('es-MX',{month:'long',year:'numeric'})),me=fbAuth().uid;
+  const medal=['#ffc542','#c9ced6','#d08a4e'];
+  const av=x=>RK.fotos[x.uid]?`<img src="${RK.fotos[x.uid]}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;${x.pos<=3?`box-shadow:0 0 0 2px ${medal[x.pos-1]}`:''}">`:`<div class="avatar" style="width:40px;height:40px;font-size:16px;${x.pos<=3?`box-shadow:0 0 0 2px ${medal[x.pos-1]}`:''}">${esc((x.n[0]||'?').toUpperCase())}</div>`;
+  const filas=filasRanking();
+  return `<div class="card" style="padding:14px 14px 8px"><div style="text-align:center"><b style="font-size:19px">🏆 ${mes}</b><div class="mut" style="font-size:12px;margin-top:2px">⏳ ${fin===0?'Último día':'Quedan '+fin+' día'+(fin==1?'':'s')}</div></div>
+   <div class="chips" style="justify-content:center;margin:10px 0 6px">${[['global','🌎 Todos'],['amigos','⚔️ Mis compas']].map(([k,t])=>`<button class="${RK.modo===k?'on':''}" onclick="RK.modo='${k}';render();fotosRanking()">${t}</button>`).join('')}</div>
+   <div class="row mut" style="font-size:12px;padding:4px 6px;border-bottom:1px solid var(--line)"><span style="width:44px">Puesto</span><span class="grow">Atleta</span><span>Puntos del mes</span></div>
+   ${RK.cargando&&!RK.lista?Array.from({length:3},()=>`<div class="row" style="padding:10px 6px"><div class="esq" style="width:30px;height:14px"></div><div class="esq" style="width:40px;height:40px;border-radius:50%"></div><div class="esq grow" style="height:14px"></div></div>`).join(''):
+    filas.map(x=>x.sep?`<div class="mut" style="text-align:center;line-height:1;padding:2px 0">⋮</div>`:`<div class="row" style="padding:8px 6px;border-radius:12px;${x.uid===me?'background:color-mix(in srgb,var(--acc) 14%,transparent)':''}"><b style="width:44px;color:${x.pos<=3?medal[x.pos-1]:'var(--mut)'}">${x.pos<=3?['🥇','🥈','🥉'][x.pos-1]:x.pos.toLocaleString('es-MX')}</b>${av(x)}<span class="grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.n)}${x.uid===me?' <span class="mut">(tú)</span>':''}</span><b>${x.p.toLocaleString('es-MX')}</b></div>`).join('')||`<div class="mut" style="text-align:center;padding:12px;font-size:13px">${RK.modo==='amigos'?'Agrega compas en ⚔️ Competir para verlos aquí':'Aún no hay puntos este mes'}</div>`}
+   ${RK.lista&&RK.lista.length>3?`<button style="background:none;width:100%;padding:10px;font-weight:700" onclick="RK.ver=!RK.ver;render();fotosRanking()">${RK.ver?'Ver menos ⌃':'Ver ranking completo ⌄'}</button>`:''}
+   <div class="mut" style="font-size:11px;text-align:center;padding-bottom:6px" onclick="aviso('Puntos = días entrenados ×100 + series ×5 + récords ×15 + semanas de racha ×20 + días de racha de nutrición ×10',4500)">ⓘ ¿Cómo se calculan los puntos?</div></div>`}
 </script>
 </body>
 </html>
