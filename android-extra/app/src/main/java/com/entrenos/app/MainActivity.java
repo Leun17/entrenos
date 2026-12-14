@@ -10,5 +10,10 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RestTimer.class);
         registerPlugin(GoogleLogin.class);
         super.onCreate(savedInstanceState);
+        // Sin barra de desplazamiento nativa (la línea gris a la derecha)
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().setVerticalScrollBarEnabled(false);
+            getBridge().getWebView().setHorizontalScrollBarEnabled(false);
+        }
     }
 }

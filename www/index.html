@@ -197,7 +197,7 @@ html.bloqueo,html.bloqueo body{overflow:hidden!important;overscroll-behavior:non
 /* Sin barras de desplazamiento visibles */
 html,body,*{scrollbar-width:none}::-webkit-scrollbar{display:none;width:0;height:0}
 /* Intro, menú y placeholders */
-body.primera #app{opacity:0}body.primera.listo #app{opacity:1;transition:opacity .5s ease}body.primera.listo #app>*{animation:vIn .55s cubic-bezier(.2,.8,.2,1) both}
+body.primera #app{opacity:0}html:has(body.primera:not(.listo)),body.primera:not(.listo){overflow:hidden;height:100%}body.primera.listo #app{opacity:1;transition:opacity .5s ease}body.primera.listo #app>*{animation:vIn .55s cubic-bezier(.2,.8,.2,1) both}
 #intro{position:fixed;inset:0;z-index:50;background:#0b0d12;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:introOut .45s ease 1.05s forwards}
 #intro img{width:112px;height:112px;animation:introLogo 1.1s cubic-bezier(.2,.9,.3,1.2) both}
 #intro b{position:absolute;top:calc(50% + 74px);font-size:26px;letter-spacing:6px;color:#fff;opacity:0;animation:introTxt .6s ease .35s forwards}
@@ -235,7 +235,7 @@ button:active,.chips button:active,.pill:active,.herram:active{transform:scale(.
 <nav class="tabs"><div class="tabind"></div>
   <button data-t="inicio" onclick="go('inicio')"><i>🏋️</i>Entrenos</button>
   <button data-t="social" onclick="go('social')"><i>👥</i>Social</button>
-  <button data-t="nutricion" class="centro" onclick="go('nutricion')"><i>🏠</i>Inicio</button>
+  <button data-t="nutricion" class="centro" onclick="go('nutricion')"><i>🏠</i>Hoy</button>
   <button data-t="coach" onclick="go('coach')"><i>✨</i>Coach</button>
   <button data-t="perfil" onclick="go('perfil')"><i id="tabAvatar">👤</i>Perfil</button>
 </nav>
@@ -455,11 +455,7 @@ function vProgreso(){
   const rep={};db.registros.filter(r=>r.fecha.slice(0,7)===fstr(base).slice(0,7)).forEach(r=>{const g=grupoDe(r.ej);rep[g]=(rep[g]||0)+1});const rmx=Math.max(1,...Object.values(rep));
   const e=S.chartEj,rs=e?regs(e):[];
   return `<h1>Progreso</h1><div class="sub">Tu evolución en el gym</div>
-  ${tarjetaMapaMini().replace("volverM:'inicio'","volverM:'progreso'")}${resumenSemanal()}
-  <div class="card" style="background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 22%,var(--card)),var(--card))"><div class="mut" style="font-weight:600">Esta semana</div>
-   <div class="row" style="margin-top:10px;text-align:center"><div><div style="font-size:26px;font-weight:800">${a.dias}</div><div class="mut" style="font-size:12px">días</div></div>
-   <div><div style="font-size:26px;font-weight:800">${a.series}</div><div class="mut" style="font-size:12px">series</div></div>
-   <div><div style="font-size:26px;font-weight:800">${a.vol>=1000?(a.vol/1000).toFixed(1)+'t':a.vol}</div><div class="mut" style="font-size:12px">volumen ${chip(dv)}</div></div></div></div>
+  ${resumenSemanal(`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;margin:10px 0 6px;text-align:center;background:var(--card2);border-radius:14px;padding:10px 0"><div><div style="font-size:22px;font-weight:800">${a.dias}</div><div class="mut" style="font-size:12px">días</div></div><div><div style="font-size:22px;font-weight:800">${a.series}</div><div class="mut" style="font-size:12px">series</div></div><div><div style="font-size:22px;font-weight:800">${a.vol>=1000?(a.vol/1000).toFixed(1)+'t':a.vol}</div><div class="mut" style="font-size:12px">volumen ${a.vol?chip(dv):''}</div></div></div>`)}
   <div class="card"><div class="row"><button class="x" onclick="S.mesP--;render()">‹</button><b class="grow" style="text-align:center">${nombre}</b><button class="x" onclick="S.mesP=Math.min(0,S.mesP+1);render()" style="opacity:${S.mesP<0?1:.3}">›</button></div>
    <div class="mut" style="text-align:center;font-size:12px;margin-top:2px">${diasMes} días entrenados</div>
    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:7px 5px;margin-top:12px">${'LMMJVSD'.split('').map(l=>`<div class="mut" style="text-align:center;font-size:11px">${l}</div>`).join('')}${celdas.join('')}</div>
@@ -1557,14 +1553,14 @@ function tarjetaAdaptativa(){if(!db.perfil)return '';const on=!!db.perfil.adapt,
    <div class="mut" style="font-size:13px;margin-top:10px">${g.ok?`Gasto real estimado: <b style="color:var(--txt)">${g.tdee} kcal</b> (comes ${g.kc} kcal y tu peso cambia ${g.dp>0?'+':''}${g.dp} kg/semana)`:`Necesito más datos: ${g.dias}/14 días con comida registrada y 2 pesajes separados por 10+ días (tienes ${g.pesos}).`}</div></div>`}
 let _gr={k:null,v:null};function gastoRealC(){const k=db.comidas.length+':'+db.pesos.length+':'+hoy();if(_gr.k!==k){_gr.k=k;_gr.v=gastoReal()}return _gr.v}
 // ---- resumen semanal ----
-function resumenSemanal(){const sw=semanaDe(hoy()),rs=db.registros.filter(r=>semanaDe(r.fecha)===sw),dias=new Set(rs.map(r=>r.fecha)).size,meta=metaDias(),prs=rs.filter(r=>r.pr).length;
+function resumenSemanal(extra){const sw=semanaDe(hoy()),rs=db.registros.filter(r=>semanaDe(r.fecha)===sw),dias=new Set(rs.map(r=>r.fecha)).size,meta=metaDias(),prs=rs.filter(r=>r.pr).length;
   const fs=[];const d=new Date(sw+'T12:00');for(let i=0;i<7;i++){const x=new Date(d);x.setDate(d.getDate()+i);const f=fstr(x);if(f<=hoy())fs.push(f)}
   const nut=fs.filter(f=>diaCumplido(f)===2).length,agua=fs.filter(f=>(db.agua[f]||0)>=metaAgua()).length;const L=[];
   L.push(dias>=meta?`✅ Cumpliste tus ${meta} días de gym (${dias})`:`🏋️ Llevas ${dias} de ${meta} días de gym`);if(prs)L.push(`🏆 ${prs} récord${prs>1?'s':''} esta semana`);
   if(db.perfil)L.push(`🥗 ${nut} de ${fs.length} día${fs.length==1?"":"s"} en tu meta de comida`);L.push(`💧 ${agua} de ${fs.length} día${fs.length==1?"":"s"} con tu meta de agua`);
   const est=estancadosGlobal();if(est.length)L.push(`📉 Estancado en: ${est.slice(0,3).join(', ')}${est.length>=3?' · considera una semana de descarga':''}`);
   const flojo=MUSC.filter(m=>{const e=estadoMusculos()[m];return e.sem===0&&['Pecho','Espalda','Cuádriceps','Hombros'].includes(m)});if(flojo.length&&rs.length)L.push(`👀 Sin entrenar esta semana: ${flojo.join(', ')}`);
-  return `<div class="card"><h2>📋 Tu semana</h2>${L.map(l=>`<div style="font-size:14px;margin-top:8px">${l}</div>`).join('')}</div>`}
+  return `<div class="card"><h2>📋 Tu semana</h2>${extra||''}${L.map(l=>`<div style="font-size:14px;margin-top:8px">${l}</div>`).join('')}</div>`}
 // ---- copiar comidas de ayer ----
 function copiarAyer(cm){const d=new Date();d.setDate(d.getDate()-1);const f=fstr(d),it=db.comidas.filter(c=>c.fecha===f&&c.comida===cm);if(!it.length)return;
   it.forEach(c=>db.comidas.push({...c,fecha:hoy()}));save();SFX.ok();aviso('✓ Copiado '+cm.toLowerCase()+' de ayer');render();setTimeout(revisarRacha,350)}
