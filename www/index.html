@@ -91,7 +91,7 @@ svg text{fill:var(--mut);font-size:10px}
 html[data-tema=claro] .btn.ghost{color:var(--txt)}
 html[data-tema=claro] .tabs button.on{color:var(--acc)}
 .coach-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 20% 75%,color-mix(in srgb,var(--acc2) 12%,transparent),transparent 70%),radial-gradient(55% 40% at 85% 70%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%)}
-.coach-hero{min-height:calc(100vh - 330px);display:flex;flex-direction:column;justify-content:center;padding-top:30px}
+.coach-hero{min-height:calc(100vh - 330px);display:flex;flex-direction:column;justify-content:center;padding-top:30px;padding-bottom:110px}
 .coach-ico{width:84px;height:84px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 18%,var(--card));box-shadow:0 0 40px color-mix(in srgb,var(--acc) 25%,transparent)}
 .coach-pill{display:inline-flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--card2) 85%,transparent);border:1px solid var(--line);border-radius:99px;padding:14px 22px;font-size:16px;font-weight:500;backdrop-filter:blur(8px)}
 .coach-pill span{font-size:18px}
@@ -1547,7 +1547,7 @@ function resumenSemanal(){const sw=semanaDe(hoy()),rs=db.registros.filter(r=>sem
   const fs=[];const d=new Date(sw+'T12:00');for(let i=0;i<7;i++){const x=new Date(d);x.setDate(d.getDate()+i);const f=fstr(x);if(f<=hoy())fs.push(f)}
   const nut=fs.filter(f=>diaCumplido(f)===2).length,agua=fs.filter(f=>(db.agua[f]||0)>=metaAgua()).length;const L=[];
   L.push(dias>=meta?`✅ Cumpliste tus ${meta} días de gym (${dias})`:`🏋️ Llevas ${dias} de ${meta} días de gym`);if(prs)L.push(`🏆 ${prs} récord${prs>1?'s':''} esta semana`);
-  if(db.perfil)L.push(`🥗 ${nut} de ${fs.length} días en tu meta de comida`);L.push(`💧 ${agua} de ${fs.length} días con tu meta de agua`);
+  if(db.perfil)L.push(`🥗 ${nut} de ${fs.length} día${fs.length==1?"":"s"} en tu meta de comida`);L.push(`💧 ${agua} de ${fs.length} día${fs.length==1?"":"s"} con tu meta de agua`);
   const est=estancadosGlobal();if(est.length)L.push(`📉 Estancado en: ${est.slice(0,3).join(', ')}${est.length>=3?' · considera una semana de descarga':''}`);
   const flojo=MUSC.filter(m=>{const e=estadoMusculos()[m];return e.sem===0&&['Pecho','Espalda','Cuádriceps','Hombros'].includes(m)});if(flojo.length&&rs.length)L.push(`👀 Sin entrenar esta semana: ${flojo.join(', ')}`);
   return `<div class="card"><h2>📋 Tu semana</h2>${L.map(l=>`<div style="font-size:14px;margin-top:8px">${l}</div>`).join('')}</div>`}

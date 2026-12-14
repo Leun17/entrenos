@@ -18,10 +18,10 @@ Repzo es tu compañero de gimnasio y nutrición, todo en una sola app y en espa�
 • Récords personales y mapa muscular que te dice qué entrenar hoy
 
 🥗 CUENTA TUS CALORÍAS SIN COMPLICARTE
-• Más de 2,000 alimentos, con comida mexicana incluida
+• Más de 2,300 alimentos: comida mexicana, súper y comida rápida
 • Escanea el código de barras o la tabla nutrimental
 • Dicta lo que comiste o toma foto de tu plato
-• Recetario con 58 recetas fit con calorías y macros calculados
+• Recetario con más de 110 recetas fit con calorías y macros calculados
 • Metas de calorías, proteína y agua según tu objetivo
 
 ✨ COACH CON INTELIGENCIA ARTIFICIAL
