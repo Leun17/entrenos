@@ -23,6 +23,7 @@ jobs:
           echo "window.APP_VER=${{ github.run_number }};window.APP_NOMBRE='Beta $(cat VERSION | tr -d '[:space:]')';" > www/version.js
           echo "NOMBRE_VER=Beta $(cat VERSION | tr -d '[:space:]')" >> $GITHUB_ENV
           npx cap add android
+          sed -i "s/minSdkVersion = [0-9]*/minSdkVersion = 24/" android/variables.gradle
           cp -r android-extra/. android/
           python3 - <<'EOF'
           p='android/app/src/main/AndroidManifest.xml'
@@ -36,7 +37,7 @@ jobs:
           open(p,'w').write(s)
           EOF
           cat >> android/app/build.gradle <<'EOG'
-          android { defaultConfig { applicationId "com.leun.repzo" } }
+          android { defaultConfig { applicationId "com.leun.repzo"; minSdkVersion 24 } }
           dependencies {
               implementation "androidx.credentials:credentials:1.3.0"
               implementation "androidx.credentials:credentials-play-services-auth:1.3.0"
