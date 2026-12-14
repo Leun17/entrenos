@@ -20,7 +20,7 @@ const KB_FUENTES={
 // Cada tema: id, m (módulo), t (título), k (palabras clave para buscar), x (contenido), f (fuentes), e (evidencia)
 const KB_TEMAS=[
  // Módulo 1. Calorías y metabolismo
- {id:'tdee',m:1,t:'Metabolismo basal y gasto diario (TDEE)',k:'metabolismo basal tdee gasto calorias mantenimiento cuantas calorias necesito mifflin formula',e:'alta',f:['mifflin1990'],
+ {id:'tdee',m:1,t:'Metabolismo basal y gasto diario (TDEE)',k:'metabolismo basal tdee gasto calorias mantenimiento cuantas calorias mifflin formula calculas',e:'alta',f:['mifflin1990'],
   x:'Repzo estima el metabolismo en reposo con la ecuación de Mifflin-St Jeor: hombres = 10×peso(kg) + 6.25×estatura(cm) − 5×edad + 5; mujeres = lo mismo − 161. Luego multiplica por un factor de actividad para estimar el gasto diario (TDEE). Es una ESTIMACIÓN: en el estudio original fue más precisa que Harris-Benedict, pero en personas reales puede fallar ±10% o más. La mejor medida real es ver cómo cambia tu peso promedio en 2–3 semanas con calorías constantes; Repzo lo hace con la "meta que se ajusta sola".'},
  {id:'balance',m:1,t:'Balance energético: déficit, mantenimiento y superávit',k:'balance energetico deficit superavit mantenimiento calorias bajar subir peso',e:'alta',f:['aragon2017','thomas2016'],
   x:'Si comes menos energía de la que gastas (déficit), pierdes peso; si comes más (superávit), lo ganas. Según la postura de la ISSN sobre dietas, muchas estrategias distintas (baja en grasa, baja en carbohidratos, cetogénica y todo lo intermedio) pueden funcionar de forma parecida para la composición corporal cuando las calorías y la proteína están controladas.'},
