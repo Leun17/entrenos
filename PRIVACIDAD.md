@@ -1,0 +1,40 @@
+# Política de privacidad de Repzo
+
+Última actualización: 14 de diciembre de 2026
+
+Repzo es una app para registrar entrenamientos en el gimnasio, comida y hábitos. Esta política explica qué datos usa la app y para qué.
+
+## 1. Datos que se quedan solo en tu celular
+Tus rutinas, series, pesos, comidas, agua, medidas corporales, fotos de progreso, perfil (edad, peso, estatura, objetivo) y ajustes se guardan **únicamente en tu teléfono**. No los subimos a ningún servidor. Si desinstalas la app o borras sus datos, se pierden, salvo que hayas hecho un respaldo, que tú decides dónde guardar.
+
+## 2. Datos que se envían a servicios externos
+Solo cuando usas estas funciones:
+
+- **Cuenta y comunidad (Social y duelos en línea).** Si creas una cuenta, se usa **Firebase de Google** para guardar:
+  - tu correo y contraseña cifrada, o tu cuenta de Google si entras con ella;
+  - tu nombre visible y tu foto de perfil;
+  - lo que publicas (texto, fotos, comentarios y reacciones);
+  - las estadísticas de gimnasio que compartes en los duelos.
+
+  Tu correo **nunca** se muestra a otros usuarios. Puedes borrar tu cuenta y tus publicaciones desde la app (Perfil › Cuenta › Borrar mi cuenta).
+- **Coach con inteligencia artificial y análisis de comida.** Cuando preguntas algo al Coach, dictas lo que comiste o tomas foto de un plato, el texto o la imagen se envía a un servicio de inteligencia artificial (Pollinations.ai, o Google Gemini si pones tu propia clave) para generar la respuesta. No se envía tu nombre ni tu correo.
+- **Escáner de códigos de barras.** El número del código se consulta en **Open Food Facts**, una base pública de alimentos, para obtener la información nutricional.
+
+## 3. Permisos que pide la app
+- **Cámara:** para escanear códigos de barras, leer tablas nutrimentales y tomar fotos (de platos, de progreso o para publicar).
+- **Micrófono:** para dictar series, comidas y preguntas al Coach. El audio se convierte a texto en tu celular con el reconocimiento de voz de Google.
+- **Notificaciones y alarmas:** para el temporizador de descanso y los recordatorios.
+
+## 4. Lo que no hacemos
+- No vendemos ni rentamos tus datos.
+- No usamos tus datos para publicidad personalizada.
+- No pedimos tu ubicación.
+
+## 5. Menores de edad
+La sección de comunidad está pensada para personas de 13 años o más. El resto de la app no requiere cuenta.
+
+## 6. Moderación
+Las publicaciones que varios usuarios reportan se ocultan automáticamente. Puedes bloquear a cualquier usuario.
+
+## 7. Cambios y contacto
+Si cambia esta política, actualizaremos la fecha de arriba. Para dudas o para pedir que borremos tus datos, escríbenos al correo de contacto que aparece en la ficha de Repzo en Google Play.

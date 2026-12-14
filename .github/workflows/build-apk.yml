@@ -66,8 +66,9 @@ jobs:
               buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
           }
           EOF
-            ./gradlew assembleRelease
+            ./gradlew assembleRelease bundleRelease
             cp app/build/outputs/apk/release/app-release.apk ../Repzo.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../Repzo-PlayStore.aab
             rm -f app/release.jks
           else
             echo "::warning::Sin llave de firma: se genera APK de prueba (debug)"
@@ -79,7 +80,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Repzo-prueba
-          path: Repzo.apk
+          path: |
+            Repzo.apk
+            Repzo-PlayStore.aab
           retention-days: 7
       - name: Publicar descarga
         if: github.ref == 'refs/heads/main'
@@ -88,5 +91,7 @@ jobs:
           tag_name: v${{ github.run_number }}
           body: ${{ toJSON(github.event.head_commit.message) }}
           name: Repzo ${{ env.NOMBRE_VER }}
-          files: Repzo.apk
+          files: |
+            Repzo.apk
+            Repzo-PlayStore.aab
           make_latest: true
