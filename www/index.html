@@ -470,7 +470,7 @@ function vProgreso(){
   ${ejs.length?`<div class="card"><h2>Por ejercicio</h2><div class="chips" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px">${ejs.map((x,k)=>`<button class="${x===e?'on':''}" style="white-space:nowrap" onclick="S.chartEj=EJS_P[${k}];render()">${esc(x)}</button>`).join('')}</div>
    <div class="row" style="margin:14px 0 4px;text-align:center"><div><b style="font-size:20px;color:var(--gold)">${record(e)}</b><div class="mut" style="font-size:12px">récord kg</div></div><div><b style="font-size:20px">${Math.round(Math.max(...rs.map(r=>r.peso*(1+r.reps/30))))}</b><div class="mut" style="font-size:12px">1RM estimado</div></div><div><b style="font-size:20px">${rs.length}</b><div class="mut" style="font-size:12px">series</div></div></div>
    ${grafica(e)}</div>`:''}
-  ${tarjetaLogros()}`;
+  ${tarjetaLogros(true)}`;
 }
 
 function vAjustes(){
@@ -674,8 +674,10 @@ function vPerfil(){
   const prim=!db.perfil,m=metas(P);
   const num=(k,l,st,u)=>`<div class="stepper"><div class="lbl">${l}</div><input class="val" style="font-size:30px" type="number" inputmode="decimal" value="${P[k]}" onchange="P.${k}=+this.value;render()"><div class="mut" style="margin:-2px 0 6px">${u}</div>
     <div class="ctr"><button onclick="P.${k}=Math.max(1,Math.round((P.${k}-${st})*10)/10);render()">−</button><button onclick="P.${k}=Math.round((P.${k}+${st})*10)/10;render()">+</button></div></div>`;
-  return `${prim?'':`<button class="topbtn" style="position:fixed;top:calc(env(safe-area-inset-top) + 16px);right:16px;z-index:3" onclick="P=null;go('ajustes',{volver:'perfil'})" aria-label="Ajustes">⚙️</button>`}
-  <h1>${prim?'¡Bienvenido! 👋':'Tu perfil'}</h1>${prim?'':tarjetaUsuario()+`<div class="card"><h2>🧰 Herramientas</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">${[['⏳','Ayuno','ayuno'],['🛒','Súper','super'],['📏','Cuerpo','cuerpo'],['🏅','Logros','logros'],['🧍','Mapa','mapa'],['⚔️','Competir','competir']].map(([e,t,v])=>`<button class="herram" onclick="go('${v}',{volverL:'perfil',volverM:'perfil'})"><span>${e}</span>${t}</button>`).join('')}</div></div>`+tarjetaAdaptativa()+tarjetaCuenta()}<div class="sub">${prim?'Cuéntame de ti para calcular cuántas calorías necesitas al día':'Actualiza tus datos y tu objetivo'}</div>
+  const cab=`${prim?'':`<button class="topbtn" style="position:fixed;top:calc(env(safe-area-inset-top) + 16px);right:16px;z-index:3" onclick="P=null;go('ajustes',{volver:'perfil'})" aria-label="Ajustes">⚙️</button>`}
+  <h1>${prim?'¡Bienvenido! 👋':'Tu perfil'}</h1>${prim?'':tarjetaUsuario()+`<div class="card"><h2>🧰 Herramientas</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">${[['⏳','Ayuno','ayuno'],['🛒','Súper','super'],['📏','Cuerpo','cuerpo'],['🏅','Logros','logros'],['🧍','Mapa','mapa'],['⚔️','Competir','competir']].map(([e,t,v])=>`<button class="herram" onclick="go('${v}',{volverL:'perfil',volverM:'perfil'})"><span>${e}</span>${t}</button>`).join('')}</div></div>`+tarjetaAdaptativa()+tarjetaCuenta()}`;
+  if(!prim&&!S.perfEdit)return cab+resumenPerfil(m);
+  return cab+`<div class="sub">${prim?'Cuéntame de ti para calcular cuántas calorías necesitas al día':'Actualiza tus datos y tu objetivo'}</div>
   <div class="card"><h2>Sexo</h2><div class="chips">${['Hombre','Mujer'].map(x=>`<button class="${P.sexo===x?'on':''}" onclick="P.sexo='${x}';render()">${x==='Hombre'?'♂️':'♀️'} ${x}</button>`).join('')}</div>
   <div class="row" style="gap:8px;margin-top:14px">${num('edad','Edad',1,'años')}${num('peso','Peso',0.5,'kg')}${num('altura','Estatura',1,'cm')}</div></div>
   <div class="card"><h2>Actividad diaria</h2><div class="mut">Sin contar el gym</div>${ACT.map((a,i)=>`<button class="opt ${P.act===i?'on':''}" onclick="P.act=${i};render()"><b>${a[0]}</b><small>${a[1]}</small></button>`).join('')}</div>
@@ -685,10 +687,17 @@ function vPerfil(){
    <div style="font-size:40px;font-weight:800">${m.kcal} <span style="font-size:16px;color:var(--mut)">kcal</span></div>
    <div class="row" style="margin-top:6px"><div><b style="color:#ff7a9a">${m.p} g</b><div class="mut">Proteína</div></div><div><b style="color:#ffc542">${m.c} g</b><div class="mut">Carbos</div></div><div><b style="color:#22d3a6">${m.g} g</b><div class="mut">Grasa</div></div></div>
    <div class="mut" style="margin-top:10px;font-size:12px">Metabolismo basal ${m.bmr} kcal (fórmula Mifflin-St Jeor) × factor de actividad ${m.fac.toFixed(2)} = gasto diario ${m.tdee} kcal. Es una estimación: ajústala según cómo cambie tu peso en 2–3 semanas.</div></div>
-  <button class="btn" onclick="guardarPerfil()">${prim?'Empezar 🚀':'Guardar'}</button>
+  <button class="btn" onclick="guardarPerfil()">${prim?'Empezar 🚀':'Guardar'}</button>${prim?'':`<button class="btn ghost" style="margin-top:10px" onclick="P=null;S.perfEdit=false;render()">Cancelar</button>`}
   ${prim?`<button class="btn ghost" style="margin-top:10px" onclick="db.perfilOmitido=true;save();P=null;go('inicio')">Ahora no</button>`:''}`;
 }
-function guardarPerfil(){if(!(P.edad>=10&&P.edad<=100&&P.peso>=25&&P.peso<=300&&P.altura>=100&&P.altura<=250)){SFX.error();aviso('Revisa tu edad (10–100), peso (25–300 kg) y estatura (100–250 cm)');return}const nuevo=!db.perfil;if(!db.perfil||db.perfil.peso!==P.peso)regPeso(P.peso);db.perfil={...P};P=null;save();if(nuevo)go('nutricion');else{render();aviso('✓ Perfil guardado')}}
+function resumenPerfil(m){const p=db.perfil,o=OBJ[p.obj]||OBJ.mant,ac=(ACT[p.act]||ACT[0])[0];
+  const it=(e,t,v)=>`<div style="background:var(--card2);border-radius:14px;padding:10px 12px;min-width:0"><div class="mut" style="font-size:11px">${e} ${t}</div><b style="font-size:14px;display:block;overflow-wrap:anywhere">${v}</b></div>`;
+  return `<div class="card"><div class="row"><h2 class="grow">📋 Tus datos</h2><button class="pill" onclick="S.perfEdit=true;render()">✏️ Editar</button></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px">${it('⚖️','Peso',p.peso+' kg')}${it('📏','Estatura',p.altura+' cm')}${it('🎂','Edad',p.edad+' años')}${it(p.sexo==='Mujer'?'♀️':'♂️','Sexo',p.sexo)}${it('🚶','Actividad',esc(ac))}${it('🏋️','Entrenas',p.dias+' días/sem')}</div>
+   <button class="opt on" style="margin-top:10px" onclick="S.perfEdit=true;render()"><b>${o.e} ${o.n}</b><small>${o.d}</small></button>
+   <div class="row" style="margin-top:12px;align-items:flex-end"><div class="grow"><div class="mut" style="font-size:12px">Tu meta diaria</div><b style="font-size:26px">${m.kcal}</b> <span class="mut">kcal</span></div>
+    <div style="text-align:right;font-size:13px"><b style="color:#ff7a9a">${m.p} g</b> <span class="mut">P</span> · <b style="color:#ffc542">${m.c} g</b> <span class="mut">C</span> · <b style="color:#22d3a6">${m.g} g</b> <span class="mut">G</span></div></div></div>`}
+function guardarPerfil(){if(!(P.edad>=10&&P.edad<=100&&P.peso>=25&&P.peso<=300&&P.altura>=100&&P.altura<=250)){SFX.error();aviso('Revisa tu edad (10–100), peso (25–300 kg) y estatura (100–250 cm)');return}const nuevo=!db.perfil;if(!db.perfil||db.perfil.peso!==P.peso)regPeso(P.peso);db.perfil={...P};P=null;S.perfEdit=false;save();if(nuevo)go('nutricion');else{render();aviso('✓ Perfil guardado')}}
 function regPeso(kg){if(!(+kg>20&&+kg<400))return alert('Peso no válido');db.pesos=db.pesos.filter(x=>x.fecha!==hoy());db.pesos.push({fecha:hoy(),kg:+kg});if(db.perfil)db.perfil.peso=+kg;save()}
 function totDia(f=hoy()){return db.comidas.filter(c=>c.fecha===f).reduce((t,c)=>({kcal:t.kcal+c.kcal,p:t.p+c.p,c:t.c+c.c,g:t.g+c.g,az:t.az+(c.az||0)}),{kcal:0,p:0,c:0,g:0,az:0})}
 function vNutricion(){
@@ -698,7 +707,7 @@ function vNutricion(){
   const hoyC=db.comidas.map((c,k)=>({...c,k})).filter(c=>c.fecha===hoy());
   const pz=db.pesos.slice(-8);
   return `<div class="row" style="align-items:center"><div class="grow" style="min-width:0"><div class="mut" style="font-size:14px">${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} 👋 · ${(OBJ[db.perfil.obj]||OBJ.mant).e} ${(OBJ[db.perfil.obj]||OBJ.mant).n}</div><h1 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nombreUsr())}</h1></div><button class="flama ${rachaNut()?'on':''}" onclick="go('logros',{volverL:S.view})"><span>🔥</span><b>${rachaNut()}</b></button><button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()" aria-label="Menú">${avatar(46)}</button></div>
-  ${tarjetaAyunoMini()}${calendarioNut()}
+  ${tarjetaAyunoMini()}${tarjetaEntrenoHoy()}${calendarioNut()}
   <div class="card" style="padding:14px 16px"><div class="row" style="gap:16px;align-items:center">
    <div style="position:relative;width:108px;height:108px;flex:none"><svg width="108" height="108" viewBox="0 0 108 108"><circle cx="54" cy="54" r="${R}" fill="none" stroke="var(--card2)" stroke-width="10"/>
     <circle cx="54" cy="54" r="${R}" fill="none" stroke="${rest<0?'var(--warn)':'url(#rg)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-pct)}" transform="rotate(-90 54 54)" style="transition:stroke-dashoffset .5s"/>
@@ -1145,11 +1154,11 @@ function mostrarLogro(){const l=_cola.shift();if(!l)return;SFX.record();vib([60,
    <div class="medalla grande">${l.e}</div><h2 style="font-size:22px;margin:4px 0 6px">${esc(l.t)}</h2><div class="mut" style="margin-bottom:20px">${esc(l.d)}</div>
    <button class="btn" onclick="cerrar();setTimeout(mostrarLogro,250)">¡Genial! 🙌</button></div></div>`;
   if(RT)RT.felicitar({titulo:'🏅 Logro: '+l.t,texto:l.d}).catch(()=>{})}
-function tarjetaLogros(){const got=LOGROS.filter(l=>db.logros&&db.logros[l.id]);
+function tarjetaLogros(corto){const got=LOGROS.filter(l=>db.logros&&db.logros[l.id]);const lista=corto?[...got.slice(-4).reverse(),...LOGROS.filter(l=>!(db.logros&&db.logros[l.id]))].slice(0,4):LOGROS;
   return `<div class="card"><div class="row"><h2 class="grow">🏅 Logros</h2><span class="mut">${got.length}/${LOGROS.length}</span></div>
    <div class="bar" style="height:8px;margin:10px 0 14px"><div style="width:${got.length/LOGROS.length*100}%;background:linear-gradient(90deg,var(--gold),#ff8a3d)"></div></div>
-   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px">${LOGROS.map(l=>{const ok=db.logros&&db.logros[l.id];
-    return `<div style="text-align:center" onclick="aviso('${ok?'✅':'🔒'} ${esc(l.t).replace(/'/g,'')}: ${esc(l.d).replace(/'/g,'')}')"><div class="medalla ${ok?'':'off'}">${ok?l.e:'🔒'}</div><div style="font-size:10.5px;line-height:1.2;margin-top:5px;color:${ok?'var(--txt)':'var(--mut)'}">${esc(l.t)}</div></div>`}).join('')}</div></div>`}
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px">${lista.map(l=>{const ok=db.logros&&db.logros[l.id];
+    return `<div style="text-align:center" onclick="aviso('${ok?'✅':'🔒'} ${esc(l.t).replace(/'/g,'')}: ${esc(l.d).replace(/'/g,'')}')"><div class="medalla ${ok?'':'off'}">${ok?l.e:'🔒'}</div><div style="font-size:10.5px;line-height:1.2;margin-top:5px;color:${ok?'var(--txt)':'var(--mut)'}">${esc(l.t)}</div></div>`}).join('')}</div>${corto?`<button class="btn ghost" style="margin-top:14px" onclick="go('logros',{volverL:'progreso'})">Ver todos los logros ›</button>`:''}</div>`}
 
 
 // ===== Perfil de usuario y menú =====
@@ -1369,6 +1378,11 @@ function cuerpoSVG(est,lado,w,modo){const mx=Math.max(1,...MUSC.map(m=>est[m].se
     return ps.map(p=>`<polygon points="${p}" fill="${f}" stroke="var(--bg)" stroke-width=".7" stroke-linejoin="round" ${m?`onclick="fichaMusculo('${m}')" style="cursor:pointer${modo!=='sem'&&est[m].pct!=null&&est[m].pct<40?';filter:drop-shadow(0 0 2px #ff4d6d)':''}"`:''}></polygon>`).join('')}).join('')}</svg>`}
 function sugerenciaRutina(est){let best=null;for(const r of db.rutinas){const ms={};r.ejercicios.forEach(e=>Object.entries(musculosDe(e)).forEach(([m,w])=>{if(w>=.5)ms[m]=1}));const ks=Object.keys(ms);if(!ks.length)continue;
     const p=Math.round(ks.reduce((a,m)=>a+(est[m].pct??100),0)/ks.length),min=Math.min(...ks.map(m=>est[m].pct??100));if(!best||p+min*.3>best.p+best.min*.3)best={r,p,min,ks}}return best}
+// Inicio: resumen de 1 renglón del gym de hoy
+function tarjetaEntrenoHoy(){try{if(db.sesion||!db.rutinas.length)return '';const rs=db.registros.filter(r=>r.fecha===hoy());
+  if(rs.length)return `<div class="card" style="display:flex;gap:12px;align-items:center;padding:12px 16px;cursor:pointer" onclick="go('inicio')"><span style="font-size:24px">✅</span><div class="grow"><b>Hoy ya entrenaste</b><div class="mut" style="font-size:13px">${rs.length} series · ${new Set(rs.map(r=>r.ej)).size} ejercicios</div></div><span class="mut" style="font-size:22px">›</span></div>`;
+  const s=db.registros.length?sugerenciaRutina(estadoMusculos()):null,r=s?s.r:db.rutinas[0];
+  return `<div class="card" style="display:flex;gap:12px;align-items:center;padding:12px 16px"><span style="font-size:24px">🏋️</span><div class="grow" style="min-width:0;cursor:pointer" onclick="go('rutina',{rut:${r.id},edit:false})"><div class="mut" style="font-size:12px">${s?'Hoy te conviene':'Tu rutina'}</div><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.emoji||'')} ${esc(r.nombre)}</b></div><button class="pill" style="background:var(--acc);color:#fff;flex:none" onclick="go('rutina',{rut:${r.id},edit:false});empezarEntreno(${r.id})">▶ Empezar</button></div>`}catch(e){return ''}}
 function tarjetaMapaMini(){if(!db.registros.length)return '';const est=estadoMusculos(),s=sugerenciaRutina(est);
   return `<div class="card" onclick="go('mapa',{volverM:'inicio'})" style="display:flex;gap:12px;align-items:center;cursor:pointer"><div style="display:flex;gap:2px;flex:none">${cuerpoSVG(est,'front',44)}${cuerpoSVG(est,'back',44)}</div>
    <div class="grow"><div class="mut" style="font-size:12px;font-weight:600">MAPA MUSCULAR</div>${s?`<b>💡 Hoy te conviene: ${esc(s.r.nombre)}</b><div class="mut" style="font-size:13px">${s.p}% recuperado</div>`:'<b>Ver recuperación</b>'}</div><span class="mut" style="font-size:22px">›</span></div>`}
