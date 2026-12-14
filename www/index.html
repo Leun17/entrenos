@@ -668,7 +668,7 @@ function vNutricion(){
    ${pz.length>1?`<div class="mut" style="margin-top:10px">${pz.map(x=>`${fmtF(x.fecha)}: <b style="color:var(--txt)">${x.kg}</b>`).join(' · ')}</div><div class="mut" style="margin-top:6px">Cambio: ${(pz[pz.length-1].kg-pz[0].kg>0?'+':'')+Math.round((pz[pz.length-1].kg-pz[0].kg)*10)/10} kg</div>`:'<div class="mut" style="margin-top:8px">Pésate 1 vez por semana en ayunas para ver tu tendencia</div>'}${graficaPeso()}</div>
   ${tarjetaMetaPeso()}`;
 }
-function abrirAli(cm){A={comida:cm,sel:null,q:'',modo:'por',cant:1,tab:'buscar',sub:'base',rq:'',rf:cm,rorden:'fit'};pintarAli()}
+function abrirAli(cm){if(Date.now()-(window._ultSyncAC||0)>3e5){window._ultSyncAC=Date.now();syncComunidad().then(()=>{if($('#modal .modal')&&!A.sel)pintarAli()})}A={comida:cm,sel:null,q:'',modo:'por',cant:1,tab:'buscar',sub:'base',rq:'',rf:cm,rorden:'fit'};pintarAli()}
 function pintarAli(){
   let h;
   if(A.cargando){h=`<div class="empty"><div>🔎</div>Buscando producto ${esc(A.cargando)}…</div>`}
@@ -687,7 +687,7 @@ function pintarAli(){
     <div class="ctr"><button onclick="A.cant=Math.max(0,Math.round((A.cant-${A.modo==='por'?0.5:10})*10)/10);pintarAli()">−</button><button onclick="A.cant=Math.round((A.cant+${A.modo==='por'?0.5:10})*10)/10;pintarAli()">+</button></div></div>
     <div class="stats" style="margin-top:12px"><div class="stat"><b>${Math.round(a.kcal*f)}</b><span>kcal</span></div><div class="stat"><b>${Math.round(a.p*f*10)/10}</b><span>proteína g</span></div><div class="stat"><b>${Math.round(a.c*f*10)/10}</b><span>carbos g</span></div></div>
     <div class="mut" style="text-align:center;margin:-4px 0 12px">${Math.round(gr)} g · grasa ${Math.round(a.g*f*10)/10} g · <span style="color:${a.az!=null&&a.az*f>10?'var(--warn)':'inherit'}">🍬 azúcar ${a.az==null?'sin dato':Math.round(a.az*f*10)/10+' g'}</span></div>
-    <button class="btn green" onclick="guardarAli()">✓ Agregar a ${A.buscIng?'la receta':A.comida}</button>`;
+    <button class="btn green" onclick="guardarAli()">✓ Agregar a ${A.buscIng?'la receta':A.comida}</button>${a.com?`<div class="mut" style="font-size:12px;text-align:center;margin-top:10px">👥 Agregado por la comunidad · <button style="background:none;color:var(--warn);font-size:12px;text-decoration:underline" onclick="reportarAlimento('${a.com}')">Reportar datos incorrectos</button></div>`:''}`;
   }
   const sh=$('#modal .sheet');if(sh&&$('#modal .modal').dataset.ali){sh.innerHTML=h}
   else $('#modal').innerHTML=`<div class="modal" data-ali="1" onclick="if(event.target===this)cerrar()"><div class="sheet">${h}</div></div>`;
@@ -712,6 +712,7 @@ async function buscarCodigo(code){
   const mio=db.misAli.find(a=>a.codigo===code);
   if(mio){A.sel={...mio};A.modo='por';A.cant=1;A.manual=null;pintarAli();return}
   A.cargando=code;pintarAli();
+  const com=await comunidadPorCodigo(code);if(com){A.cargando=null;A.sel={...com};A.modo='por';A.cant=1;vib(40);pintarAli();return}
   try{
     const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_es,brands,nutriments,serving_quantity,serving_size,quantity`);
     const j=await r.json();A.cargando=null;
@@ -737,10 +738,12 @@ function formManual(){const m=A.manual;
   <div class="mut" style="margin-top:14px"><b style="color:var(--txt)">Por cada 100 g</b> (viene en la tabla nutrimental)</div>
   <div class="row" style="gap:8px">${f('kcal','Calorías')}${f('p','Proteína g')}</div><div class="row" style="gap:8px">${f('c','Carbos g')}${f('g','Grasa g')}</div><div class="row" style="gap:8px">${f('az','🍬 Azúcares g')}<div style="flex:1"></div></div>
   ${f('pg','Tamaño de porción en g (opcional)')}
+  ${localStorage.getItem('fbAuth')?`<label class="row" style="gap:10px;margin-top:14px;font-size:14px"><input type="checkbox" style="width:22px;height:22px;flex:none" ${m.compartir!==false?'checked':''} onchange="A.manual.compartir=this.checked"> 👥 Compartir con la comunidad para que a todos les aparezca</label>`:`<div class="mut" style="font-size:12px;margin-top:12px">👥 Inicia sesión para compartir tus alimentos con la comunidad</div>`}
   <button class="btn green" style="margin-top:16px" onclick="guardarManual()">Guardar y continuar</button>`}
 function guardarManual(){const m=A.manual;if(!m.n.trim()||m.kcal===''){alert('Pon al menos el nombre y las calorías');return}
   const a={n:m.n.trim(),marca:(m.marca||'').trim(),kcal:+m.kcal,p:+m.p||0,c:+m.c||0,g:+m.g||0,az:m.az===''||m.az==null?null:+m.az,por:'porción',pg:+m.pg||100,codigo:m.codigo||''};
   if(a.codigo)db.misAli=db.misAli.filter(x=>x.codigo!==a.codigo);db.misAli.push(a);save();
+  if(m.compartir!==false&&localStorage.getItem('fbAuth'))compartirAlimento(a);
   A.manual=null;A.sel={...a};A.modo='por';A.cant=1;pintarAli()}
 // ===== Recetas =====
 const totRec=r=>r.ings.reduce((t,i)=>({kcal:t.kcal+i.kcal,p:t.p+i.p,c:t.c+i.c,g:t.g+i.g,az:t.az+(i.az||0),gr:t.gr+i.gr}),{kcal:0,p:0,c:0,g:0,az:0,gr:0});
@@ -1011,7 +1014,7 @@ async function dictarComida(){try{const t=await escuchar(A.rec?'Di los ingredien
   let ia=null;try{ia=await conLimite(interpretarComidaIA(t),loc.length?9000:12000)}catch(e){}
   if(A.voz!==v)return;v.afinando=false;
   if(ia&&ia.length&&!v.tocado)v.items=ia;else if(!v.items)v.items=loc;pintarAli()}catch(e){aviso(e.message||'No se pudo usar el micrófono')}}
-function buscarAli(q){const sing=w=>w.length>4&&/es$/.test(w)&&!/(ces|ses)$/.test(w)?w.slice(0,-2):w.length>3&&/s$/.test(w)?w.slice(0,-1):w;const ws=norm(q).split(/\s+/).filter(w=>w.length>2).map(sing);if(!ws.length)return null;const todos=[...ALI_MIOS(),...ALI];
+function buscarAli(q){const sing=w=>w.length>4&&/es$/.test(w)&&!/(ces|ses)$/.test(w)?w.slice(0,-2):w.length>3&&/s$/.test(w)?w.slice(0,-1):w;const ws=norm(q).split(/\s+/).filter(w=>w.length>2).map(sing);if(!ws.length)return null;const todos=[...ALI_MIOS(),...ALI_COM(),...ALI];
   for(let k=ws.length;k>=1;k--){const r=todos.filter(a=>ws.slice(0,k).every(w=>a.k.includes(w))).sort((a,b)=>(a.i<1183?0:1)-(b.i<1183?0:1)||a.n.length-b.n.length)[0];if(r)return r}return null}
 function itemDe(nombre,gr,est){const a=buscarAli(nombre);if(a){const f=gr/100;return {n:a.n,gr,kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f,az:a.az!=null?a.az*f:(+(est&&est.az)||0),base:'db',on:true}}
   if(est)return {n:nombre,gr,kcal:+est.kcal||0,p:+est.p||0,c:+est.c||0,g:+est.g||0,az:+est.az||0,base:'ia',on:true};return null}
@@ -1734,11 +1737,11 @@ const ICO_ALI=n=>{n=norm(n);for(const [re,e] of [[/huevo|clara/,'🥚'],[/tortil
 function togFav(k,v){const l=db[k]=db[k]||[];const i=l.indexOf(v);if(i>=0)l.splice(i,1);else{l.unshift(v);vib(15)}save()}
 function barraAli(){const b=(id,ic,t,fn)=>`<button class="${A.tab===id?'on':''}" onclick="${fn}"><i>${ic}</i>${t}</button>`;
   return `<div class="alibar">${b('recetas','🍲','Recetas',"A.tab='recetas';pintarAli()")}${b('buscar','🔍','Buscar',"A.tab='buscar';pintarAli()")}${b('','📷','Escanear','escanear()')}${b('','🎙️','Voz','dictarComida()')}${b('','🤖','Foto','fotoPlato()')}</div>`}
-function aliPorNombre(n){return ALI_MIOS().find(a=>a.n===n)||ALI.find(a=>a.n===n)}
+function aliPorNombre(n){return ALI_MIOS().find(a=>a.n===n)||ALI_COM().find(a=>a.n===n)||ALI.find(a=>a.n===n)}
 function vistaBuscarAli(){const ws=norm(A.q).split(/\s+/).filter(Boolean),sub=A.buscIng?'base':A.sub;
   const fila=(a,i,der)=>`<div class="alirow" onclick="A.sel=ALI_RES[${i}];A.modo='por';A.cant=1;pintarAli()"><span class="ico">${ICO_ALI(a.n)}</span><div class="grow" style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.codigo?'📦 ':''}${esc(a.n)}</div><div class="mut" style="font-size:12px">${esc(a.marca||(a.i>=1000?'Genérico':'Creado por ti'))}</div></div><div class="der">${der||`1 ${esc(a.por)}<div class="mut">${Math.round(a.kcal*a.pg/100)} kcal</div>`}</div></div>`;
   let lista=[],cuerpo='';
-  if(ws.length){const base=sub==='fav'?(db.favAli||[]).map(aliPorNombre).filter(Boolean):sub==='mios'?ALI_MIOS():[...ALI_MIOS(),...ALI];
+  if(ws.length){const base=sub==='fav'?(db.favAli||[]).map(aliPorNombre).filter(Boolean):sub==='mios'?ALI_MIOS():[...ALI_MIOS(),...ALI_COM(),...ALI];
     lista=base.filter(a=>ws.every(w=>a.k.includes(w))).sort((a,b)=>(a.i<1183?0:1)-(b.i<1183?0:1)||(a.k.startsWith(ws[0])?0:1)-(b.k.startsWith(ws[0])?0:1)||a.n.length-b.n.length).slice(0,40);
     cuerpo=lista.map((a,i)=>fila(a,i)).join('')||'<div class="mut" style="padding:14px 4px">No encontré ese alimento. Prueba con otra palabra.</div>'}
   else if(sub==='fav'){lista=(db.favAli||[]).map(aliPorNombre).filter(Boolean);cuerpo=lista.map((a,i)=>fila(a,i)).join('')||'<div class="empty"><div>🤍</div>Toca el corazón en un alimento para tenerlo aquí</div>'}
@@ -1836,6 +1839,29 @@ function verPlan(id){const pl=PLANES.find(x=>x[0]===id);
 function usarPlan(id){const pl=PLANES.find(x=>x[0]===id),sinUso=!db.registros.length&&!db.planElegido;
   const nuevas=pl[4].map((k,i)=>({id:Date.now()+i,nombre:RUT_T[k][0],emoji:RUT_T[k][1],ejercicios:RUT_T[k][2].slice()}));
   if(sinUso)db.rutinas=nuevas;else db.rutinas.push(...nuevas);db.planElegido=true;save();cerrar();SFX.record();vib([40,30,80]);aviso('✓ Plan listo: '+pl[1]+'. Toca una rutina para editarla');go('inicio')}
+
+// ===== Base de alimentos de la comunidad =====
+const _AC=(()=>{try{return JSON.parse(localStorage.getItem('aliCom')||'null')}catch{return null}})()||{t:0,items:{}};
+let _ACL=null;
+function ALI_COM(){if(_ACL)return _ACL;const mios=new Set(db.misAli.map(a=>a.codigo).filter(Boolean));
+  _ACL=Object.entries(_AC.items).filter(([id,a])=>(a.reportes||0)<3&&!(a.codigo&&mios.has(a.codigo))).map(([id,a])=>({n:a.n,marca:a.marca||'Comunidad 👥',kcal:a.kcal,p:a.p,c:a.c,g:a.g,az:a.az??null,por:a.por||'porción',pg:a.pg||100,codigo:a.codigo||'',com:id,k:norm(a.n+' '+(a.marca||'')),i:600}));return _ACL}
+const idAlimento=a=>a.codigo?'cb'+String(a.codigo).replace(/\D/g,'').slice(0,20):'n'+norm(a.n+' '+(a.marca||'')).replace(/[^a-z0-9]+/g,'-').slice(0,60);
+function macrosCuadran(a){const calc=a.p*4+a.c*4+a.g*9;return a.kcal>=0&&a.kcal<=900&&a.p<=100&&a.c<=100&&a.g<=100&&a.p+a.c+a.g<=105&&(a.kcal<20?calc<40:Math.abs(calc-a.kcal)/a.kcal<0.35)}
+async function compartirAlimento(a){if(!macrosCuadran(a)){aviso('No lo compartí: las calorías no cuadran con proteína, carbos y grasa. Revisa la etiqueta 🙏');return}
+  const d={n:a.n.slice(0,60),marca:(a.marca||'').slice(0,40),kcal:Math.round(a.kcal),p:+(+a.p).toFixed(1),c:+(+a.c).toFixed(1),g:+(+a.g).toFixed(1),az:a.az==null?-1:+(+a.az).toFixed(1),por:(a.por||'porción').slice(0,20),pg:Math.round(a.pg||100),codigo:String(a.codigo||'').slice(0,20),uid:fbAuth().uid,reportes:0};
+  try{await commit([wSet('alimentos/'+idAlimento(a),d,{nuevo:true,creado:true})]);aviso('👥 ¡Gracias! Ya está disponible para todos')}catch(e){if(!/PERMISSION|permiso/i.test(e.message))aviso('No se pudo compartir: '+e.message)}}
+async function syncComunidad(){if(!navigator.onLine)return;try{let desde=_AC.t||0,n=0;
+  for(let pag=0;pag<6;pag++){const q={structuredQuery:{from:[{collectionId:'alimentos'}],where:{fieldFilter:{field:{fieldPath:'creado'},op:'GREATER_THAN',value:{timestampValue:new Date(desde).toISOString()}}},orderBy:[{field:{fieldPath:'creado'},direction:'ASCENDING'}],limit:300}};
+    const r=await fetch(`${FS_BASE.replace('/documents','')}/documents:runQuery?key=${FB.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});if(!r.ok)break;
+    const docs=(await r.json()).filter(x=>x.document).map(x=>docObj(x.document));for(const d of docs){if(d.az===-1)d.az=null;_AC.items[d.id]=d;desde=Math.max(desde,d.creado||0);n++}
+    if(docs.length<300)break}
+  _AC.t=desde;if(n){localStorage.setItem('aliCom',JSON.stringify(_AC));_ACL=null}}catch(e){}}
+async function comunidadPorCodigo(code){const id='cb'+String(code).replace(/\D/g,'').slice(0,20);
+  try{const r=await fetch(`${FS_BASE}/alimentos/${id}?key=${FB.key}`);if(r.ok){const d=docObj(await r.json());if(d.az===-1)d.az=null;if((d.reportes||0)<3){_AC.items[id]=d;localStorage.setItem('aliCom',JSON.stringify(_AC));_ACL=null;return ALI_COM().find(a=>a.com===id)||null}}}catch(e){}
+  return ALI_COM().find(a=>a.codigo===String(code))||null}
+async function reportarAlimento(id){if(!localStorage.getItem('fbAuth')){aviso('Inicia sesión para reportar');return}if(!confirm('¿Los datos de este alimento están mal?'))return;const uid=fbAuth().uid;
+  try{await commit([wSet(`alimentos/${id}/rep/${uid}`,{t:1},{nuevo:true}),wInc('alimentos/'+id,'reportes',1)]);if(_AC.items[id])_AC.items[id].reportes=(_AC.items[id].reportes||0)+1;localStorage.setItem('aliCom',JSON.stringify(_AC));_ACL=null;aviso('Gracias, lo revisaremos 🙏')}catch(e){aviso(/PERMISSION|permiso/i.test(e.message)?'Ya lo habías reportado':e.message)}}
+setTimeout(syncComunidad,2500);
 </script>
 </body>
 </html>

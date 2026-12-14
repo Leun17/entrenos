@@ -71,6 +71,31 @@ service cloud.firestore {
         && texto(request.resource.data.n, 30);
     }
 
+    // Base de alimentos de la comunidad
+    match /alimentos/{aid} {
+      allow read: if true;
+      allow create: if logueado() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['n','marca','kcal','p','c','g','az','por','pg','codigo','uid','reportes','creado'])
+        && texto(request.resource.data.n, 60) && request.resource.data.n.size() >= 2
+        && texto(request.resource.data.marca, 40) && texto(request.resource.data.por, 20) && texto(request.resource.data.codigo, 20)
+        && request.resource.data.kcal is number && request.resource.data.kcal >= 0 && request.resource.data.kcal <= 900
+        && request.resource.data.p is number && request.resource.data.p >= 0 && request.resource.data.p <= 100
+        && request.resource.data.c is number && request.resource.data.c >= 0 && request.resource.data.c <= 100
+        && request.resource.data.g is number && request.resource.data.g >= 0 && request.resource.data.g <= 100
+        && request.resource.data.az is number && request.resource.data.az >= -1 && request.resource.data.az <= 100
+        && request.resource.data.pg is number && request.resource.data.pg > 0 && request.resource.data.pg <= 5000
+        && request.resource.data.reportes == 0 && request.resource.data.creado == request.time;
+      allow update: if logueado()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reportes'])
+        && request.resource.data.reportes == resource.data.reportes + 1
+        && existsAfter(/databases/$(database)/documents/alimentos/$(aid)/rep/$(request.auth.uid))
+        && !exists(/databases/$(database)/documents/alimentos/$(aid)/rep/$(request.auth.uid));
+      allow delete: if soy(resource.data.uid) || admin();
+      match /rep/{uid} {
+        allow create: if soy(uid);
+      }
+    }
+
     // Reportes (solo crear; el admin los lee)
     match /reportes/{rid} {
       allow create: if logueado() && request.resource.data.uid == request.auth.uid
