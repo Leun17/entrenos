@@ -656,7 +656,7 @@ const OBJ={mant:{n:'Mantener peso',d:'Comer lo que gastas',f:0,pr:1.8,e:'⚖️'
   defi:{n:'Definición',d:'−15 %, bajar grasa cuidando el músculo',f:-.15,pr:2.2,e:'🔪'},reco:{n:'Recomposición',d:'−5 %, ganar músculo y perder grasa lento',f:-.05,pr:2.2,e:'🔄'},
   vol:{n:'Volumen',d:'+10 %, ganar músculo (~0.25–0.5 kg/sem)',f:.10,pr:1.8,e:'📈'}};
 const COMIDAS=[['Desayuno','🍳'],['Comida','🍽️'],['Cena','🌙'],['Snacks','🍎']];
-const ALI=(typeof ALIMENTOS!=='undefined'?ALIMENTOS:[]).map((a,i)=>({n:a[0],kcal:a[1],p:a[2],c:a[3],g:a[4],por:a[5],pg:a[6],az:a[7]??null,k:norm(a[0]),i:i+1000}));
+const ALI=(typeof ALIMENTOS!=='undefined'?ALIMENTOS:[]).map((a,i)=>({n:a[0],kcal:a[1],p:a[2],c:a[3],g:a[4],por:a[5],pg:a[6],az:a[7]??null,k:norm(a[0]).replace(/'/g,'')+(/mcdonald/i.test(a[0])?' mcdonalds mc donalds':/domino/i.test(a[0])?' dominos':/pizza hut/i.test(a[0])?' pizzahut':/little caesars/i.test(a[0])?' little cesars caesars':''),i:i+1000}));
 const ALI_MIOS=()=>db.misAli.map(a=>({...a,k:norm(a.n+' '+(a.marca||'')),i:0}));
 let P=null,A={};
 function metas(pf=db.perfil){
@@ -730,7 +730,7 @@ function pintarAli(){
   else if(!A.sel){h=vistaBuscarAli()+(A.buscIng?'':barraAli())
   }else{
     const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;
-    h=`<div class="row"><button class="back grow" style="text-align:left" onclick="A.sel=null;pintarAli()">‹ Buscar</button>${A.buscIng?'':`<button class="x" style="font-size:22px" onclick="togFav('favAli',A.sel.n);pintarAli()">${(db.favAli||[]).includes(a.n)?'❤️':'🤍'}</button>`}</div><h2>${esc(a.n)}</h2>${a.marca?`<div class="mut">${esc(a.marca)}</div>`:''}
+    h=`<div class="row"><button class="back grow" style="text-align:left" onclick="A.sel=null;pintarAli()">‹ Buscar</button>${A.buscIng?'':`<button class="x" style="font-size:22px" onclick="togFav('favAli',A.sel.n);pintarAli()">${(db.favAli||[]).includes(a.n)?'❤️':'🤍'}</button>`}</div><h2>${esc(a.n)}</h2>${a.marca?`<div class="mut">${esc(a.marca)}</div>`:''}${/\((McDonald's|Domino's|Pizza Hut|Little Caesars)\)/.test(a.n)?`<div class="mut" style="font-size:12px;margin-top:4px">🍔 Valores aproximados publicados por la cadena en EUA; en México pueden variar.</div>`:''}
     <div class="chips"><button class="${A.modo==='por'?'on':''}" onclick="A.modo='por';A.cant=1;pintarAli()">Por ${esc(a.por)}</button><button class="${A.modo==='g'?'on':''}" onclick="A.modo='g';A.cant=100;pintarAli()">En gramos</button></div>
     <div class="stepper" style="margin-top:12px"><div class="lbl">${A.modo==='por'?esc(a.por)+'s':'Gramos'}</div><input class="val" type="number" inputmode="decimal" value="${A.cant}" onchange="A.cant=Math.max(0,+this.value);pintarAli()">
     <div class="ctr"><button onclick="A.cant=Math.max(0,Math.round((A.cant-${A.modo==='por'?0.5:10})*10)/10);pintarAli()">−</button><button onclick="A.cant=Math.round((A.cant+${A.modo==='por'?0.5:10})*10)/10;pintarAli()">+</button></div></div>
