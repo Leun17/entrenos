@@ -979,7 +979,11 @@ const _go0=go;go=function(v,extra){const antes=S.view;_go0(v,extra);if(RT&&(v===
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){sincronizarRT();if(S.view==='ajustes')estadoRT()}});
 sincronizarRT();
 // ===== Botón "atrás" de Android =====
-function aviso(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1900)}
+function aviso(t){t=String(t??'');let d=document.getElementById('toastUnico');
+  document.querySelectorAll('.toast:not(#toastUnico)').forEach(x=>x.remove());
+  if(!d){d=document.createElement('div');d.id='toastUnico';d.className='toast';document.body.appendChild(d)}
+  else if(d.textContent!==t){d.style.animation='none';void d.offsetWidth;d.style.animation=''}
+  d.textContent=t;clearTimeout(aviso._t);aviso._t=setTimeout(()=>{d.remove()},Math.min(4500,1900+Math.max(0,t.length-40)*25))}
 function atras(){
   const mn=document.getElementById('menuUsr');if(mn){mn.remove();return true}
   const m=document.querySelector('#modal .modal');
