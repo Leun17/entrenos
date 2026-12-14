@@ -225,7 +225,7 @@ button:active,.chips button:active,.pill:active,.herram:active{transform:scale(.
 </head>
 <body>
 <script>document.documentElement.dataset.tema=localStorage.getItem("tema")||"oscuro"</script>
-<div id="intro"><img src="logo.png" alt=""><b>REPZO</b></div><script>(()=>{let d=null;try{d=JSON.parse(localStorage.getItem('entrenos-v2')||'null')}catch(e){}if(!d||(!d.onbHecho&&!d.bienvenida&&!d.perfil))document.body.classList.add('primera');setTimeout(()=>{document.body.classList.add('listo')},1250);setTimeout(()=>{const i=document.getElementById('intro');if(i)i.remove();setTimeout(()=>document.body.classList.remove('primera','listo'),700)},1700)})()</script>
+<div id="intro"><img src="logo.png" alt=""><b>REPZO</b></div><script>(()=>{let d=null;try{d=JSON.parse(localStorage.getItem('entrenos-v2')||'null')}catch(e){}document.body.classList.add('primera');setTimeout(()=>{document.body.classList.add('listo')},1250);setTimeout(()=>{const i=document.getElementById('intro');if(i)i.remove();setTimeout(()=>document.body.classList.remove('primera','listo'),700)},1700)})()</script>
 <div id="app"></div>
 <div id="timer"></div>
 <div id="modal"></div>
