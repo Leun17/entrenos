@@ -24,6 +24,10 @@ jobs:
           echo "NOMBRE_VER=Beta $(cat VERSION | tr -d '[:space:]')" >> $GITHUB_ENV
           npx cap add android
           sed -i "s/minSdkVersion = [0-9]*/minSdkVersion = 24/" android/variables.gradle
+          sed -i "s/compileSdkVersion = [0-9]*/compileSdkVersion = 36/; s/targetSdkVersion = [0-9]*/targetSdkVersion = 36/" android/variables.gradle
+          sed -i "s/com.android.tools.build:gradle:[0-9.]*/com.android.tools.build:gradle:8.9.1/" android/build.gradle
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$(cat VERSION | tr -d '[:space:]')\"/" android/app/build.gradle
+          grep -n "Sdk\|versionCode\|versionName" android/variables.gradle android/app/build.gradle
           cp -r android-extra/. android/
           python3 - <<'EOF'
           p='android/app/src/main/AndroidManifest.xml'
