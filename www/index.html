@@ -9,6 +9,8 @@
 :root{--bg:#0b0d12;--card:#151922;--card2:#1c2230;--line:#262d3d;--txt:#eef1f7;--mut:#8a93a8;--acc:#7c5cff;--accL:#9d7bff;--acc2:#22d3a6;--warn:#ff5c7a;--gold:#ffc542;--water:#4cc3ff;--nav:#151922ee;--strong:#c9b8ff}
 html[data-tema=claro]{--bg:#f3f4f8;--card:#ffffff;--card2:#eef0f5;--line:#e1e4ec;--txt:#171a23;--mut:#6b7385;--acc:#6a4cf5;--accL:#8b72ff;--acc2:#10b48a;--water:#1fa2e8;--nav:#ffffffee;--strong:#5b3fe0}
 html[data-tema=rosa]{--bg:#111113;--card:#1a1a1e;--card2:#25252b;--line:#33333b;--txt:#f4f1f4;--mut:#9d98a4;--acc:#ff4d97;--accL:#ff85b8;--acc2:#5ee6c8;--water:#7cc8ff;--nav:#1a1a1eee;--strong:#ffa6cb}
+html[data-tema=bosque]{--bg:#0a120d;--card:#111d16;--card2:#18291f;--line:#24392c;--txt:#ecf6ef;--mut:#93a99a;--acc:#2fbf71;--accL:#5fe39a;--acc2:#ffd166;--water:#6cc7ff;--nav:#111d16ee;--strong:#a8f0c6}
+html[data-tema=atardecer]{--bg:#140c0a;--card:#1f1411;--card2:#2b1c17;--line:#3d2921;--txt:#fbefe9;--mut:#b39a8f;--acc:#ff7a45;--accL:#ffa274;--acc2:#ffd166;--water:#6cc7ff;--nav:#1f1411ee;--strong:#ffc2a3}
 html[data-tema=oceano]{--bg:#071218;--card:#0d1d26;--card2:#132a35;--line:#1d3a48;--txt:#e9f6fb;--mut:#86a3b0;--acc:#14a8e0;--accL:#4fd0ff;--acc2:#3ee0a8;--water:#5fd3ff;--nav:#0d1d26ee;--strong:#9fe3ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 html{background:var(--bg)}html,body{margin:0;color:var(--txt);overscroll-behavior:none}
@@ -431,7 +433,7 @@ function vProgreso(){
 
 function vAjustes(){
   return `<button class="back" onclick="go(S.volver||'inicio')">‹ ${S.volver==='perfil'?'Perfil':S.volver==='nutricion'?'Nutrición':'Entrenos'}</button><h1>Ajustes</h1><div class="sub">Tus datos se guardan solo en este celular</div>
-  <div class="card"><h2>🎨 Tema</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">${TEMAS.map(([k,nm,bg,cd,ac,a2])=>`<button onclick="ponerTema('${k}')" style="background:${bg};border:2px solid ${(localStorage.getItem('tema')||'oscuro')===k?ac:'transparent'};border-radius:18px;padding:12px;text-align:left">
+  <div class="card"><h2>🎨 Tema</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">${TEMAS.map(([k,nm,bg,cd,ac,a2])=>`<button onclick="ponerTema('${k}')" style="background:${bg};border:2px solid ${(localStorage.getItem('tema')||'oscuro')===k?ac:'transparent'};border-radius:18px;padding:12px;text-align:left;position:relative">${k!==TEMA_BASE?`<span style="position:absolute;top:8px;right:8px;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:linear-gradient(135deg,#7cc8ff,#b48cff);color:#0b0d12">💎 PRO</span>`:''}
     <div style="background:${cd};border-radius:10px;padding:8px;display:flex;gap:6px;align-items:center"><span style="width:18px;height:18px;border-radius:50%;background:${ac}"></span><span style="width:18px;height:18px;border-radius:50%;background:${a2}"></span><span style="flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,${ac},${a2})"></span></div>
     <div style="color:${k==='claro'?'#171a23':'#eef1f7'};font-weight:700;font-size:14px;margin-top:8px">${nm}</div></button>`).join('')}</div></div>
   <div class="card"><h2>⏱️ Descanso entre series</h2><div class="mut">Se inicia con el botón "Iniciar descanso" en cada ejercicio</div>
@@ -913,8 +915,10 @@ document.addEventListener('visibilitychange',async()=>{if(document.visibilitySta
 try{db=limpiarDB(db);localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
 leerWidget().then(ch=>{if(ch)render();syncWidget()});
 // ===== Temas =====
-const TEMAS=[['oscuro','Oscuro morado','#0b0d12','#1c2230','#7c5cff','#22d3a6'],['claro','Claro','#f3f4f8','#ffffff','#6a4cf5','#10b48a'],['rosa','Grafito rosa','#111113','#25252b','#ff4d97','#5ee6c8'],['oceano','Océano','#071218','#132a35','#14a8e0','#3ee0a8']];
-function ponerTema(k){localStorage.setItem('tema',k);document.documentElement.dataset.tema=k;const t=TEMAS.find(x=>x[0]===k);document.querySelector('meta[name=theme-color]').content=t[2];vib(15);render()}
+const TEMAS=[['oscuro','Oscuro morado','#0b0d12','#1c2230','#7c5cff','#22d3a6'],['claro','Claro','#f3f4f8','#ffffff','#6a4cf5','#10b48a'],['rosa','Grafito rosa','#111113','#25252b','#ff4d97','#5ee6c8'],['oceano','Océano','#071218','#132a35','#14a8e0','#3ee0a8'],['bosque','Bosque','#0a120d','#18291f','#2fbf71','#ffd166'],['atardecer','Atardecer','#140c0a','#2b1c17','#ff7a45','#ffd166']];
+const TEMA_BASE='oscuro';
+setTimeout(()=>{if(MONETIZAR&&!esPro()&&(localStorage.getItem('tema')||TEMA_BASE)!==TEMA_BASE){localStorage.setItem('tema',TEMA_BASE);document.documentElement.dataset.tema=TEMA_BASE}},0);
+function ponerTema(k){if(k!==TEMA_BASE&&!esPro()&&!requierePro('Los temas de color son parte de Repzo Pro'))return;localStorage.setItem('tema',k);document.documentElement.dataset.tema=k;const t=TEMAS.find(x=>x[0]===k);document.querySelector('meta[name=theme-color]').content=t[2];vib(15);render()}
 (()=>{const t=TEMAS.find(x=>x[0]===(localStorage.getItem('tema')||'oscuro'));if(t)document.querySelector('meta[name=theme-color]').content=t[2]})();
 // ===== Descanso en pantalla de bloqueo (notificación nativa) =====
 const RT=(()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;return (C.Plugins&&C.Plugins.RestTimer)||C.registerPlugin('RestTimer')})();
@@ -1131,7 +1135,7 @@ function misStats(){const regV=db.registros.filter(r=>r.ver!==false),mes=MES(),r
   const maxEj=re=>Math.max(0,...regV.filter(r=>re.test(norm(r.ej))).map(r=>r.peso));const gm={};rm.forEach(r=>{const g=grupoDe(r.ej);gm[g]=(gm[g]||0)+1});
   if(!db.miId){db.miId=Math.random().toString(36).slice(2,10);localStorage.setItem(KEY,JSON.stringify(db))}
   const au=(()=>{try{return JSON.parse(localStorage.getItem('fbAuth')||'null')}catch{return null}})();
-  return {v:1,id:db.miId,...(au&&au.uid?{u:au.uid}:{}),n:nombreUsr(),f:hoy(),mes,dm:new Set(rm.map(r=>r.fecha)).size,vm:Math.round(vol(rm)),sm:rm.length,dt:new Set(regV.map(r=>r.fecha)).size,vt:Math.round(vol(regV)),
+  return {v:1,...(db.pro?{pro:1}:{}),id:db.miId,...(au&&au.uid?{u:au.uid}:{}),n:nombreUsr(),f:hoy(),mes,dm:new Set(rm.map(r=>r.fecha)).size,vm:Math.round(vol(rm)),sm:rm.length,dt:new Set(regV.map(r=>r.fecha)).size,vt:Math.round(vol(regV)),
     rg:rachaGym(),rn:rachaNut(),mrg:mejorRachaGym(),mrn:mejorRachaNut(),pr:regV.filter(r=>r.pr).length,lg:Object.keys(db.logros||{}).length,
     b:maxEj(/press (de )?banca/),s:maxEj(/sentadilla/),pm:maxEj(/peso muerto/),gm}}
 function b64e(s){return btoa(unescape(encodeURIComponent(s)))}function b64d(s){return decodeURIComponent(escape(atob(s)))}
@@ -1227,8 +1231,7 @@ async function reprogramar(){if(!LN)return;try{
   const c=recCfg(),ns=[],base={channelId:'recordatorios',smallIcon:'ic_stat_name'};delete base.smallIcon;
   if(c.agua.on)for(let h=c.agua.de,i=0;h<=c.agua.a&&i<20;h+=c.agua.cada,i++)ns.push({...base,id:1000+i,title:'💧 Hora de tomar agua',body:'Un vaso más y vas por tu meta del día',schedule:{on:{hour:h,minute:0},allowWhileIdle:true}});
   if(c.crea.on)ns.push({...base,id:1100,title:'💊 ¿Ya tomaste tu creatina?',body:'3–5 g y sigue tu racha 🔥',schedule:{on:hm(c.crea.h),allowWhileIdle:true}});
-  if(c.gym.on)c.gym.dias.forEach(d=>ns.push({...base,id:1200+d,title:'🏋️ ¡Hoy toca entrenar!',body:'Tu racha de gym te espera 💪',schedule:{on:{weekday:d,...hm(c.gym.h)},allowWhileIdle:true}}));
-  if(c.comida.on)ns.push({...base,id:1300,title:'🍽️ ¿Registraste tus comidas?',body:'Anota lo de hoy para no perder tu racha de nutrición',schedule:{on:hm(c.comida.h),allowWhileIdle:true}});
+  ns.push(...recordatoriosInteligentes(c,base));
   if(ns.length){await LN.createChannel({id:'recordatorios',name:'Recordatorios',importance:4,visibility:1,vibration:true});const p=await LN.requestPermissions();if(p.display!=='granted'){aviso('⚠️ Activa las notificaciones para los recordatorios');return}await LN.schedule({notifications:ns})}
 }catch(e){aviso('No se pudieron programar: '+(e.message||e))}}
 function setRec(k,campo,v){db.recordatorios=db.recordatorios||{};db.recordatorios[k]={...recCfg()[k],[campo]:v};save();reprogramar();render()}
@@ -1869,7 +1872,7 @@ const RK={lista:null,t:0,cargando:false,ver:false,modo:'global',fotos:{}};
 const puntosMes=o=>o.mes!==hoy().slice(0,7)?0:Math.round((o.dm||0)*100+(o.sm||0)*5+(o.pr||0)*15+Math.min(o.rg||0,52)*20+Math.min(o.rn||0,31)*10);
 async function cargarRanking(forzar){if(RK.cargando||(!forzar&&RK.lista&&Date.now()-RK.t<3e5))return;RK.cargando=true;
   try{await subirMisStats(true).catch(()=>{});const res=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'stats'}],limit:1000}});
-    const bl=db.bloqueados||[];RK.lista=res.filter(x=>x.document).map(x=>{const uid=x.document.name.split('/').pop();let o={};try{o=JSON.parse(deFS(x.document.fields.d))}catch{}return {uid,n:String(o.n||'Atleta').slice(0,30),p:puntosMes(o),dm:o.dm||0}}).filter(x=>!bl.includes(x.uid)).sort((a,b)=>b.p-a.p||b.dm-a.dm);RK.t=Date.now()}
+    const bl=db.bloqueados||[];RK.lista=res.filter(x=>x.document).map(x=>{const uid=x.document.name.split('/').pop();let o={};try{o=JSON.parse(deFS(x.document.fields.d))}catch{}return {uid,n:String(o.n||'Atleta').slice(0,30),p:puntosMes(o),dm:o.dm||0,pro:!!o.pro}}).filter(x=>!bl.includes(x.uid)).sort((a,b)=>b.p-a.p||b.dm-a.dm);RK.t=Date.now()}
   catch(e){RK.err=e.message}RK.cargando=false;if(S.view==='social')render();fotosRanking()}
 async function fotosRanking(){for(const x of filasRanking().filter(x=>!(x.uid in RK.fotos)).slice(0,12)){RK.fotos[x.uid]='';try{const d=docObj(await fsReq('GET','/usuarios/'+x.uid));RK.fotos[x.uid]=d.foto&&fotoOK(d.foto)?d.foto:''}catch{}}if(S.view==='social')render()}
 function filasRanking(){if(!RK.lista)return [];const me=fbAuth()&&fbAuth().uid,amigos=new Set((db.compas||[]).map(c=>c.u).filter(Boolean));
@@ -1884,7 +1887,7 @@ function tarjetaRanking(){if(!RK.lista&&!RK.cargando)setTimeout(()=>cargarRankin
    <div class="chips" style="justify-content:center;margin:10px 0 6px">${[['global','🌎 Todos'],['amigos','⚔️ Mis compas']].map(([k,t])=>`<button class="${RK.modo===k?'on':''}" onclick="RK.modo='${k}';render();fotosRanking()">${t}</button>`).join('')}</div>
    <div class="row mut" style="font-size:12px;padding:4px 6px;border-bottom:1px solid var(--line)"><span style="width:44px">Puesto</span><span class="grow">Atleta</span><span>Puntos del mes</span></div>
    ${RK.cargando&&!RK.lista?Array.from({length:3},()=>`<div class="row" style="padding:10px 6px"><div class="esq" style="width:30px;height:14px"></div><div class="esq" style="width:40px;height:40px;border-radius:50%"></div><div class="esq grow" style="height:14px"></div></div>`).join(''):
-    filas.map(x=>x.sep?`<div class="mut" style="text-align:center;line-height:1;padding:2px 0">⋮</div>`:`<div class="row" style="padding:8px 6px;border-radius:12px;${x.uid===me?'background:color-mix(in srgb,var(--acc) 14%,transparent)':''}"><b style="width:44px;color:${x.pos<=3?medal[x.pos-1]:'var(--mut)'}">${x.pos<=3?['🥇','🥈','🥉'][x.pos-1]:x.pos.toLocaleString('es-MX')}</b>${av(x)}<span class="grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.n)}${x.uid===me?' <span class="mut">(tú)</span>':''}</span><b>${x.p.toLocaleString('es-MX')}</b></div>`).join('')||`<div class="mut" style="text-align:center;padding:12px;font-size:13px">${RK.modo==='amigos'?'Agrega compas en ⚔️ Competir para verlos aquí':'Aún no hay puntos este mes'}</div>`}
+    filas.map(x=>x.sep?`<div class="mut" style="text-align:center;line-height:1;padding:2px 0">⋮</div>`:`<div class="row" style="padding:8px 6px;border-radius:12px;${x.uid===me?'background:color-mix(in srgb,var(--acc) 14%,transparent)':''}"><b style="width:44px;color:${x.pos<=3?medal[x.pos-1]:'var(--mut)'}">${x.pos<=3?['🥇','🥈','🥉'][x.pos-1]:x.pos.toLocaleString('es-MX')}</b>${av(x)}<span class="grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.n)}${x.pro?' <span title="Repzo Pro">💎</span>':''}${x.uid===me?' <span class="mut">(tú)</span>':''}</span><b>${x.p.toLocaleString('es-MX')}</b></div>`).join('')||`<div class="mut" style="text-align:center;padding:12px;font-size:13px">${RK.modo==='amigos'?'Agrega compas en ⚔️ Competir para verlos aquí':'Aún no hay puntos este mes'}</div>`}
    ${RK.lista&&RK.lista.length>3?`<button style="background:none;width:100%;padding:10px;font-weight:700" onclick="RK.ver=!RK.ver;render();fotosRanking()">${RK.ver?'Ver menos ⌃':'Ver ranking completo ⌄'}</button>`:''}
    <div class="mut" style="font-size:11px;text-align:center;padding-bottom:6px" onclick="aviso('Puntos = días entrenados ×100 + series ×5 + récords ×15 + semanas de racha ×20 + días de racha de nutrición ×10',4500)">ⓘ ¿Cómo se calculan los puntos?</div></div>`}
 
@@ -1963,6 +1966,22 @@ function tarjetaAnalisis(){const regV=db.registros.filter(r=>r.ver!==false);if(r
     ${series.map(({g,v})=>{const est=v<10?['Bajo','var(--gold)']:v>20?['Alto','var(--warn)']:['En rango','var(--acc2)'];return `<div style="margin-top:9px"><div class="row" style="font-size:13px"><span class="grow"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${GRUPOS[g]};margin-right:6px"></i>${g}</span><b>${v}</b><span style="font-size:11px;font-weight:700;color:${est[1]};width:62px;text-align:right">${est[0]}</span></div><div class="bar" style="height:6px;margin-top:4px;position:relative"><div style="width:${Math.min(100,v/25*100)}%;background:${GRUPOS[g]}"></div><i style="position:absolute;left:40%;top:-2px;bottom:-2px;width:1px;background:var(--mut);opacity:.6"></i><i style="position:absolute;left:80%;top:-2px;bottom:-2px;width:1px;background:var(--mut);opacity:.6"></i></div></div>`}).join('')}</div>
    ${nut}${peso}</div>`}
 vProgreso=(orig=>function(){return orig()+tarjetaAnalisis()})(vProgreso);
+
+// ===== Recordatorios inteligentes =====
+function rutinasEnOrden(){const ult={};db.registros.forEach(r=>{for(const ru of db.rutinas)if(ru.ejercicios.includes(r.ej))ult[ru.id]=Math.max(ult[ru.id]||0,r.ts||new Date(r.fecha).getTime())});return db.rutinas.slice().sort((a,b)=>(ult[a.id]||0)-(ult[b.id]||0))}
+function recordatoriosInteligentes(c,base){const ns=[],ahora=new Date(),hoyS=hoy();
+  const en=(dias,h)=>{const d=new Date();d.setDate(d.getDate()+dias);const {hour,minute}=hm(h);d.setHours(hour,minute,0,0);return d};
+  if(c.gym.on){let sug=null;try{const s=sugerenciaRutina(estadoMusculos());sug=s&&s.r.nombre}catch(e){}const orden=rutinasEnOrden();let k=0;const yaHoy=db.registros.some(r=>r.fecha===hoyS);
+    for(let i=0;i<7;i++){const f=en(i,c.gym.h),wd=f.getDay()+1;if(!c.gym.dias.includes(wd)||f<=ahora||(i===0&&yaHoy))continue;
+      const nom=k===0&&sug?sug:(orden.length?orden[k%orden.length].nombre:null);k++;
+      ns.push({...base,id:1200+i,title:nom?'🏋️ Hoy toca: '+nom:'🏋️ ¡Hoy toca entrenar!',body:k===1&&sug?'Es lo que tienes más recuperado según tu mapa muscular 💪':'Tu racha de gym te espera 💪',schedule:{at:f,allowWhileIdle:true}})}}
+  if(c.comida.on){const comioHoy=db.comidas.some(x=>x.fecha===hoyS),rn=rachaNut();
+    for(let i=0;i<7;i++){const f=en(i,c.comida.h);if(f<=ahora||(i===0&&comioHoy))continue;
+      ns.push({...base,id:1300+i,title:i===0&&rn>1?`🔥 Tu racha de ${rn} días está en riesgo`:'🍽️ ¿Ya registraste tus comidas?',body:i===0&&rn>1?'Anota lo que comiste hoy para no perderla':'Toma 1 minuto: dicta o escanea lo que comiste',schedule:{at:f,allowWhileIdle:true}})}}
+  if(c.gym.on&&db.registros.length){const ult=db.registros.reduce((m,r)=>r.fecha>m?r.fecha:m,'');const f=new Date(ult+'T18:30');f.setDate(f.getDate()+4);
+    if(f>ahora)ns.push({...base,id:1400,title:'💪 Te extrañamos en el gym',body:'Llevas 4 días sin entrenar. Un entreno corto también cuenta',schedule:{at:f,allowWhileIdle:true}})}
+  return ns}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')reprogramar()});
 </script>
 </body>
 </html>
