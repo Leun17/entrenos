@@ -171,7 +171,7 @@ html[data-tema=claro] .icoej{background:radial-gradient(circle at 50% 40%,color-
 /* Barra flotante para publicar */
 #fabPub{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:4;display:flex;align-items:center;gap:10px;margin-left:auto;height:52px;max-width:calc(100% - 32px);padding:0 8px 0 18px;border-radius:99px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);border:1px solid var(--glassB,var(--line));color:var(--mut);font-size:15px;box-shadow:0 10px 30px #0006;transition:max-width .35s cubic-bezier(.3,1.2,.4,1),padding .35s,transform .3s;overflow:hidden;white-space:nowrap;animation:vIn .35s both}
 #fabPub .mas{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-size:22px;margin-left:auto}
-#fabPub .txt{transition:opacity .2s}#fabPub.mini{max-width:54px;padding:0 7px}#fabPub.mini .txt,#fabPub.mini .av{opacity:0;width:0;overflow:hidden}
+#fabPub .txt{transition:opacity .2s}#fabPub.mini{max-width:52px;padding:0 6px;gap:0;justify-content:center}#fabPub.mini .txt,#fabPub.mini .av{opacity:0;width:0;flex:0 0 0;margin:0;overflow:hidden}#fabPub.mini .mas{margin-left:0}
 /* Recetario: cabecera que se contrae */
 .rcrear{overflow:hidden;max-height:70px;transition:max-height .3s ease,opacity .25s,margin .3s}.sheet.scrolled .rcrear{max-height:0;opacity:0;margin-top:0!important}
 .rsticky{position:sticky;top:-20px;z-index:3;background:var(--card);margin:0 -16px;padding:6px 16px 8px}
