@@ -741,7 +741,7 @@ function pintarAli(){
   const sh=$('#modal .sheet');if(sh&&$('#modal .modal').dataset.ali){sh.innerHTML=h}
   else $('#modal').innerHTML=`<div class="modal" data-ali="1" onclick="if(event.target===this)cerrar()"><div class="sheet">${h}</div></div>`;
 }
-function guardarAli(){const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;if(!gr)return;
+function guardarAli(){const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;if(!gr)return;if(a.off&&!db.misAli.some(x=>x.n===a.n)){const {off,k,i,...x}=a;db.misAli.push(x)}
   if(A.buscIng){A.rec.ings.push({n:a.n,gr:Math.round(gr),kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f,az:(a.az||0)*f});A.buscIng=false;A.sel=null;A.q='';pintarAli();return}
   db.comidas.push({fecha:hoy(),comida:A.comida,n:a.n,cant:A.modo==='por'?`${A.cant} ${a.por} (${Math.round(gr)} g)`:`${Math.round(gr)} g`,kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f,az:(a.az||0)*f});
   save();vib(30);SFX.ok();cerrar();render();setTimeout(revisarRacha,350)}
@@ -1805,7 +1805,10 @@ function vistaBuscarAli(){const ws=norm(A.q).split(/\s+/).filter(Boolean),sub=A.
   let lista=[],cuerpo='';
   if(ws.length){const base=sub==='fav'?(db.favAli||[]).map(aliPorNombre).filter(Boolean):sub==='mios'?ALI_MIOS():[...ALI_MIOS(),...ALI_COM(),...ALI];
     lista=base.filter(a=>ws.every(w=>a.k.includes(w))).sort((a,b)=>(a.i<1183?0:1)-(b.i<1183?0:1)||(a.k.startsWith(ws[0])?0:1)-(b.k.startsWith(ws[0])?0:1)||a.n.length-b.n.length).slice(0,40);
-    cuerpo=lista.map((a,i)=>fila(a,i)).join('')||'<div class="mut" style="padding:14px 4px">No encontré ese alimento. Prueba con otra palabra.</div>'}
+    const qn=norm(A.q).trim(),offR=(OFF.q===qn&&OFF.res)||[];const base0=lista.length;
+    if(sub==='base'&&offR.length){const ya=new Set(lista.map(x=>x.n));lista=lista.concat(offR.filter(x=>!ya.has(x.n)))}
+    cuerpo=lista.map((a,i)=>fila(a,i,a.off?`<span style="font-size:10px;color:var(--acc2)">🌐</span> 1 ${esc(a.por)}<div class="mut">${Math.round(a.kcal*a.pg/100)} kcal</div>`:null)).join('')||'<div class="mut" style="padding:14px 4px">No encontré ese alimento en la app.</div>';
+    if(sub==='base'&&qn.length>=3){cuerpo+=OFF.cargando&&OFF.q===qn?`<div class="mut" style="text-align:center;padding:14px">🌐 Buscando en Open Food Facts…</div>`:OFF.q===qn&&OFF.hecho?(offR.length?`<div class="mut" style="font-size:10px;text-align:center;padding:8px">🌐 Productos de Open Food Facts (datos de etiquetas capturados por la comunidad, licencia ODbL)</div>`:`<div class="mut" style="text-align:center;padding:12px;font-size:13px">🌐 Tampoco está en Open Food Facts. Escanéalo o créalo con "⋯ › Crear alimento".</div>`):`<button class="pill" style="width:100%;margin-top:10px;padding:12px" onclick="buscarOFF()">🌐 Buscar más productos en internet${base0?'':' (marcas, Walmart, tiendas)'}</button>`}}
   else if(sub==='fav'){lista=(db.favAli||[]).map(aliPorNombre).filter(Boolean);cuerpo=lista.map((a,i)=>fila(a,i)).join('')||'<div class="empty"><div>🤍</div>Toca el corazón en un alimento para tenerlo aquí</div>'}
   else if(sub==='mios'){lista=ALI_MIOS();cuerpo=(lista.map((a,i)=>fila(a,i)).join('')||'<div class="empty"><div>✍️</div>Aún no creas alimentos</div>')+`<button class="pill" style="width:100%;margin-top:12px" onclick="A.manual={n:'',kcal:'',p:'',c:'',g:'',az:'',pg:''};pintarAli()">＋ Crear alimento</button>`}
   else{const vistos=new Set(),rec=[];for(const c of db.comidas.slice().reverse()){if(vistos.has(c.n)||c.n.startsWith('🍲'))continue;vistos.add(c.n);const a=aliPorNombre(c.n);if(a)rec.push([a,c]);if(rec.length>=(A.mas?15:5))break}
@@ -2190,6 +2193,21 @@ async function verificarCuenta(){const a=localStorage.getItem('fbAuth')&&fbAuth(
   catch(e){if(/expir|Inicia/i.test(e.message||'')){RK.lista=null;render()}}}
 setTimeout(()=>{verificarCuenta();syncPerfilPublico()},3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){verificarCuenta();syncPerfilPublico()}});
+
+// ===== Búsqueda de productos en Open Food Facts =====
+const OFF={q:'',res:[],cargando:false,hecho:false};
+async function buscarOFF(){const q=norm(A.q).trim();if(q.length<3)return;if(!navigator.onLine){aviso('Necesitas internet para buscar productos');return}
+  OFF.q=q;OFF.res=[];OFF.cargando=true;OFF.hecho=false;pintarAli();
+  const campos='code,product_name,product_name_es,brands,nutriments,serving_quantity,quantity';
+  const url=pais=>`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(A.q.trim())}&search_simple=1&action=process&json=1&page_size=30&fields=${campos}${pais?'&tagtype_0=countries&tag_contains_0=contains&tag_0=mexico':''}`;
+  const conv=p=>{const nu=p.nutriments||{};let k=nu['energy-kcal_100g'];if(k==null&&nu['energy_100g']!=null)k=nu['energy_100g']/4.184;const n=String(p.product_name_es||p.product_name||'').trim();
+    if(!n||k==null||!isFinite(+k)||k<0||k>900)return null;const pg=+p.serving_quantity||0,marca=String(p.brands||'').split(',')[0].trim().slice(0,40);
+    const a={n:n.slice(0,60),marca,kcal:Math.round(+k),p:+(+nu.proteins_100g||0).toFixed(1),c:+(+nu.carbohydrates_100g||0).toFixed(1),g:+(+nu.fat_100g||0).toFixed(1),az:nu.sugars_100g!=null?+(+nu.sugars_100g).toFixed(1):null,por:pg?'porción':'paquete',pg:Math.round(pg||parseFloat(p.quantity)||100),codigo:String(p.code||'').replace(/\D/g,'').slice(0,20),off:true};
+    a.k=norm(a.n+' '+a.marca);a.i=700;return a};
+  try{let prods=[];for(const pais of [true,false]){const r=await Promise.race([fetch(url(pais)),new Promise((_,rj)=>setTimeout(()=>rj(new Error('tiempo')),12000))]);if(!r.ok)continue;const j=await r.json();prods=prods.concat(j.products||[]);if(prods.length>=10)break}
+    const vistos=new Set();OFF.res=prods.map(conv).filter(a=>a&&!vistos.has(a.n+'|'+a.marca)&&vistos.add(a.n+'|'+a.marca)).slice(0,30)}
+  catch(e){aviso('No se pudo conectar con Open Food Facts')}
+  OFF.cargando=false;OFF.hecho=true;if(norm(A.q).trim()===q&&$('#modal .modal[data-ali="1"]'))pintarAli()}
 </script>
 </body>
 </html>
