@@ -638,7 +638,7 @@ const ALI_MIOS=()=>db.misAli.map(a=>({...a,k:norm(a.n+' '+(a.marca||'')),i:0}));
 let P=null,A={};
 function metas(pf=db.perfil){
   const bmr=10*pf.peso+6.25*pf.altura-5*pf.edad+(pf.sexo==='Hombre'?5:-161);
-  const fac=Math.min(1.9,ACT[pf.act][2]+pf.dias*0.065);
+  const fac=Math.min(1.9,(ACT[pf.act]||ACT[0])[2]+pf.dias*0.065);
   let tdee=bmr*fac;if(pf.adapt&&pf===db.perfil){const g=gastoRealC();if(g.ok)tdee=Math.min(tdee*1.25,Math.max(tdee*.75,tdee*.5+g.tdee*.5))}const o=OBJ[pf.obj]||OBJ.mant,minK=pf.sexo==='Hombre'?1500:1200;
   const kcal=Math.max(minK,Math.round(tdee*(1+o.f)/10)*10);
   const p=Math.round(pf.peso*o.pr),g=Math.round(Math.max(pf.peso*0.8,kcal*0.22/9)),c=Math.max(0,Math.round((kcal-p*4-g*9)/4));
