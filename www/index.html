@@ -222,6 +222,7 @@ button:active,.chips button:active,.pill:active,.herram:active{transform:scale(.
 <script src="ejercicios-svg.js"></script>
 <script src="alimentos.js"></script>
 <script src="recetario.js"></script>
+<script src="conocimiento.js"></script>
 <script>
 const KEY='entrenos-v2';
 const EMOJIS=['💪','🦵','🏋️','🔥','🤸','🏃','⚡','🎯'];
@@ -564,12 +565,12 @@ window.SUG_Q=['¿Cómo voy hoy con mis calorías y proteína? ¿Qué me falta co
 async function preguntar(txt){
   const q=(txt||$('#q')?.value||'').trim();if(!q||pensando)return;
   chat.push({role:'user',content:q});pensando=true;render();
-  try{const resp=await llamarIA();chat.push({role:'assistant',content:resp});if(window._vozCoach||localStorage.getItem('coachVoz')==='on')hablar(resp);window._vozCoach=false}
+  try{let resp=await llamarIA();const ts=typeof buscarConocimiento==='function'?buscarConocimiento(q,2):[];const fs=[...new Set(ts.flatMap(t=>t.f))].map(id=>KB_FUENTES[id]).filter(Boolean);if(fs.length)resp+='\n\n📚 Biblioteca Repzo: '+fs.map(f=>f.a.split(',')[0].split(' ')[0]+' '+f.y).join(' · ');chat.push({role:'assistant',content:resp});if(window._vozCoach||localStorage.getItem('coachVoz')==='on')hablar(resp);window._vozCoach=false}
   catch(e){chat.push({role:'assistant',content:'⚠️ No pude conectarme. Revisa tu internet e intenta de nuevo.'+(e.message?`\n(${e.message})`:'')})}
   pensando=false;chat=chat.slice(-30);localStorage.setItem('chat',JSON.stringify(chat));if(S.view==='coach')render();
 }
 async function llamarIA(){
-  const sys=SYS+contexto(),hist=chat.filter(m=>!m.content.startsWith('⚠️')).slice(-12).map(m=>({role:m.role,content:m.content})),key=localStorage.getItem('gemKey');
+  const ultQ=(chat.filter(m=>m.role==='user').slice(-1)[0]||{}).content||'',sys=SYS+(typeof KB_REGLAS!=='undefined'?'\n\n'+KB_REGLAS+contextoConocimiento(ultQ):'')+contexto(),hist=chat.filter(m=>!m.content.startsWith('⚠️')).slice(-12).map(m=>({role:m.role,content:m.content})),key=localStorage.getItem('gemKey');
   if(key){
     const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]}))})});
