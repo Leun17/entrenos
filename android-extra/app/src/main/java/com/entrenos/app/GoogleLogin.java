@@ -40,6 +40,7 @@ public class GoogleLogin extends Plugin {
                             JSObject o = new JSObject();
                             o.put("idToken", g.getIdToken());
                             o.put("nombre", g.getDisplayName());
+                            o.put("email", g.getId());
                             call.resolve(o);
                         } catch (Exception e) { call.reject("No se pudo leer la cuenta de Google"); }
                     } else call.reject("Tipo de cuenta no soportado");
