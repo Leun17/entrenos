@@ -1131,8 +1131,18 @@ function misStats(){const regV=db.registros.filter(r=>r.ver!==false),mes=MES(),r
     rg:rachaGym(),rn:rachaNut(),mrg:mejorRachaGym(),mrn:mejorRachaNut(),pr:regV.filter(r=>r.pr).length,lg:Object.keys(db.logros||{}).length,
     b:maxEj(/press (de )?banca/),s:maxEj(/sentadilla/),pm:maxEj(/peso muerto/),gm}}
 function b64e(s){return btoa(unescape(encodeURIComponent(s)))}function b64d(s){return decodeURIComponent(escape(atob(s)))}
-function miCodigo(){return 'ENTRENOS:'+b64e(JSON.stringify(misStats()))}
-function leerCodigo(t){const m=String(t||'').match(/ENTRENOS:([A-Za-z0-9+/=]+)/);if(!m)throw 0;const o=JSON.parse(b64d(m[1]));if(o.v!==1||!o.id)throw 0;
+const GM_ORD=['Pecho','Espalda','Hombro','Brazos','Pierna','Core','Cardio'],CAMPOS2=['dm','vm','sm','dt','vt','rg','rn','mrg','mrn','pr','lg','b','s','pm'];
+function miCodigo(){const o=misStats(),n36=x=>Math.max(0,Math.round(+x||0)).toString(36);
+  const nom=encodeURIComponent(o.n||'').replace(/\./g,'%2E'),fecha=(+o.f.replace(/-/g,'')).toString(36);
+  let gm=GM_ORD.map(g=>n36(o.gm[g])).join('-').replace(/(-0)+$/,'');
+  return 'RZ2.'+[o.id,o.u||'',nom,fecha,...CAMPOS2.map(k=>n36(o[k])),gm].join('.')}
+function leerCodigo2(t){const m=String(t||'').match(/RZ2\.([A-Za-z0-9.%_~*!'()-]+)/);if(!m)return null;const p=m[1].split('.');if(p.length<5+CAMPOS2.length-1)throw 0;
+  const ymd=String(parseInt(p[3],36)),f=ymd.length===8?ymd.slice(0,4)+'-'+ymd.slice(4,6)+'-'+ymd.slice(6,8):hoy();
+  const o={v:1,id:p[0],n:decodeURIComponent(p[2]||''),f,mes:f.slice(0,7),gm:{}};if(p[1])o.u=p[1];
+  CAMPOS2.forEach((k,i)=>o[k]=parseInt(p[4+i]||'0',36)||0);
+  (p[4+CAMPOS2.length]||'').split('-').forEach((x,i)=>{if(GM_ORD[i])o.gm[GM_ORD[i]]=parseInt(x||'0',36)||0});
+  return 'ENTRENOS:'+b64e(JSON.stringify(o))}
+function leerCodigo(t){const v2=leerCodigo2(t);if(v2)t=v2;const m=String(t||'').match(/ENTRENOS:([A-Za-z0-9+/=]+)/);if(!m)throw 0;const o=JSON.parse(b64d(m[1]));if(o.v!==1||!o.id)throw 0;
   const n=(x,mx=1e9)=>{x=+x;return isFinite(x)?Math.max(0,Math.min(mx,Math.round(x))):0};
   const gm={};for(const g of ['Pecho','Espalda','Hombro','Brazos','Pierna','Core','Cardio'])if(o.gm&&o.gm[g])gm[g]=n(o.gm[g],1e5);
   return {id:String(o.id).replace(/[^a-z0-9]/gi,'').slice(0,12),...(typeof o.u==='string'&&/^[A-Za-z0-9]{10,40}$/.test(o.u)?{u:o.u}:{}),n:String(o.n||'Compa').slice(0,30),f:/^\d{4}-\d{2}-\d{2}$/.test(o.f)?o.f:hoy(),mes:/^\d{4}-\d{2}$/.test(o.mes)?o.mes:'',
@@ -1147,7 +1157,7 @@ function vCompetir(){const cs=db.compas||[];
   return `<button class="back" onclick="go(cs_volver())">‹ Volver</button><h1>⚔️ Competir</h1><div class="sub">Reta a tus compas y vean quién progresa más</div>
   <div class="card"><h2>1 · Comparte tu código</h2><div class="mut" style="margin:6px 0 12px">Mándaselo a tu compa por WhatsApp. Incluye tus rachas, días entrenados, volumen, récords y logros. <b style="color:var(--txt)">No incluye</b> tu peso corporal ni lo que comes.</div>
    <button class="btn" onclick="compartirCodigo()">📤 Compartir mi código</button></div>
-  <div class="card"><h2>2 · Pega el código de tu compa</h2><textarea id="codCompa" rows="3" placeholder="Pega aquí el mensaje que te mandó (ENTRENOS:…)" style="width:100%;margin-top:10px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:14px;resize:none"></textarea>
+  <div class="card"><h2>2 · Pega el código de tu compa</h2><textarea id="codCompa" rows="3" placeholder="Pega aquí el mensaje que te mandó (RZ2.…)" style="width:100%;margin-top:10px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:14px;resize:none"></textarea>
    <button class="btn green" style="margin-top:10px" onclick="agregarCompa()">⚔️ Agregar y competir</button></div>
   ${cs.length?`<div class="card"><h2>Tus compas</h2>${cs.map(c=>`<div class="set"><div class="avatar" style="width:38px;height:38px;font-size:16px">${esc(((c.n||'?')[0]||'?').toUpperCase())}</div><div class="grow"><b>${esc(c.n)}</b><div class="mut" style="font-size:12px">Código del ${fmtF(c.f)}</div></div>
     <button class="x" onclick="db.dueloCon='${c.id}';go('duelo')">⚔️</button><button class="x" onclick="confirmar('¿Quitar a ${esc(c.n).replace(/'/g,'')}?','Ya no aparecerá en tus duelos.',()=>{quitarCompa('${c.id}');go(db.compas.length?'competir':'inicio')})">✕</button></div>`).join('')}</div>`:''}
