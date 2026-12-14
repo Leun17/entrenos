@@ -191,6 +191,9 @@ html[data-tema=claro] .icoej{background:radial-gradient(circle at 50% 40%,color-
 .rueda-marca{position:absolute;left:0;right:0;top:80px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--acc) 16%,transparent);pointer-events:none}
 .onb-pulso{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:54px;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 35%,transparent),transparent 70%);animation:pulso 1.2s ease-in-out infinite}
 @keyframes pulso{50%{transform:scale(1.08)}}
+/* Con una ventana abierta, la pantalla de atrás no se mueve */
+html.bloqueo,html.bloqueo body{overflow:hidden!important;overscroll-behavior:none}
+.sheet,.mcaja,#modal .modal{overscroll-behavior:contain}
 /* Sin barras de desplazamiento visibles */
 html,body,*{scrollbar-width:none}::-webkit-scrollbar{display:none;width:0;height:0}
 /* Intro, menú y placeholders */
@@ -2152,6 +2155,13 @@ function tarjetaConsejo(){const o=db.onb;if(!o)return '';const C=[];
   if(o.fuerza==='no')C.push(['🏋️','Prueba el entrenamiento de fuerza','Ayuda a conservar músculo mientras pierdes grasa. En Entrenos hay planes listos para empezar.',"go('inicio')"]);
   if(!C.length)return '';const k=new Date().getDate()%C.length,[e,t,x,fn]=C[k];
   return `<div class="card" ${fn?`onclick="${fn}" style="cursor:pointer"`:''}><div class="row" style="gap:12px;align-items:flex-start"><span style="font-size:30px">${e}</span><div class="grow"><div class="mut" style="font-size:11px;font-weight:700;letter-spacing:.5px">CONSEJO PARA TI</div><b>${t}</b><div class="mut" style="font-size:13px;margin-top:3px">${x}</div></div>${fn?'<span class="mut">›</span>':''}</div></div>`}
+
+// Congelar el fondo mientras haya una ventana o el menú abiertos
+(function(){const chk=()=>{const abierto=!!document.querySelector('#modal .modal:not(.out)')||!!document.getElementById('menuUsr');const h=document.documentElement;
+  if(abierto&&!h.classList.contains('bloqueo')){h.dataset.y=window.scrollY;h.classList.add('bloqueo')}else if(!abierto&&h.classList.contains('bloqueo')){h.classList.remove('bloqueo');const y=+h.dataset.y||0;if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y)}};
+  const mo=new MutationObserver(chk);mo.observe(document.getElementById('modal'),{childList:true,subtree:true,attributes:true,attributeFilter:['class']});mo.observe(document.body,{childList:true});
+  // en celulares viejos, el deslizamiento táctil fuera de la ventana no debe mover el fondo
+  document.addEventListener('touchmove',e=>{if(!document.documentElement.classList.contains('bloqueo'))return;if(!e.target.closest('.sheet,.mcaja,.rueda,.chips,.card[style*="overflow"]'))e.preventDefault()},{passive:false})})();
 </script>
 </body>
 </html>
