@@ -1931,6 +1931,38 @@ function vPlan(){const P=db.plan,m=db.perfil?metas():null;
 function verRecetaPlan(f,cm){const d=db.plan.dias.find(x=>x.f===f),it=d&&d.c[cm],r=it&&recetaPorId(it.id);if(!r)return;S.volverPlan=S.volverPlan||'nutricion';abrirAli(cm);A.recSel=r;A.cant=it.porc;pintarAli()}
 function planASuper(){const m={};(db.plan.dias||[]).filter(d=>d.f>=hoy()).forEach(d=>Object.values(d.c).forEach(it=>{const r=recetaPorId(it.id);if(!r)return;const f=it.porc/(r.porciones||1);r.ings.forEach(i=>{const n=i.n.split(',')[0].trim();m[n]=(m[n]||0)+i.gr*f})}));
   db.super=db.super||{items:[]};Object.keys(m).forEach(n=>{const ex=db.super.items.find(x=>x.n===n&&!x.ok);if(ex)ex.gr=(ex.gr||0)+Math.round(m[n]);else db.super.items.push({n,gr:Math.round(m[n]),ok:false})});save();SFX.ok();aviso('🛒 '+Object.keys(m).length+' ingredientes en tu lista');go('super',{volverL:'plan'})}
+
+// ===== Análisis avanzado (Progreso) =====
+const e1rm=(p,r)=>r>0&&r<=15?p*(1+r/30):0; // Epley
+function semanasAtras(n){const out=[];let w=semanaDe(hoy());for(let i=0;i<n;i++){out.unshift(w);const d=new Date(w+'T12:00');d.setDate(d.getDate()-7);w=fstr(d)}return out}
+function spark(vals,col){const v=vals.map(x=>x||0),mx=Math.max(...v),mn=Math.min(...v.filter(x=>x>0),mx);if(!mx)return '';const w=120,h=34,pts=v.map((x,i)=>x?`${(i/(v.length-1)*w).toFixed(1)},${(h-4-((x-mn)/Math.max(1,mx-mn))*(h-8)).toFixed(1)}`:null).filter(Boolean);
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="overflow:visible"><polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${pts.length?`<circle cx="${pts[pts.length-1].split(',')[0]}" cy="${pts[pts.length-1].split(',')[1]}" r="3.5" fill="${col}"/>`:''}</svg>`}
+function tarjetaAnalisis(){const regV=db.registros.filter(r=>r.ver!==false);if(regV.length<6)return '';const ws=semanasAtras(8),w4=ws[ws.length-5];
+  // 1) fuerza estimada
+  const cuenta={};regV.forEach(r=>cuenta[r.ej]=(cuenta[r.ej]||0)+1);const top=Object.entries(cuenta).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  const fuerza=top.map(ej=>{const rs=regV.filter(r=>r.ej===ej);const porSem=ws.map(w=>Math.max(0,...rs.filter(r=>semanaDe(r.fecha)===w).map(r=>e1rm(r.peso,r.reps))));
+    const act=Math.max(0,...rs.filter(r=>semanaDe(r.fecha)>=ws[ws.length-2]).map(r=>e1rm(r.peso,r.reps)))||Math.max(...porSem),ant=Math.max(0,...rs.filter(r=>semanaDe(r.fecha)<=w4&&semanaDe(r.fecha)>=ws[0]).map(r=>e1rm(r.peso,r.reps)));
+    const pct=ant?((act-ant)/ant*100):null;return {ej,porSem,act,pct}}).filter(x=>x.act>0);
+  // 2) series por músculo (promedio últimas 4 semanas)
+  const ult4=ws.slice(-4),gs={};regV.filter(r=>ult4.includes(semanaDe(r.fecha))).forEach(r=>{const g=grupoDe(r.ej);if(g!=='Cardio')gs[g]=(gs[g]||0)+1});
+  const series=Object.keys(GRUPOS).filter(g=>g!=='Cardio').map(g=>({g,v:Math.round((gs[g]||0)/4*10)/10}));
+  // 3) nutrición
+  let nut='';if(db.perfil){const m=metas(),dias=[];for(let i=1;i<=28;i++){const f=fstr(new Date(Date.now()-i*864e5));const t=totDia(f);if(t.kcal>300)dias.push(t)}
+    if(dias.length>=3){const enMeta=dias.filter(t=>Math.abs(t.kcal-m.kcal)/m.kcal<=0.1).length,pAvg=dias.reduce((a,t)=>a+t.p,0)/dias.length;
+      nut=`<div style="margin-top:16px"><b style="font-size:14px">🥗 Constancia en nutrición <span class="mut" style="font-weight:400">· últimos 28 días</span></b>
+       <div class="stats" style="margin:8px 0 0"><div class="stat"><b>${Math.round(enMeta/dias.length*100)}%</b><span>días en meta (±10%)</span></div><div class="stat"><b>${Math.round(pAvg)} g</b><span>proteína promedio<br>meta ${m.p} g</span></div><div class="stat"><b>${dias.length}</b><span>días registrados</span></div></div></div>`}}
+  // 4) peso
+  let peso='';const ps=db.pesos.slice().sort((a,b)=>a.fecha<b.fecha?-1:1).filter(p=>(Date.now()-new Date(p.fecha))/864e5<=35);
+  if(ps.length>=3){const d=(new Date(ps[ps.length-1].fecha)-new Date(ps[0].fecha))/(7*864e5);if(d>=1){const cam=(ps[ps.length-1].kg-ps[0].kg)/d,pct=cam/ps[0].kg*100;
+    peso=`<div style="margin-top:16px"><b style="font-size:14px">⚖️ Tendencia de peso</b><div class="mut" style="font-size:13px;margin-top:4px">${cam>0?'Subes':'Bajas'} <b style="color:var(--txt)">${Math.abs(cam).toFixed(2)} kg por semana</b> (${Math.abs(pct).toFixed(1)}% de tu peso). ${Math.abs(pct)>1?'⚠️ Es rápido; en definición lo recomendable es 0.5–1% por semana para cuidar el músculo.':Math.abs(pct)<0.15?'Prácticamente estable.':'✅ Ritmo razonable.'}</div></div>`}}
+  const col='var(--accL)';
+  return `<div class="card"><h2>📊 Análisis avanzado</h2>
+   ${fuerza.length?`<div style="margin-top:6px"><b style="font-size:14px">💪 Fuerza estimada (1RM)</b><div class="mut" style="font-size:11px">Calculada con la fórmula de Epley a partir de tus series de hasta 15 reps · últimas 8 semanas</div>
+    ${fuerza.map(x=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line);gap:10px"><div class="grow" style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px">${esc(x.ej)}</div><b style="font-size:18px">${Math.round(aU(x.act))} ${UN()}</b>${x.pct!=null?` <span style="font-size:12px;font-weight:700;color:${x.pct>=0?'var(--acc2)':'var(--warn)'}">${x.pct>=0?'▲':'▼'} ${Math.abs(x.pct).toFixed(1)}%</span><span class="mut" style="font-size:11px"> vs hace 4 sem</span>`:''}</div>${spark(x.porSem,col)}</div>`).join('')}</div>`:''}
+   <div style="margin-top:16px"><b style="font-size:14px">🎯 Series por músculo a la semana</b><div class="mut" style="font-size:11px">Promedio de las últimas 4 semanas. Rango práctico común para crecer: 10–20 series semanales por grupo.</div>
+    ${series.map(({g,v})=>{const est=v<10?['Bajo','var(--gold)']:v>20?['Alto','var(--warn)']:['En rango','var(--acc2)'];return `<div style="margin-top:9px"><div class="row" style="font-size:13px"><span class="grow"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${GRUPOS[g]};margin-right:6px"></i>${g}</span><b>${v}</b><span style="font-size:11px;font-weight:700;color:${est[1]};width:62px;text-align:right">${est[0]}</span></div><div class="bar" style="height:6px;margin-top:4px;position:relative"><div style="width:${Math.min(100,v/25*100)}%;background:${GRUPOS[g]}"></div><i style="position:absolute;left:40%;top:-2px;bottom:-2px;width:1px;background:var(--mut);opacity:.6"></i><i style="position:absolute;left:80%;top:-2px;bottom:-2px;width:1px;background:var(--mut);opacity:.6"></i></div></div>`}).join('')}</div>
+   ${nut}${peso}</div>`}
+vProgreso=(orig=>function(){return orig()+tarjetaAnalisis()})(vProgreso);
 </script>
 </body>
 </html>
