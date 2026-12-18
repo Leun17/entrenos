@@ -58,12 +58,49 @@ service cloud.firestore {
     }
 
     // Duelos: estadísticas públicas de cada quien (solo números de gym)
+    // p = números del mes validados aquí (el ranking usa estos). d = formato viejo, para versiones anteriores de la app.
+    function enteroEntre(v, mn, mx) { return v is int && v >= mn && v <= mx; }
+    function mesValido(p) {
+      let ayer = request.time - duration.value(1, 'd');
+      return (p.y == request.time.year() && p.m == request.time.month()) || (p.y == ayer.year() && p.m == ayer.month());
+    }
+    function puntosValidos(p) {
+      return p.keys().hasOnly(['dm','smc','prc','rg','rn','nv','rt','y','m'])
+        && enteroEntre(p.dm, 0, 31) && enteroEntre(p.smc, 0, p.dm * 25) && enteroEntre(p.prc, 0, p.dm * 3)
+        && enteroEntre(p.rg, 0, 520) && enteroEntre(p.rn, 0, 31) && enteroEntre(p.nv, 1, 200) && enteroEntre(p.rt, 0, 31)
+        && p.y is int && p.m is int && mesValido(p);
+    }
     match /stats/{uid} {
       allow read: if logueado();
-      allow write: if soy(uid) && request.resource.data.keys().hasOnly(['d'])
-        && request.resource.data.d is string && request.resource.data.d.size() < 4000;
+      allow write: if soy(uid) && request.resource.data.keys().hasOnly(['d','p'])
+        && request.resource.data.d is string && request.resource.data.d.size() < 4000
+        && (!('p' in request.resource.data) || puntosValidos(request.resource.data.p));
       allow delete: if soy(uid);
     }
+    // Mensajes directos: solo entre compas que se agregaron los dos (un documento en el buzón de cada uno)
+    function sonCompas(a, b) {
+      return exists(/databases/$(database)/documents/retos/$(a)/de/$(b)) && exists(/databases/$(database)/documents/retos/$(b)/de/$(a));
+    }
+    function miembroDe(cid) { return logueado() && cid.split('_').size() == 2 && request.auth.uid in cid.split('_'); }
+    function otroEn(cid) { return cid.split('_')[0] == request.auth.uid ? cid.split('_')[1] : cid.split('_')[0]; }
+    match /chats/{cid} {
+      allow get: if miembroDe(cid);
+      allow list: if logueado() && request.auth.uid in resource.data.m;
+      allow create, update: if miembroDe(cid) && cid.split('_')[0] < cid.split('_')[1] && sonCompas(request.auth.uid, otroEn(cid))
+        && request.resource.data.keys().hasOnly(['m','u','de','t'])
+        && request.resource.data.m == cid.split('_') && request.resource.data.de == request.auth.uid
+        && texto(request.resource.data.u, 100) && request.resource.data.t == request.time;
+      match /m/{mid} {
+        allow read: if miembroDe(cid);
+        allow create: if miembroDe(cid) && sonCompas(request.auth.uid, otroEn(cid))
+          && request.resource.data.keys().hasOnly(['de','x','t'])
+          && request.resource.data.de == request.auth.uid
+          && texto(request.resource.data.x, 500) && request.resource.data.x.size() >= 1
+          && request.resource.data.t == request.time;
+        allow delete: if miembroDe(cid) && resource.data.de == request.auth.uid;
+      }
+    }
+
     // Buzón de retos: "fulano te agregó"
     match /retos/{uid}/de/{otro} {
       allow read, delete: if soy(uid);

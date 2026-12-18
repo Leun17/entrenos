@@ -244,3 +244,75 @@ Se reutiliza el estado existente (`db.sesion`). No hay un segundo cronómetro.
 - **Recetas reales:** requieren una fuente con permiso (o pagar la llave de TheMealDB) y acceso de red.
 - **Puntos:** no se tocaron. Esperan tu aprobación.
 - **Unidades:** la conversión kg/lb afecta lo que se escribe y lo que se ve. El ranking y los retos siguen en kg internamente, como antes.
+
+---
+
+## Actualización · Puntos, niveles, compas y mensajes ✅ (aprobado por el dueño)
+
+### Puntos balanceados (Paso 1)
+- **Por día:**
+  - 100 por entrenar.
+  - 5 por serie, máximo 25 series.
+  - 15 por récord, máximo 3.
+  - Solo cuentan las series verificadas.
+- **Bonos del mes:**
+  - Racha de gym: 20 por semana, **máximo 8**.
+  - Racha de comida: 10 por día, máximo 31.
+- **Versiones anteriores de la app:** se les aplican los mismos topes a lo que suben, así que no pueden sacar más que una versión nueva.
+- **Ventaja del veterano:** baja de 1,040 a 160 puntos al mes.
+
+### Niveles de por vida (Paso 2)
+- **XP:** la misma fórmula diaria aplicada a **todo el historial**, más 10 por cada día que se cumplió la meta de comida. Al actualizar, cada quien arranca con el nivel que le corresponde.
+- **Fórmula:** nivel L requiere 250·L^1.8 XP.
+- **Divisiones:**
+
+  | Niveles | División |
+  |---|---|
+  | 1–9 | 🥉 Bronce |
+  | 10–19 | 🥈 Plata |
+  | 20–29 | 🥇 Oro |
+  | 30+ | 💎 Diamante |
+
+- **Dónde se ve:**
+  - Perfil (barra de progreso).
+  - Ranking (chip "Nv").
+  - Perfil de otros.
+  - Filtro de ranking "Mi división".
+
+### Protección (Paso 3)
+- `stats/{uid}` ahora lleva el campo `p`, que las reglas validan:
+  - Enteros entre 0 y 31 días.
+  - Series ≤ días×25 y récords ≤ días×3.
+  - Nivel entre 1 y 200.
+  - Solo el mes actual (con un día de tolerancia).
+  - Sin campos extra.
+- El 💎 Pro y la 🏅 del reto ya no se pueden falsificar: el 💎 se dejó de mostrar desde datos del cliente, y la 🏅 se toma de `p.rt`, que también se valida.
+
+### Compas, perfiles y mensajes
+- **Perfil público:** se abre tocando a alguien en el ranking o el autor de una publicación. Muestra foto, nivel, puntos del mes, días, racha y sus publicaciones, con opciones para agregar, aceptar, mandar mensaje o bloquear.
+- **Compas mutuos:** reutiliza el buzón existente `retos/{uid}/de/{otro}`. Para escribirse, **los dos deben haberse agregado**. Si solo uno agregó, el otro ve "✅ Aceptar como compa".
+- **Mensajes:**
+  - Colección `chats/{uidA_uidB}` con subcolección `m`, de hasta 500 caracteres.
+  - Las reglas exigen que seas miembro y compa mutuo, que el autor coincida con la cuenta, que la hora sea la del servidor, y no permiten editar.
+  - Nadie más puede leer la conversación.
+  - Se actualiza cada 4 s con el chat abierto y cada 60 s en Social.
+- **Botón ✈️:** flotante encima de "Escribir nueva publicación", con un globito de no leídos.
+- **Bloquear:** oculta a la persona, borra la amistad del lado de quien bloquea y con eso las reglas impiden que le escriba.
+
+### Pruebas
+- **Reglas en el emulador oficial de Firestore: 24/24.**
+  - Puntos válidos aceptados. Topes, meses viejos, decimales, campos extra y escribir en documentos ajenos, rechazados.
+  - Chats: compas mutuos sí; no mutuos, extraños, suplantación, mensajes vacíos o largos y edición, no.
+- **De punta a punta, dos usuarios** con la app real contra el emulador:
+  1. Ranking con niveles.
+  2. Abrir perfil y agregar.
+  3. Intento de escribir sin ser mutuos: rechazado con mensaje claro.
+  4. Aceptar y escribirse.
+  5. Globito de no leídos y respuesta recibida sola.
+  6. Tras bloquear, ya no se puede escribir.
+- **Regresión completa:** sin errores.
+
+### ⚠️ Pendiente del dueño
+Publicar el `firestore.rules` nuevo (Firebase → Firestore → Reglas → pegar todo → Publicar).
+- **Sin las reglas nuevas, mensajes:** no funcionan; dicen que no hay permiso.
+- **Sin las reglas nuevas, ranking:** sigue funcionando. La app detecta que se rechazó `p` y sube solo el formato viejo, al que igual se le aplican los topes.

@@ -170,6 +170,7 @@ html[data-tema=claro] .icoej{background:radial-gradient(circle at 50% 40%,color-
 .tabs button:not(.centro){position:relative;z-index:1}.tabs button.centro{position:relative;z-index:3}.tabs button.on:not(.centro){background:none}
 .tabind{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:16px;background:var(--card2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent);transition:transform .38s cubic-bezier(.3,1.25,.4,1),width .38s cubic-bezier(.3,1.25,.4,1),opacity .2s;z-index:0;pointer-events:none}
 /* Barra flotante para publicar */
+#fabMsg{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 154px);z-index:4;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);color:var(--accL);box-shadow:0 8px 24px #0006}#fabMsg:active{transform:scale(.92)}.fabMsgN{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--warn);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center}
 #fabPub{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:4;display:flex;align-items:center;gap:10px;margin-left:auto;height:52px;max-width:calc(100% - 32px);padding:0 8px 0 18px;border-radius:99px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);border:1px solid var(--glassB,var(--line));color:var(--mut);font-size:15px;box-shadow:0 10px 30px #0006;transition:max-width .35s cubic-bezier(.3,1.2,.4,1),padding .35s,transform .3s;overflow:hidden;white-space:nowrap;animation:vIn .35s both}
 #fabPub .mas{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-size:22px;margin-left:auto}
 #fabPub .txt{transition:opacity .2s}#fabPub.mini{max-width:52px;padding:0 6px;gap:0;justify-content:center}#fabPub.mini .txt,#fabPub.mini .av{opacity:0;width:0;flex:0 0 0;margin:0;overflow:hidden}#fabPub.mini .mas{margin-left:0}
@@ -321,8 +322,8 @@ function render(){
   if(!db.onbHecho&&!db.bienvenida&&!db.perfil&&!localStorage.getItem('fbAuth')&&!['onb','bienvenida'].includes(S.view)){S.view='onb'}
   else if(!db.bienvenida&&!localStorage.getItem('fbAuth')&&!['bienvenida','onb'].includes(S.view)){S.view='bienvenida'}
   document.body.classList.toggle('sinTabs',S.view==='bienvenida'||S.view==='onb'||(S.view==='prefs'&&!db.prefsHecho));
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='perfil'&&S.view==='ajustes')||(b.dataset.t==='inicio'&&S.view==='progreso')||(b.dataset.t==='duelo'&&S.view==='competir')));
-  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,logros:vLogros,mapa:vMapa,cuerpo:vCuerpo,ayuno:vAyuno,super:vSuper,competir:vCompetir,duelo:vDuelo,coach:vCoach,social:vSocial,plan:vPlan,pro:vPro,prefs:vPrefs,onb:vOnb,bienvenida:vBienvenida,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil})[S.view]();
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='perfil'&&S.view==='ajustes')||(b.dataset.t==='inicio'&&S.view==='progreso')||(b.dataset.t==='duelo'&&S.view==='competir')||(b.dataset.t==='social'&&['perfilPub','mensajes','chat'].includes(S.view))));
+  $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,logros:vLogros,mapa:vMapa,cuerpo:vCuerpo,ayuno:vAyuno,super:vSuper,competir:vCompetir,duelo:vDuelo,coach:vCoach,social:vSocial,plan:vPlan,pro:vPro,prefs:vPrefs,onb:vOnb,bienvenida:vBienvenida,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil,perfilPub:vPerfilPub,mensajes:vMensajes,chat:vChat})[S.view]();
   if(S.view==='coach'){const c=$('#chat');if(c)window.scrollTo(0,document.body.scrollHeight)}
 }
 
@@ -933,6 +934,7 @@ function limpiarDB(d){
   o.recetas=arr(d.recetas).filter(r=>r&&typeof r==='object').map((r,i)=>({id:num(r.id,0,1e15)||Date.now()+i,n:str(r.n,80)||'Receta',foto:fotoOK(r.foto),porciones:num(r.porciones,1,100)||1,ings:arr(r.ings).filter(Boolean).map(x=>({n:str(x.n),gr:num(x.gr,0,1e4),kcal:num(x.kcal,0,2e4),p:num(x.p,0,2e3),c:num(x.c,0,2e3),g:num(x.g,0,2e3),az:num(x.az,0,2e3)}))}));
   o.agua={};for(const [k,v] of Object.entries(d.agua||{}))if(fec(k))o.agua[k]=num(v,0,50);
   o.crea={};for(const [k,v] of Object.entries(d.crea||{}))if(fec(k)&&v)o.crea[k]=true;
+  o.agregue=arr(d.agregue).map(x=>str(x,64)).filter(Boolean).slice(0,500);if(d.chatLeido&&typeof d.chatLeido==='object'){o.chatLeido={};Object.entries(d.chatLeido).slice(0,300).forEach(([k,v])=>{o.chatLeido[str(k,140)]=num(v,0,1e14)})}
   o.descanso=d.descanso==null?90:num(d.descanso,0,600);o.autoDescanso=d.autoDescanso!==false;o.metaEntreno=['hip','fuerza','res'].includes(d.metaEntreno)?d.metaEntreno:'hip';
   if(d.descansoObj&&typeof d.descansoObj==='object'){o.descansoObj={};for(const g of ['hip','fuerza','res'])if(d.descansoObj[g]!=null)o.descansoObj[g]=num(d.descansoObj[g],15,600)}
   else if(d.descanso&&d.descanso!==90)o.descansoObj={[o.metaEntreno]:num(d.descanso,15,600)};
@@ -1048,7 +1050,7 @@ function atras(){
     else if(A.verRec){A.verRec=false}
     else{cerrar();return true}
     pintarAli();return true}
-  const padre={cuerpo:S.volverL==='perfil'?'perfil':'nutricion',ayuno:S.volverL==='perfil'?'perfil':'nutricion',super:S.volverL==='perfil'?'perfil':'nutricion',mapa:S.volverM||'progreso',ejercicio:'rutina',rutina:'inicio',cardio:'inicio',logros:S.volverL||'nutricion',competir:cs_volver(),ajustes:S.volver||'inicio',progreso:'inicio'}[S.view];
+  const padre={cuerpo:S.volverL==='perfil'?'perfil':'nutricion',ayuno:S.volverL==='perfil'?'perfil':'nutricion',super:S.volverL==='perfil'?'perfil':'nutricion',mapa:S.volverM||'progreso',ejercicio:'rutina',rutina:'inicio',cardio:'inicio',logros:S.volverL||'nutricion',competir:cs_volver(),ajustes:S.volver||'inicio',progreso:'inicio',perfilPub:S.volverPP||'social',mensajes:'social',chat:'mensajes'}[S.view];
   if(S.view==='ejercicio')S.peso=null;
   if(padre){go(padre);return true}
   if(!db.perfil&&S.view==='perfil'&&S.desde==='inicio')return false;
@@ -1210,7 +1212,7 @@ function tarjetaUsuario(){const u=db.usuario||{};
   return `<div class="card" style="display:flex;align-items:center;gap:16px;margin-top:12px">
    <div style="flex:none;text-align:center">${avatar(76)}
     <div style="display:flex;gap:5px;margin-top:8px"><button class="icon" style="width:38px;height:32px;font-size:15px" onclick="elegirFoto(true,fotoPerfil)" aria-label="Tomar foto">📷</button><button class="icon" style="width:38px;height:32px;font-size:15px" onclick="elegirFoto(false,fotoPerfil)" aria-label="Galería">🖼️</button></div></div>
-   <div class="grow"><div class="mut" style="font-size:12px;margin-bottom:4px">Tu nombre</div><input value="${esc(u.nombre||'')}" maxlength="30" placeholder="¿Cómo te llamas?" onchange="cambiarNombre(this)" ${diasParaNombre()>0?'readonly onclick="aviso(\'Podrás cambiar tu nombre en '+diasParaNombre()+' día(s)\')"':''}>${diasParaNombre()>0?`<div class="mut" style="font-size:11px;margin-top:4px">🔒 Podrás cambiarlo en ${diasParaNombre()} día${diasParaNombre()==1?'':'s'}</div>`:''}
+   <div class="grow" style="min-width:0">${tarjetaNivelMini()}<div class="mut" style="font-size:12px;margin-bottom:4px">Tu nombre</div><input value="${esc(u.nombre||'')}" maxlength="30" placeholder="¿Cómo te llamas?" onchange="cambiarNombre(this)" ${diasParaNombre()>0?'readonly onclick="aviso(\'Podrás cambiar tu nombre en '+diasParaNombre()+' día(s)\')"':''}>${diasParaNombre()>0?`<div class="mut" style="font-size:11px;margin-top:4px">🔒 Podrás cambiarlo en ${diasParaNombre()} día${diasParaNombre()==1?'':'s'}</div>`:''}
    ${u.foto?`<button style="background:none;color:var(--mut);font-size:12px;padding:6px 0 0" onclick="db.usuario.foto='';save();render();syncPerfilPublico(true)">Quitar foto</button>`:''}</div></div>`}
 function fotoPerfil(inp){setTimeout(()=>syncPerfilPublico(true),1500);const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const S2=256,sz=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=S2;
   cv.getContext('2d').drawImage(img,(img.width-sz)/2,(img.height-sz)/2,sz,sz,0,0,S2,S2);URL.revokeObjectURL(img.src);db.usuario={...(db.usuario||{}),foto:cv.toDataURL('image/jpeg',0.8)};save();SFX.ok();render()};img.src=URL.createObjectURL(f)}
@@ -1758,7 +1760,7 @@ function vSocial(){const a=fbAuth();if(!a)return vSocialEntrar();if(!SOC.posts.l
   <div style="height:14px"></div>${tarjetaReto()}${tarjetaRanking()}
   ${SOC.err?`<div class="card" style="color:var(--warn)">⚠️ ${esc(SOC.err)}</div>`:''}
   ${vis.map(p=>`<div class="card" style="padding:14px">
-    <div class="row" style="gap:10px">${p.avatar&&fotoOK(p.avatar)?`<img src="${p.avatar}" style="width:38px;height:38px;border-radius:50%;object-fit:cover">`:`<div class="avatar" style="width:38px;height:38px;font-size:16px">${esc(((p.nombre||'?')[0]||'?').toUpperCase())}</div>`}
+    <div class="row" style="gap:10px;cursor:pointer" onclick="if(event.target.closest('.x'))return;S.volverPP='social';abrirPerfil('${p.uid}')">${p.avatar&&fotoOK(p.avatar)?`<img src="${p.avatar}" style="width:38px;height:38px;border-radius:50%;object-fit:cover">`:`<div class="avatar" style="width:38px;height:38px;font-size:16px">${esc(((p.nombre||'?')[0]||'?').toUpperCase())}</div>`}
      <div class="grow"><b>${esc(p.nombre||'Atleta')}</b><div class="mut" style="font-size:12px">${hace(p.creado)}</div></div><button class="x" onclick="menuPost('${p.id}')">⋯</button></div>
     ${p.texto?`<div style="margin-top:10px;white-space:pre-wrap;font-size:15px">${esc(p.texto)}</div>`:''}
     ${p.extra?`<div style="margin-top:10px;background:var(--card2);border-radius:14px;padding:10px 12px;font-size:13px;white-space:pre-wrap">${esc(p.extra)}</div>`:''}
@@ -1848,10 +1850,10 @@ async function borrarCuenta(b){b.disabled=true;b.textContent='Borrando…';const
 // ===== Duelos en línea (Firebase) =====
 function quitarCompa(id){const c=(db.compas||[]).find(x=>x.id===id);db.compas=(db.compas||[]).filter(x=>x.id!==id);db.compasQuitados=[...new Set([...(db.compasQuitados||[]),id,...(c&&c.u?[c.u]:[])])];save();
   if(c&&c.u&&fbAuth())fsReq('DELETE',`/retos/${fbAuth().uid}/de/${c.u}`).catch(()=>{})}
-async function avisarReto(c){const a=fbAuth();if(!a||!c.u)return;try{await commit([wSet(`retos/${c.u}/de/${a.uid}`,{n:nombreUsr().slice(0,30)})]);await subirMisStats(true)}catch(e){}}
+async function avisarReto(c){const a=fbAuth();if(!a||!c.u)return;try{await commit([wSet(`retos/${c.u}/de/${a.uid}`,{n:nombreUsr().slice(0,30)})]);db.agregue=[...new Set([...(db.agregue||[]),c.u])];save();await subirMisStats(true)}catch(e){}}
 let _statsSub='';
-async function subirMisStats(forzar){const a=fbAuth();if(!a)return;const d=JSON.stringify(misStats());if(!forzar&&d===_statsSub)return;
-  await commit([wSet('stats/'+a.uid,{d})]);_statsSub=d}
+async function subirMisStats(forzar){const a=fbAuth();if(!a)return;const d=JSON.stringify(misStats()),p=puntosMesLocal(),k=d+JSON.stringify(p);if(!forzar&&k===_statsSub)return;
+  try{await commit([wSet('stats/'+a.uid,{d,p})])}catch(e){if(/permiso|PERMISSION/i.test(e.message))await commit([wSet('stats/'+a.uid,{d})]);else throw e}_statsSub=k}
 const statsDe=async u=>{const j=await fsReq('GET','/stats/'+u);return leerCodigo('ENTRENOS:'+b64e(deFS(j.fields.d)))};
 let _syncando=false;
 async function syncDuelos(){const a=fbAuth();if(!a||_syncando||!navigator.onLine)return;_syncando=true;let cambio=false;
@@ -1997,12 +1999,12 @@ const puntosMes=o=>o.mes!==hoy().slice(0,7)?0:Math.round((o.dm||0)*100+(o.sm||0)
 async function cargarRanking(forzar){if(RK.cargando||(!forzar&&RK.lista&&Date.now()-RK.t<3e5))return;RK.cargando=true;
   try{await syncPerfilPublico().catch(()=>{});await subirMisStats(true).catch(()=>{});const res=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'stats'}],limit:1000}});
     const us=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'usuarios'}],limit:2000}}).catch(()=>[]);const perf={};(us||[]).filter(x=>x.document).forEach(x=>{const d=docObj(x.document);perf[d.id]=d});
-    const bl=db.bloqueados||[];RK.lista=res.filter(x=>x.document).map(x=>{const uid=x.document.name.split('/').pop();let o={};try{o=JSON.parse(deFS(x.document.fields.d))}catch{}const pu=perf[uid];return pu?{uid,n:String(pu.nombre||o.n||'Atleta').slice(0,30),p:puntosMes(o),dm:o.dm||0,pro:!!o.pro,rt:o.mes===hoy().slice(0,7)?(+o.rt||0):0}:null}).filter(x=>x&&!bl.includes(x.uid)).sort((a,b)=>b.p-a.p||b.dm-a.dm);
+    const bl=db.bloqueados||[];RK.lista=res.filter(x=>x.document).map(x=>{const uid=x.document.name.split('/').pop();let o={};try{o=JSON.parse(deFS(x.document.fields.d))}catch{}const pu=perf[uid];let pp=null;try{pp=x.document.fields.p?deFS(x.document.fields.p):null}catch{}const vig=pp&&pp.y===new Date().getFullYear()&&pp.m===new Date().getMonth()+1;return pu?{uid,n:String(pu.nombre||o.n||'Atleta').slice(0,30),p:puntosDeStats(o,pp),dm:(vig?pp.dm:o.dm)||0,nv:pp&&pp.nv||1,pro:false,rt:vig?(+pp.rt||0):0}:null}).filter(x=>x&&!bl.includes(x.uid)).sort((a,b)=>b.p-a.p||b.dm-a.dm);
     RK.fotos={};Object.values(perf).forEach(d=>{RK.fotos[d.id]=d.foto&&fotoOK(d.foto)?d.foto:''});RK.t=Date.now()}
   catch(e){RK.err=e.message}RK.cargando=false;if(S.view==='social')render();fotosRanking()}
 async function fotosRanking(){for(const x of filasRanking().filter(x=>!(x.uid in RK.fotos)).slice(0,12)){RK.fotos[x.uid]='';try{const d=docObj(await fsReq('GET','/usuarios/'+x.uid));RK.fotos[x.uid]=d.foto&&fotoOK(d.foto)?d.foto:''}catch{}}if(S.view==='social')render()}
 function filasRanking(){if(!RK.lista)return [];const me=fbAuth()&&fbAuth().uid,amigos=new Set((db.compas||[]).map(c=>c.u).filter(Boolean));
-  const l=RK.modo==='amigos'?RK.lista.filter(x=>x.uid===me||amigos.has(x.uid)):RK.lista;const conPos=l.map((x,i)=>({...x,pos:i+1}));
+  const miDiv=divisionDe(nivelDe(xpTotal()))[1];const l=RK.modo==='amigos'?RK.lista.filter(x=>x.uid===me||amigos.has(x.uid)):RK.modo==='div'?RK.lista.filter(x=>x.uid===me||divisionDe(x.nv||1)[1]===miDiv):RK.lista;const conPos=l.map((x,i)=>({...x,pos:i+1}));
   if(RK.ver)return conPos.slice(0,50);const top=conPos.slice(0,3),yo=conPos.find(x=>x.uid===me);return yo&&yo.pos>3?[...top,{sep:true},yo]:top}
 function tarjetaRanking(){if(!RK.lista&&!RK.cargando)setTimeout(()=>cargarRanking(),0);
   const d=new Date(),fin=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate(),mes=(m=>m[0].toUpperCase()+m.slice(1))(d.toLocaleDateString('es-MX',{month:'long',year:'numeric'})),me=fbAuth().uid;
@@ -2010,12 +2012,12 @@ function tarjetaRanking(){if(!RK.lista&&!RK.cargando)setTimeout(()=>cargarRankin
   const av=x=>RK.fotos[x.uid]?`<img src="${RK.fotos[x.uid]}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;${x.pos<=3?`box-shadow:0 0 0 2px ${medal[x.pos-1]}`:''}">`:`<div class="avatar" style="width:40px;height:40px;font-size:16px;${x.pos<=3?`box-shadow:0 0 0 2px ${medal[x.pos-1]}`:''}">${esc((x.n[0]||'?').toUpperCase())}</div>`;
   const filas=filasRanking();
   return `<div class="card" style="padding:14px 14px 8px"><div style="text-align:center"><b style="font-size:19px">🏆 ${mes}</b><div class="mut" style="font-size:12px;margin-top:2px">⏳ ${fin===0?'Último día':'Quedan '+fin+' día'+(fin==1?'':'s')}</div></div>
-   <div class="chips" style="justify-content:center;margin:10px 0 6px">${[['global','🌎 Todos'],['amigos','⚔️ Mis compas']].map(([k,t])=>`<button class="${RK.modo===k?'on':''}" onclick="RK.modo='${k}';render();fotosRanking()">${t}</button>`).join('')}</div>
+   <div class="chips" style="justify-content:center;margin:10px 0 6px">${[['global','🌎 Todos'],['div',divisionDe(nivelDe(xpTotal())).slice(0,2).join(' ')],['amigos','⚔️ Compas']].map(([k,t])=>`<button class="${RK.modo===k?'on':''}" onclick="RK.modo='${k}';render();fotosRanking()">${t}</button>`).join('')}</div>
    <div class="row mut" style="font-size:12px;padding:4px 6px;border-bottom:1px solid var(--line)"><span style="width:44px">Puesto</span><span class="grow">Atleta</span><span>Puntos del mes</span></div>
    ${RK.cargando&&!RK.lista?Array.from({length:3},()=>`<div class="row" style="padding:10px 6px"><div class="esq" style="width:30px;height:14px"></div><div class="esq" style="width:40px;height:40px;border-radius:50%"></div><div class="esq grow" style="height:14px"></div></div>`).join(''):
-    filas.map(x=>x.sep?`<div class="mut" style="text-align:center;line-height:1;padding:2px 0">⋮</div>`:`<div class="row" style="padding:8px 6px;border-radius:12px;${x.uid===me?'background:color-mix(in srgb,var(--acc) 14%,transparent)':''}"><b style="width:44px;color:${x.pos<=3?medal[x.pos-1]:'var(--mut)'}">${x.pos<=3?['🥇','🥈','🥉'][x.pos-1]:x.pos.toLocaleString('es-MX')}</b>${av(x)}<span class="grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.n)}${x.pro?' <span title="Repzo Pro">💎</span>':''}${x.rt>=retoMes().meta?' <span title="Reto del mes cumplido">🏅</span>':''}${x.uid===me?' <span class="mut">(tú)</span>':''}</span><b>${x.p.toLocaleString('es-MX')}</b></div>`).join('')||`<div class="mut" style="text-align:center;padding:12px;font-size:13px">${RK.modo==='amigos'?'Agrega compas en ⚔️ Competir para verlos aquí':'Aún no hay puntos este mes'}</div>`}
+    filas.map(x=>x.sep?`<div class="mut" style="text-align:center;line-height:1;padding:2px 0">⋮</div>`:`<div class="row" onclick="S.volverPP='social';abrirPerfil('${x.uid}')" style="cursor:pointer;padding:8px 6px;border-radius:12px;${x.uid===me?'background:color-mix(in srgb,var(--acc) 14%,transparent)':''}"><b style="width:44px;color:${x.pos<=3?medal[x.pos-1]:'var(--mut)'}">${x.pos<=3?['🥇','🥈','🥉'][x.pos-1]:x.pos.toLocaleString('es-MX')}</b>${av(x)}<span class="grow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.n)} ${chipNivel(x.nv||1,true)}${x.pro?' <span title="Repzo Pro">💎</span>':''}${x.rt>=retoMes().meta?' <span title="Reto del mes cumplido">🏅</span>':''}${x.uid===me?' <span class="mut">(tú)</span>':''}</span><b>${x.p.toLocaleString('es-MX')}</b></div>`).join('')||`<div class="mut" style="text-align:center;padding:12px;font-size:13px">${RK.modo==='amigos'?'Agrega compas en ⚔️ Competir para verlos aquí':'Aún no hay puntos este mes'}</div>`}
    ${RK.lista&&RK.lista.length>3?`<button style="background:none;width:100%;padding:10px;font-weight:700" onclick="RK.ver=!RK.ver;render();fotosRanking()">${RK.ver?'Ver menos ⌃':'Ver ranking completo ⌄'}</button>`:''}
-   <div class="mut" style="font-size:11px;text-align:center;padding-bottom:6px" onclick="aviso('Puntos = días entrenados ×100 + series ×5 + récords ×15 + semanas de racha ×20 + días de racha de nutrición ×10',4500)">ⓘ ¿Cómo se calculan los puntos?</div></div>`}
+   <div class="mut" style="font-size:11px;text-align:center;padding-bottom:6px" onclick="aviso('Por día: entrenar 100 + 5 por serie (máx. 25) + 15 por récord (máx. 3). Bonos: racha de gym 20/semana (máx. 8) y racha de comida 10/día. Tu nivel sube con todo lo que entrenas, para siempre.',6000)">ⓘ ¿Cómo se calculan los puntos?</div></div>`}
 
 // ===== Monetización (apagada hasta tener Play Billing y AdMob) =====
 
@@ -2379,6 +2381,128 @@ function tarjetaReto(){const R=retoMes(),v=progresoReto(),pct=Math.min(100,v/R.m
    <div class="row" style="font-size:13px;margin-top:10px"><span class="grow">${hecho?'✅ ¡Cumplido! Ganaste tu insignia':`Llevas <b>${v}</b> de ${R.meta}`}</span><span class="mut">${fin} día${fin==1?'':'s'} restantes</span></div>
    <div class="bar" style="height:10px;margin-top:6px"><div style="width:${pct}%;background:linear-gradient(90deg,var(--acc),var(--gold))"></div></div>
    ${RK.lista?`<div class="mut" style="font-size:12px;margin-top:8px">🏅 ${comp} persona${comp==1?'':'s'} ya lo ${comp==1?'cumplió':'cumplieron'}</div>`:''}</div>`}
+
+// ===================== SOCIAL 3: puntos balanceados, niveles, perfiles, compas mutuos y mensajes =====================
+// ---- Puntos por día con topes (anti-farmeo) ----
+// Por día: 100 si entrenó + 5 por serie (máx 25) + 15 por récord (máx 3). Solo series verificadas.
+function puntosPorDia(regs){const d={};for(const r of regs){if(r.ver===false)continue;const x=d[r.fecha]||(d[r.fecha]={s:0,pr:0});x.s++;if(r.pr)x.pr++}return d}
+function puntosDia(x){return 100+5*Math.min(x.s,25)+15*Math.min(x.pr,3)}
+// XP de por vida: lo mismo, más 10 por cada día con la meta de comida cumplida
+let _xpMemo={k:'',v:0};function xpTotal(){const k=db.registros.length+'|'+db.comidas.length+'|'+(db.registros.length?db.registros[db.registros.length-1].ts:0)+'|'+hoy();if(_xpMemo.k===k)return _xpMemo.v;const v=_xpTotal();_xpMemo={k,v};return v}
+function _xpTotal(){let xp=0;const d=puntosPorDia(db.registros);for(const f in d)xp+=puntosDia(d[f]);
+  try{const fs=new Set(db.comidas.map(c=>c.fecha));fs.forEach(f=>{if(f<=hoy()&&diaCumplido(f)===2)xp+=10})}catch(e){}return Math.round(xp)}
+// Nivel: XP necesaria para el nivel L = 250·L^1.8
+const xpDeNivel=L=>Math.round(250*Math.pow(L,1.8));
+function nivelDe(xp){let L=1;while(xp>=xpDeNivel(L+1)&&L<200)L++;return L}
+function divisionDe(L){return L>=30?['💎','Diamante','#7dd3fc']:L>=20?['🥇','Oro','#ffc542']:L>=10?['🥈','Plata','#c9ced6']:['🥉','Bronce','#d08a4e']}
+function chipNivel(L,chico){const dv=divisionDe(L);return `<span title="División ${dv[1]}" style="display:inline-flex;align-items:center;gap:2px;font-size:${chico?10:12}px;font-weight:800;padding:1px 6px;border-radius:99px;background:color-mix(in srgb,${dv[2]} 22%,transparent);color:${dv[2]};vertical-align:middle">${dv[0]} Nv ${L}</span>`}
+// Estadísticas del mes que se suben (además del JSON viejo, para versiones anteriores)
+function puntosMesLocal(){const mes=MES(),d=puntosPorDia(db.registros.filter(r=>r.fecha.slice(0,7)===mes));let smc=0,prc=0;const dm=Object.keys(d).length;
+  for(const f in d){smc+=Math.min(d[f].s,25);prc+=Math.min(d[f].pr,3)}
+  const t=new Date(),xp=xpTotal();let rt=0;try{rt=Math.min(31,Math.max(0,Math.round(+progresoReto()||0)))}catch(e){}
+  return {dm:Math.min(dm,31),smc,prc,rg:Math.min(520,rachaGym()||0),rn:Math.min(31,rachaNut()||0),nv:nivelDe(xp),rt,y:t.getFullYear(),m:t.getMonth()+1}}
+// Puntos del mes de otro usuario: usa los campos validados por Firebase (p); si es una versión vieja de la app, aplica los mismos topes a lo que mandó
+function puntosDeStats(o,p){if(p&&p.y){const t=new Date();if(p.y!==t.getFullYear()||p.m!==t.getMonth()+1)return 0;
+    return Math.round(100*p.dm+5*p.smc+15*p.prc+20*Math.min(p.rg,8)+10*Math.min(p.rn,31))}
+  if(!o||o.mes!==hoy().slice(0,7))return 0;const dm=Math.min(o.dm||0,31);
+  return Math.round(100*dm+5*Math.min(o.sm||0,dm*25)+15*Math.min(o.pr||0,dm*3)+20*Math.min(o.rg||0,8)+10*Math.min(o.rn||0,31))}
+
+// ---- Compas mutuos (reutiliza el buzón retos/{uid}/de/{otro}) ----
+function yoAgregue(u){return (db.agregue||[]).includes(u)}
+async function agregarCompaUid(u,nombre){const a=fbAuth();if(!a||!u||u===a.uid)return;
+  await commit([wSet(`retos/${u}/de/${a.uid}`,{n:nombreUsr().slice(0,30)})]);db.agregue=[...new Set([...(db.agregue||[]),u])];
+  db.compasQuitados=(db.compasQuitados||[]).filter(x=>x!==u);
+  try{const c=await statsDe(u);if(c&&c.id!==db.miId){db.compas=(db.compas||[]).filter(x=>x.id!==c.id&&x.u!==u);db.compas.push({...c,u})}}catch(e){if(!(db.compas||[]).some(x=>x.u===u))db.compas=[...(db.compas||[]),{id:'u_'+u,u,n:String(nombre||'Compa').slice(0,30)}]}
+  save();subirMisStats(true).catch(()=>{})}
+async function meAgrego(u){const a=fbAuth();if(!a)return false;try{await fsReq('GET',`/retos/${a.uid}/de/${u}`);return true}catch(e){return false}}
+
+// ---- Perfil de otra persona ----
+const PP={};// cache por uid
+async function abrirPerfil(u){const a=fbAuth();if(!a||!u)return;if(u===a.uid){go('perfil');return}if((db.bloqueados||[]).includes(u)){aviso('Bloqueaste a esta persona');return}
+  S.perfilU=u;PP[u]=PP[u]||{cargando:true};go('perfilPub');
+  try{const [us,st,me,po]=await Promise.all([fsReq('GET','/usuarios/'+u).catch(()=>null),fsReq('GET','/stats/'+u).catch(()=>null),meAgrego(u),
+      fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'posts'}],where:{fieldFilter:{field:{fieldPath:'uid'},op:'EQUAL',value:{stringValue:u}}},limit:30}}).catch(()=>[])]);
+    const perf=us?docObj(us):{},sd=st?docObj(st):{};let o={};try{o=JSON.parse(sd.d||'{}')}catch(e){}
+    const posts=(po||[]).filter(x=>x.document).map(x=>docObj(x.document)).filter(p=>!(p.reportes>=3)).sort((x,y)=>(y.creado||0)-(x.creado||0));
+    PP[u]={nombre:String(perf.nombre||o.n||'Atleta').slice(0,30),foto:perf.foto&&fotoOK(perf.foto)?perf.foto:'',o,p:sd.p||null,meAgrego:me,posts,existe:!!us}}
+  catch(e){PP[u]={err:e.message||'No se pudo cargar'}}
+  if(S.view==='perfilPub'&&S.perfilU===u)render()}
+function vPerfilPub(){const u=S.perfilU,P=PP[u]||{cargando:true};
+  const back=`<button class="back" onclick="go(S.volverPP||'social')">‹ Volver</button>`;
+  if(P.cargando)return back+`<div class="card" style="text-align:center;padding:30px"><div class="esq" style="width:96px;height:96px;border-radius:50%;margin:0 auto"></div><div class="esq" style="height:16px;width:50%;margin:14px auto 0"></div></div>`;
+  if(P.err)return back+`<div class="card" style="color:var(--warn)">⚠️ ${esc(P.err)}</div><button class="btn ghost" onclick="abrirPerfil('${esc(u)}')">Reintentar</button>`;
+  if(!P.existe)return back+`<div class="empty"><div>👤</div>Esta cuenta ya no existe</div>`;
+  const o=P.o||{},p=P.p,nv=(p&&p.nv)||1,pts=puntosDeStats(o,p),yo=yoAgregue(u),el=P.meAgrego,mutuo=yo&&el;
+  const est=(v,l)=>`<div style="background:var(--card2);border-radius:14px;padding:10px 6px;text-align:center"><b style="font-size:20px">${v}</b><div class="mut" style="font-size:11px">${l}</div></div>`;
+  const acc=mutuo?`<button class="btn" onclick="abrirChat('${esc(u)}')">💬 Mandar mensaje</button>`
+    :el?`<button class="btn" onclick="botonCompa(this,'${esc(u)}')">✅ Aceptar como compa</button><div class="mut" style="font-size:12px;text-align:center;margin-top:6px">${esc(P.nombre)} te agregó. Acéptalo para poder mandarse mensajes.</div>`
+    :yo?`<button class="btn ghost" disabled style="opacity:.7">⏳ Esperando que te agregue</button><div class="mut" style="font-size:12px;text-align:center;margin-top:6px">Cuando te agregue también, podrán mandarse mensajes.</div>`
+    :`<button class="btn" onclick="botonCompa(this,'${esc(u)}')">➕ Agregar a mis compas</button>`;
+  return back+`<div class="card" style="text-align:center;padding:20px 16px">
+    ${P.foto?`<img src="${P.foto}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto">`:`<div class="avatar" style="width:96px;height:96px;font-size:40px;margin:0 auto">${esc((P.nombre[0]||'?').toUpperCase())}</div>`}
+    <h1 style="margin:12px 0 4px;font-size:26px">${esc(P.nombre)}</h1><div>${chipNivel(nv)} ${mutuo?'<span class="mut" style="font-size:12px">· ⚔️ Compas</span>':''}</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0">${est(pts.toLocaleString('es-MX'),'puntos del mes')}${est((p?p.dm:o.dm)||0,'días este mes')}${est(Math.min((p?p.rg:o.rg)||0,520),'sem. de racha')}</div>${acc}</div>
+   ${P.posts.length?`<h2 style="margin:18px 4px 10px">Publicaciones</h2>`+P.posts.map(x=>`<div class="card" style="padding:14px"><div class="mut" style="font-size:12px">${hace(x.creado)}</div>${x.texto?`<div style="margin-top:6px;white-space:pre-wrap">${esc(x.texto)}</div>`:''}${x.foto&&fotoOK(x.foto)?`<img src="${x.foto}" loading="lazy" style="width:100%;border-radius:14px;margin-top:8px;display:block">`:''}<div class="mut" style="font-size:12px;margin-top:8px">🔥 ${x.fuego||0} · 💬 ${x.ncom||0}</div></div>`).join(''):`<div class="empty" style="padding:20px"><div>📸</div>Aún no publica nada</div>`}
+   <button class="btn ghost" style="margin-top:6px;color:var(--warn)" onclick="bloquearUsuario('${esc(u)}')">🚫 Bloquear</button><div style="height:70px"></div>`}
+async function botonCompa(b,u){if(b){b.disabled=true;b.textContent='Un momento…'}try{await agregarCompaUid(u,(PP[u]||{}).nombre);SFX.record();vib([40,30,80]);aviso('⚔️ Agregado a tus compas')}catch(e){aviso('⚠️ '+(e.message||'No se pudo'))}render()}
+function bloquearUsuario(u){confirmar('¿Bloquear a esta persona?','No verás sus publicaciones ni podrá mandarte mensajes.',async()=>{
+  db.bloqueados=[...new Set([...(db.bloqueados||[]),u])];db.agregue=(db.agregue||[]).filter(x=>x!==u);const c=(db.compas||[]).find(x=>x.u===u);if(c)quitarCompa(c.id);else if(fbAuth())fsReq('DELETE',`/retos/${fbAuth().uid}/de/${u}`).catch(()=>{});
+  save();aviso('🚫 Bloqueado');go('social')})}
+
+// ---- Mensajes directos (solo entre compas mutuos; Firebase lo verifica) ----
+const MSG={chats:null,t:0,cargando:false,conv:{},poll:null};
+const chatId=(a,b)=>[a,b].sort().join('_');
+const otroDe=cid=>{const me=fbAuth().uid;return cid.split('_').find(x=>x!==me)};
+async function cargarChats(forzar){const a=fbAuth();if(!a||MSG.cargando||(!forzar&&MSG.chats&&Date.now()-MSG.t<30000))return;MSG.cargando=true;
+  try{const r=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'chats'}],where:{fieldFilter:{field:{fieldPath:'m'},op:'ARRAY_CONTAINS',value:{stringValue:a.uid}}},limit:100}});
+    MSG.chats=(r||[]).filter(x=>x.document).map(x=>({id:x.document.name.split('/').pop(),...docObj(x.document)})).filter(c=>!(db.bloqueados||[]).includes(otroDe(c.id))).sort((x,y)=>(y.t||0)-(x.t||0));MSG.t=Date.now();MSG.err=null}
+  catch(e){MSG.err=e.message}MSG.cargando=false;pintarFabMsg();if(['mensajes','social'].includes(S.view))render()}
+function sinLeer(){const me=fbAuth()&&fbAuth().uid,L=db.chatLeido||{};return (MSG.chats||[]).filter(c=>c.de&&c.de!==me&&(c.t||0)>(L[c.id]||0)).length}
+function vMensajes(){if(!fbAuth())return vSocialEntrar();if(!MSG.chats&&!MSG.cargando)setTimeout(()=>cargarChats(),0);
+  const me=fbAuth().uid,L=db.chatLeido||{},nom=u=>((RK.lista||[]).find(x=>x.uid===u)||(db.compas||[]).find(x=>x.u===u)||PP[u]||{}).n||(PP[u]||{}).nombre||'Compa';
+  const compas=(db.compas||[]).filter(c=>c.u&&!(db.bloqueados||[]).includes(c.u)&&!(MSG.chats||[]).some(x=>otroDe(x.id)===c.u));
+  return `<button class="back" onclick="go('social')">‹ Comunidad</button><div class="row"><h1 class="grow" style="margin:0">💬 Mensajes</h1><button class="icon" onclick="cargarChats(true)">🔄</button></div><div class="sub">Solo entre compas que se agregaron los dos</div>
+   ${MSG.err?`<div class="card" style="color:var(--warn)">⚠️ ${esc(MSG.err)}<button class="btn ghost" style="margin-top:10px" onclick="cargarChats(true)">Reintentar</button></div>`:''}
+   ${MSG.cargando&&!MSG.chats?esqPosts():''}
+   ${(MSG.chats||[]).map(c=>{const u=otroDe(c.id),nuevo=c.de!==me&&(c.t||0)>(L[c.id]||0),f=RK.fotos[u];return `<div class="ex" style="padding:10px 12px" onclick="abrirChat('${esc(u)}')">${f?`<img src="${f}" style="width:46px;height:46px;border-radius:50%;object-fit:cover">`:`<div class="avatar" style="width:46px;height:46px;font-size:18px">${esc((nom(u)[0]||'?').toUpperCase())}</div>`}<div class="grow" style="min-width:0"><b>${esc(nom(u))}</b><div class="mut" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${nuevo?'color:var(--txt);font-weight:700':''}">${c.de===me?'Tú: ':''}${esc(c.u||'')}</div></div><div style="text-align:right"><div class="mut" style="font-size:11px">${c.t?hace(c.t):''}</div>${nuevo?'<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-top:6px"></span>':''}</div></div>`}).join('')}
+   ${MSG.chats&&!MSG.chats.length&&!compas.length?`<div class="empty"><div>💬</div>Aún no tienes conversaciones.<br>Toca la foto de alguien en el ranking o en una publicación para ver su perfil y agregarlo.</div>`:''}
+   ${compas.length?`<h2 style="margin:18px 4px 8px">Empezar conversación</h2>`+compas.map(c=>`<div class="ex" style="padding:10px 12px" onclick="abrirPerfil('${esc(c.u)}')"><div class="avatar" style="width:40px;height:40px;font-size:16px">${esc(((c.n||'?')[0]||'?').toUpperCase())}</div><div class="grow"><b>${esc(c.n||'Compa')}</b><div class="mut" style="font-size:12px">${yoAgregue(c.u)?'Ver perfil':'Te agregó · acéptalo para escribirle'}</div></div><span class="mut">›</span></div>`).join(''):''}<div style="height:80px"></div>`}
+function abrirChat(u){const a=fbAuth();if(!a)return;S.chatU=u;S.volverPP=S.view==='perfilPub'?'perfilPub':S.volverPP;go('chat');cargarConv(true)}
+async function cargarConv(scroll){const a=fbAuth(),u=S.chatU;if(!a||!u)return;const cid=chatId(a.uid,u);const C=MSG.conv[cid]||(MSG.conv[cid]={msgs:null});
+  try{const j=await fsReq('GET',`/chats/${cid}/m?orderBy=t&pageSize=300`);const ms=(j.documents||[]).map(d=>({id:d.name.split('/').pop(),...docObj(d)}));
+    const cambio=!C.msgs||ms.length!==C.msgs.length;C.msgs=ms;C.err=null;
+    if(ms.length){db.chatLeido=db.chatLeido||{};db.chatLeido[cid]=Math.max(db.chatLeido[cid]||0,...ms.map(m=>m.t||0));save()}
+    if(S.view==='chat'&&S.chatU===u&&cambio){render();if(scroll!==false)setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),30)}}
+  catch(e){C.err=/permiso|PERMISSION/i.test(e.message)?'':e.message;C.msgs=C.msgs||[];if(S.view==='chat')render()}
+  clearTimeout(MSG.poll);if(S.view==='chat'&&S.chatU===u)MSG.poll=setTimeout(()=>{if(S.view==='chat'&&!document.hidden)cargarConv(true);else if(S.view==='chat')MSG.poll=setTimeout(()=>cargarConv(true),4000)},4000)}
+function vChat(){const a=fbAuth();if(!a)return vSocialEntrar();const u=S.chatU,cid=chatId(a.uid,u),C=MSG.conv[cid]||{},P=PP[u]||{},nom=P.nombre||((db.compas||[]).find(x=>x.u===u)||{}).n||'Compa';
+  const ms=(C.msgs||[]).filter(m=>m.x);
+  return `<div id="chatCab" class="row" style="gap:10px;align-items:center;margin-bottom:12px"><button class="back" style="margin:0" onclick="go('mensajes')">‹</button><div class="row grow" style="gap:10px;cursor:pointer" onclick="S.volverPP='chat';abrirPerfil('${esc(u)}')">${P.foto?`<img src="${P.foto}" style="width:38px;height:38px;border-radius:50%;object-fit:cover">`:`<div class="avatar" style="width:38px;height:38px;font-size:16px">${esc((nom[0]||'?').toUpperCase())}</div>`}<b style="font-size:17px">${esc(nom)}</b></div></div>
+   ${C.err?`<div class="card" style="color:var(--warn)">⚠️ ${esc(C.err)}</div>`:''}
+   ${C.msgs===undefined||C.msgs===null?'<div class="empty">⏳</div>':!ms.length?`<div class="empty"><div>👋</div>Escríbele a ${esc(nom)}</div>`:''}
+   <div id="chatLista" style="display:flex;flex-direction:column;gap:6px;padding-bottom:150px">${ms.map(m=>{const mio=m.de===a.uid;return `<div style="max-width:80%;align-self:${mio?'flex-end':'flex-start'};background:${mio?'var(--acc)':'var(--card2)'};color:${mio?'#fff':'var(--txt)'};padding:9px 13px;border-radius:18px;${mio?'border-bottom-right-radius:6px':'border-bottom-left-radius:6px'};white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px">${esc(m.x)}<div style="font-size:10px;opacity:.7;text-align:right;margin-top:2px">${m.t?new Date(m.t).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}):''}</div></div>`}).join('')}</div>
+   <div class="composer"><textarea id="chatTx" rows="1" maxlength="500" placeholder="Mensaje…" style="flex:1;resize:none;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:22px;padding:12px 16px;font:inherit;max-height:110px" oninput="this.style.height='auto';this.style.height=Math.min(110,this.scrollHeight)+'px'"></textarea><button class="icon" style="background:var(--acc);color:#fff;flex:none" onclick="enviarMsg(this)" aria-label="Enviar">➤</button></div>`}
+let _ultMsg=0;
+async function enviarMsg(b){const a=fbAuth(),u=S.chatU,el=document.getElementById('chatTx'),x=(el&&el.value||'').trim();if(!a||!u||!x)return;
+  if(Date.now()-_ultMsg<800)return;_ultMsg=Date.now();if(!navigator.onLine){aviso('Sin internet');return}
+  const cid=chatId(a.uid,u),mid=idNuevo();if(b)b.disabled=true;
+  const C=MSG.conv[cid]||(MSG.conv[cid]={msgs:[]});C.msgs=[...(C.msgs||[]),{id:mid,de:a.uid,x,t:Date.now()}];el.value='';render();window.scrollTo(0,document.body.scrollHeight);
+  try{await commit([{update:{name:DOC(`chats/${cid}/m/${mid}`),fields:{de:aFS(a.uid),x:aFS(x)}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}},
+      {update:{name:DOC(`chats/${cid}`),fields:{m:aFS(cid.split('_')),u:aFS(x.slice(0,100)),de:aFS(a.uid)}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}]}]);
+    MSG.chats=null;SFX.tap&&SFX.tap()}
+  catch(e){C.msgs=C.msgs.filter(m=>m.id!==mid);const el2=document.getElementById('chatTx');if(el2)el2.value=x;render();
+    errorAuth('No se envió el mensaje',/permiso|PERMISSION/i.test(e.message)?'Solo se pueden mandar mensajes entre compas que se agregaron los dos. Pídele que te agregue desde tu perfil.':esc(e.message))}
+  if(b)b.disabled=false}
+
+// ---- Botón flotante de mensajes (encima del de publicar) ----
+function pintarFabMsg(){let f=document.getElementById('fabMsg');const ver=S.view==='social'&&!!localStorage.getItem('fbAuth');
+  if(!ver){if(f)f.remove();return}if(!f){f=document.createElement('button');f.id='fabMsg';f.setAttribute('aria-label','Mensajes');f.onclick=()=>go('mensajes');document.body.appendChild(f)}
+  const n=sinLeer();f.innerHTML=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>${n?`<span class="fabMsgN">${n>9?'9+':n}</span>`:''}`}
+const _render3=render;render=function(){_render3();pintarFabMsg();if(S.view!=='chat'){clearTimeout(MSG.poll)}};
+setInterval(()=>{if(S.view==='social'&&fbAuth()&&!document.hidden)cargarChats()},60000);
+
+function tarjetaNivelMini(){try{const xp=xpTotal(),L=nivelDe(xp),a=xpDeNivel(L),b=xpDeNivel(L+1),pc=L===1&&xp<a?xp/a:(xp-a)/(b-a);
+  return `<div style="margin-bottom:10px;cursor:pointer" onclick="aviso('Nivel ${L}: llevas ${xp.toLocaleString('es-MX')} XP. Te faltan ${(b-xp).toLocaleString('es-MX')} para el nivel ${L+1}. Sube entrenando y cumpliendo tu comida.',5000)"><div class="row" style="font-size:12px;gap:6px">${chipNivel(L)}<span class="mut grow" style="text-align:right">${Math.round(Math.max(0,Math.min(1,pc))*100)}%</span></div><div class="bar" style="height:6px;margin-top:5px"><div style="width:${Math.max(3,Math.min(100,pc*100))}%;background:${divisionDe(L)[2]}"></div></div></div>`}catch(e){return ''}}
 </script>
 </body>
 </html>
