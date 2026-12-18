@@ -677,15 +677,17 @@ const COMIDAS=[['Desayuno','🍳'],['Comida','🍽️'],['Cena','🌙'],['Snacks
 const ALI=(typeof ALIMENTOS!=='undefined'?ALIMENTOS:[]).map((a,i)=>({n:a[0],kcal:a[1],p:a[2],c:a[3],g:a[4],por:a[5],pg:a[6],az:a[7]??null,k:norm(a[0]).replace(/'/g,'')+(/mcdonald/i.test(a[0])?' mcdonalds mc donalds':/domino/i.test(a[0])?' dominos':/pizza hut/i.test(a[0])?' pizzahut':/little caesars/i.test(a[0])?' little cesars caesars':''),i:i+1000}));
 const ALI_MIOS=()=>db.misAli.map(a=>({...a,k:norm(a.n+' '+(a.marca||'')),i:0}));
 let P=null,A={};
-function metas(pf=db.perfil){
+function metas(pf=db.perfil,v1){
   const bmr=10*pf.peso+6.25*pf.altura-5*pf.edad+(pf.sexo==='Hombre'?5:-161);
-  const fac=Math.min(1.9,(ACT[pf.act]||ACT[0])[2]+pf.dias*0.065);
-  let tdee=bmr*fac;if(pf.adapt&&pf===db.perfil){const g=gastoRealC();if(g.ok)tdee=Math.min(tdee*1.25,Math.max(tdee*.75,tdee*.5+g.tdee*.5))}const o=OBJ[pf.obj]||OBJ.mant,minK=pf.sexo==='Hombre'?1500:1200;
+  // Gym: ~4 kcal por kg por hora de pesas (3.5–6 METs, Compendio de Actividades Físicas, Ainsworth 2011), repartido en la semana.
+  // Antes se sumaba 0.065 al factor por cada día de gym (≈600–800 kcal por sesión), lo que inflaba la meta.
+  const fac=v1?Math.min(1.9,(ACT[pf.act]||ACT[0])[2]+pf.dias*0.065):(ACT[pf.act]||ACT[0])[2],gymSes=Math.round(4*pf.peso),gym=v1?0:(pf.dias||0)*gymSes/7;
+  let tdee=bmr*fac+gym;if(pf.adapt&&pf===db.perfil){const g=gastoRealC();if(g.ok)tdee=Math.min(tdee*1.25,Math.max(tdee*.75,tdee*.5+g.tdee*.5))}const o=OBJ[pf.obj]||OBJ.mant,minK=pf.sexo==='Hombre'?1500:1200;
   const fv=o.f*(({lento:.6,rec:1,rapido:1.35})[pf.vel]||1),fx=Math.max(-.27,Math.min(.15,fv));
   const kcal=Math.max(minK,Math.round(tdee*(1+fx)/10)*10);
   let pr=pf.estilo==='prot'?Math.max(o.pr,2.2):o.pr;if(pf.fuerza===false)pr=Math.max(1.2,pr*0.8);
   const p=Math.round(pf.peso*pr),gPct=({bajocarb:.40,keto:.70,bajograsa:.20})[pf.estilo]||.22,g=Math.round(Math.max(pf.peso*0.6,kcal*gPct/9)),c=Math.max(pf.estilo==='keto'?20:50,Math.round((kcal-p*4-g*9)/4));
-  return {bmr:Math.round(bmr),tdee:Math.round(tdee),kcal,p,c,g,fac,az:Math.round(kcal*0.10/4)};
+  return {bmr:Math.round(bmr),tdee:Math.round(tdee),kcal,p,c,g,fac,gymSes,az:Math.round(kcal*0.10/4)};
 }
 function vPerfil(){
   if(!P)P=db.perfil?{...db.perfil}:{sexo:'Hombre',edad:25,peso:70,altura:170,act:0,dias:3,obj:'mant'};
@@ -704,7 +706,7 @@ function vPerfil(){
   <div class="card" style="background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 15%,transparent),color-mix(in srgb,var(--acc2) 8%,transparent))"><div class="mut">Tu meta diaria estimada</div>
    <div style="font-size:40px;font-weight:800">${m.kcal} <span style="font-size:16px;color:var(--mut)">kcal</span></div>
    <div class="row" style="margin-top:6px"><div><b style="color:#ff7a9a">${m.p} g</b><div class="mut">Proteína</div></div><div><b style="color:#ffc542">${m.c} g</b><div class="mut">Carbos</div></div><div><b style="color:#22d3a6">${m.g} g</b><div class="mut">Grasa</div></div></div>
-   <div class="mut" style="margin-top:10px;font-size:12px">Metabolismo basal ${m.bmr} kcal (fórmula Mifflin-St Jeor) × factor de actividad ${m.fac.toFixed(2)} = gasto diario ${m.tdee} kcal. Es una estimación: ajústala según cómo cambie tu peso en 2–3 semanas.</div></div>
+   <div class="mut" style="margin-top:10px;font-size:12px">Metabolismo basal ${m.bmr} kcal (fórmula Mifflin-St Jeor) × actividad diaria ${m.fac.toFixed(2)} + gym ~${m.gymSes} kcal por sesión (${P.dias} a la semana) = gasto diario ${m.tdee} kcal. Es una estimación: ajústala según cómo cambie tu peso en 2–3 semanas.</div></div>
   <button class="btn" onclick="guardarPerfil()">${prim?'Empezar 🚀':'Guardar'}</button>${prim?'':`<button class="btn ghost" style="margin-top:10px" onclick="P=null;S.perfEdit=false;render()">Cancelar</button>`}
   ${prim?`<button class="btn ghost" style="margin-top:10px" onclick="db.perfilOmitido=true;save();P=null;go('inicio')">Ahora no</button>`:''}`;
 }
@@ -934,7 +936,7 @@ function limpiarDB(d){
   o.recetas=arr(d.recetas).filter(r=>r&&typeof r==='object').map((r,i)=>({id:num(r.id,0,1e15)||Date.now()+i,n:str(r.n,80)||'Receta',foto:fotoOK(r.foto),porciones:num(r.porciones,1,100)||1,ings:arr(r.ings).filter(Boolean).map(x=>({n:str(x.n),gr:num(x.gr,0,1e4),kcal:num(x.kcal,0,2e4),p:num(x.p,0,2e3),c:num(x.c,0,2e3),g:num(x.g,0,2e3),az:num(x.az,0,2e3)}))}));
   o.agua={};for(const [k,v] of Object.entries(d.agua||{}))if(fec(k))o.agua[k]=num(v,0,50);
   o.crea={};for(const [k,v] of Object.entries(d.crea||{}))if(fec(k)&&v)o.crea[k]=true;
-  o.agregue=arr(d.agregue).map(x=>str(x,64)).filter(Boolean).slice(0,500);if(d.chatLeido&&typeof d.chatLeido==='object'){o.chatLeido={};Object.entries(d.chatLeido).slice(0,300).forEach(([k,v])=>{o.chatLeido[str(k,140)]=num(v,0,1e14)})}
+  o.calcV2=!!d.calcV2;o.solicitudes=arr(d.solicitudes).filter(x=>x&&x.u).map(x=>({u:str(x.u,64),n:str(x.n,30)})).slice(0,100);o.agregue=arr(d.agregue).map(x=>str(x,64)).filter(Boolean).slice(0,500);if(d.chatLeido&&typeof d.chatLeido==='object'){o.chatLeido={};Object.entries(d.chatLeido).slice(0,300).forEach(([k,v])=>{o.chatLeido[str(k,140)]=num(v,0,1e14)})}
   o.descanso=d.descanso==null?90:num(d.descanso,0,600);o.autoDescanso=d.autoDescanso!==false;o.metaEntreno=['hip','fuerza','res'].includes(d.metaEntreno)?d.metaEntreno:'hip';
   if(d.descansoObj&&typeof d.descansoObj==='object'){o.descansoObj={};for(const g of ['hip','fuerza','res'])if(d.descansoObj[g]!=null)o.descansoObj[g]=num(d.descansoObj[g],15,600)}
   else if(d.descanso&&d.descanso!==90)o.descansoObj={[o.metaEntreno]:num(d.descanso,15,600)};
@@ -1271,6 +1273,7 @@ async function agregarCompa(){const ta=document.getElementById('codCompa');const
   let c;try{c=leerCodigo(ta.value)}catch{SFX.error();aviso('⚠️ Ese código no es válido');return}agregarCompaObj(c)}
 function agregarCompaObj(c){
   if(db.miId&&c.id===db.miId){aviso('Ese es tu propio código 😅');return}
+  if(c.u&&fbAuth()){agregarCompaUid(c.u,c.n).then(m=>{SFX.record();vib([60,40,120]);if(m){db.dueloCon=c.id;save();aviso('⚔️ '+c.n+' ya es tu compa');go('duelo')}else{aviso('📨 Solicitud enviada a '+c.n+'. Aparecerá en tus compas cuando te acepte.',4500);render()}}).catch(e=>aviso('⚠️ '+(e.message||'No se pudo')));return}
   db.compas=(db.compas||[]).filter(x=>x.id!==c.id);db.compas.push(c);db.dueloCon=c.id;db.compasQuitados=(db.compasQuitados||[]).filter(x=>x!==c.u&&x!==c.id);save();SFX.record();vib([60,40,120]);aviso('⚔️ '+c.n+' agregado');go('duelo');avisarReto(c)}
 function vCompetir(){const cs=db.compas||[];
   return `<button class="back" onclick="go(cs_volver())">‹ Volver</button><h1>⚔️ Competir</h1><div class="sub">Reta a tus compas y vean quién progresa más</div>
@@ -1757,7 +1760,7 @@ function hace(t){if(!t)return 'ahora';const s=(Date.now()-t)/1000;return s<60?'a
 function vSocial(){const a=fbAuth();if(!a)return vSocialEntrar();if(!SOC.posts.length&&!SOC.cargando&&!SOC.err&&!SOC.cargado){SOC.cargado=true;setTimeout(()=>cargarFeed(),0)}
   const bl=db.bloqueados||[],uid=a.uid,vis=SOC.posts.filter(p=>!bl.includes(p.uid)&&(p.reportes<3||p.uid===uid));
   return `<div class="row" style="align-items:center"><div class="grow"><h1 style="margin:0">Comunidad</h1><div class="mut" style="font-size:13px">Comparte tu progreso 💪</div></div><button class="icon" onclick="cargarFeed();cargarRanking(true)">🔄</button><button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()">${avatar(42)}</button></div>
-  <div style="height:14px"></div>${tarjetaReto()}${tarjetaRanking()}
+  <div style="height:14px"></div>${tarjetaSolicitudes()}${tarjetaReto()}${tarjetaRanking()}
   ${SOC.err?`<div class="card" style="color:var(--warn)">⚠️ ${esc(SOC.err)}</div>`:''}
   ${vis.map(p=>`<div class="card" style="padding:14px">
     <div class="row" style="gap:10px;cursor:pointer" onclick="if(event.target.closest('.x'))return;S.volverPP='social';abrirPerfil('${p.uid}')">${p.avatar&&fotoOK(p.avatar)?`<img src="${p.avatar}" style="width:38px;height:38px;border-radius:50%;object-fit:cover">`:`<div class="avatar" style="width:38px;height:38px;font-size:16px">${esc(((p.nombre||'?')[0]||'?').toUpperCase())}</div>`}
@@ -1859,8 +1862,10 @@ let _syncando=false;
 async function syncDuelos(){const a=fbAuth();if(!a||_syncando||!navigator.onLine)return;_syncando=true;let cambio=false;
   try{await subirMisStats();
     const q=await fsReq('GET',`/retos/${a.uid}/de?pageSize=50`).catch(()=>({}));const quit=db.compasQuitados||[];
-    for(const d of (q.documents||[])){const u=d.name.split('/').pop();if(quit.includes(u)||(db.compas||[]).some(c=>c.u===u))continue;
-      try{const c=await statsDe(u);if(quit.includes(c.id)||c.id===db.miId)continue;db.compas=(db.compas||[]).filter(x=>x.id!==c.id);db.compas.push(c);db.dueloCon=c.id;cambio=true;aviso('⚔️ '+c.n+' te retó a un duelo');SFX.record();vib([60,40,120])}catch(e){}}
+    const buzon=new Set();for(const d of (q.documents||[])){const u=d.name.split('/').pop();buzon.add(u);if(quit.includes(u)||(db.bloqueados||[]).includes(u)||(db.compas||[]).some(c=>c.u===u))continue;
+      if(!yoAgregue(u)){if(!(db.solicitudes||[]).some(x=>x.u===u)){const n=String(deFS(d.fields&&d.fields.n)||'Alguien').slice(0,30);db.solicitudes=[...(db.solicitudes||[]),{u,n}];cambio=true;aviso('👋 '+n+' quiere ser tu compa');SFX.ok();vib(30)}continue}
+      try{const c=await statsDe(u);if(quit.includes(c.id)||c.id===db.miId)continue;db.compas=(db.compas||[]).filter(x=>x.id!==c.id);db.compas.push({...c,u});db.dueloCon=c.id;db.solicitudes=(db.solicitudes||[]).filter(x=>x.u!==u);cambio=true;aviso('⚔️ '+c.n+' aceptó: ya son compas');SFX.record();vib([60,40,120])}catch(e){}}
+    if((db.solicitudes||[]).some(x=>!buzon.has(x.u))){db.solicitudes=db.solicitudes.filter(x=>buzon.has(x.u));cambio=true}
     for(const c of (db.compas||[]).filter(c=>c.u)){try{const n=await statsDe(c.u);if(JSON.stringify(n)!==JSON.stringify(c)){Object.assign(c,n);cambio=true}}catch(e){}}
   }catch(e){}finally{_syncando=false}
   if(cambio){save();if(['duelo','competir','inicio','nutricion','perfil'].includes(S.view))render()}}
@@ -2412,8 +2417,9 @@ function yoAgregue(u){return (db.agregue||[]).includes(u)}
 async function agregarCompaUid(u,nombre){const a=fbAuth();if(!a||!u||u===a.uid)return;
   await commit([wSet(`retos/${u}/de/${a.uid}`,{n:nombreUsr().slice(0,30)})]);db.agregue=[...new Set([...(db.agregue||[]),u])];
   db.compasQuitados=(db.compasQuitados||[]).filter(x=>x!==u);
-  try{const c=await statsDe(u);if(c&&c.id!==db.miId){db.compas=(db.compas||[]).filter(x=>x.id!==c.id&&x.u!==u);db.compas.push({...c,u})}}catch(e){if(!(db.compas||[]).some(x=>x.u===u))db.compas=[...(db.compas||[]),{id:'u_'+u,u,n:String(nombre||'Compa').slice(0,30)}]}
-  save();subirMisStats(true).catch(()=>{})}
+  const mutuo=(db.solicitudes||[]).some(x=>x.u===u)||await meAgrego(u);
+  if(mutuo){db.solicitudes=(db.solicitudes||[]).filter(x=>x.u!==u);try{const c=await statsDe(u);if(c&&c.id!==db.miId){db.compas=(db.compas||[]).filter(x=>x.id!==c.id&&x.u!==u);db.compas.push({...c,u})}}catch(e){if(!(db.compas||[]).some(x=>x.u===u))db.compas=[...(db.compas||[]),{id:'u_'+u,u,n:String(nombre||'Compa').slice(0,30)}]}}
+  save();subirMisStats(true).catch(()=>{});return mutuo}
 async function meAgrego(u){const a=fbAuth();if(!a)return false;try{await fsReq('GET',`/retos/${a.uid}/de/${u}`);return true}catch(e){return false}}
 
 // ---- Perfil de otra persona ----
@@ -2444,7 +2450,7 @@ function vPerfilPub(){const u=S.perfilU,P=PP[u]||{cargando:true};
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0">${est(pts.toLocaleString('es-MX'),'puntos del mes')}${est((p?p.dm:o.dm)||0,'días este mes')}${est(Math.min((p?p.rg:o.rg)||0,520),'sem. de racha')}</div>${acc}</div>
    ${P.posts.length?`<h2 style="margin:18px 4px 10px">Publicaciones</h2>`+P.posts.map(x=>`<div class="card" style="padding:14px"><div class="mut" style="font-size:12px">${hace(x.creado)}</div>${x.texto?`<div style="margin-top:6px;white-space:pre-wrap">${esc(x.texto)}</div>`:''}${x.foto&&fotoOK(x.foto)?`<img src="${x.foto}" loading="lazy" style="width:100%;border-radius:14px;margin-top:8px;display:block">`:''}<div class="mut" style="font-size:12px;margin-top:8px">🔥 ${x.fuego||0} · 💬 ${x.ncom||0}</div></div>`).join(''):`<div class="empty" style="padding:20px"><div>📸</div>Aún no publica nada</div>`}
    <button class="btn ghost" style="margin-top:6px;color:var(--warn)" onclick="bloquearUsuario('${esc(u)}')">🚫 Bloquear</button><div style="height:70px"></div>`}
-async function botonCompa(b,u){if(b){b.disabled=true;b.textContent='Un momento…'}try{await agregarCompaUid(u,(PP[u]||{}).nombre);SFX.record();vib([40,30,80]);aviso('⚔️ Agregado a tus compas')}catch(e){aviso('⚠️ '+(e.message||'No se pudo'))}render()}
+async function botonCompa(b,u){if(b){b.disabled=true;b.textContent='Un momento…'}try{const m=await agregarCompaUid(u,(PP[u]||{}).nombre);if(PP[u])PP[u].meAgrego=m||PP[u].meAgrego;SFX.record();vib([40,30,80]);aviso(m?'⚔️ ¡Ya son compas!':'📨 Solicitud enviada')}catch(e){aviso('⚠️ '+(e.message||'No se pudo'))}render()}
 function bloquearUsuario(u){confirmar('¿Bloquear a esta persona?','No verás sus publicaciones ni podrá mandarte mensajes.',async()=>{
   db.bloqueados=[...new Set([...(db.bloqueados||[]),u])];db.agregue=(db.agregue||[]).filter(x=>x!==u);const c=(db.compas||[]).find(x=>x.u===u);if(c)quitarCompa(c.id);else if(fbAuth())fsReq('DELETE',`/retos/${fbAuth().uid}/de/${u}`).catch(()=>{});
   save();aviso('🚫 Bloqueado');go('social')})}
@@ -2503,6 +2509,19 @@ setInterval(()=>{if(S.view==='social'&&fbAuth()&&!document.hidden)cargarChats()}
 
 function tarjetaNivelMini(){try{const xp=xpTotal(),L=nivelDe(xp),a=xpDeNivel(L),b=xpDeNivel(L+1),pc=L===1&&xp<a?xp/a:(xp-a)/(b-a);
   return `<div style="margin-bottom:10px;cursor:pointer" onclick="aviso('Nivel ${L}: llevas ${xp.toLocaleString('es-MX')} XP. Te faltan ${(b-xp).toLocaleString('es-MX')} para el nivel ${L+1}. Sube entrenando y cumpliendo tu comida.',5000)"><div class="row" style="font-size:12px;gap:6px">${chipNivel(L)}<span class="mut grow" style="text-align:right">${Math.round(Math.max(0,Math.min(1,pc))*100)}%</span></div><div class="bar" style="height:6px;margin-top:5px"><div style="width:${Math.max(3,Math.min(100,pc*100))}%;background:${divisionDe(L)[2]}"></div></div></div>`}catch(e){return ''}}
+
+// ---- Aviso único: se corrigió el cálculo del gasto del gym ----
+setTimeout(()=>{try{if(db.calcV2)return;const tenia=!!db.perfil;db.calcV2=true;save();if(!tenia)return;
+  const antes=metas(db.perfil,true).kcal,ahora=metas().kcal;if(Math.abs(antes-ahora)<50||document.querySelector('#modal .modal'))return;
+  modal(`<h2>🎯 Ajustamos tu meta de calorías</h2><div style="display:flex;justify-content:center;align-items:center;gap:14px;margin:16px 0"><div style="text-align:center"><div class="mut" style="font-size:12px">Antes</div><b style="font-size:24px;text-decoration:line-through;opacity:.6">${antes}</b></div><span style="font-size:22px">→</span><div style="text-align:center"><div class="mut" style="font-size:12px">Ahora</div><b style="font-size:30px;color:var(--acc2)">${ahora}</b></div></div>
+   <div class="mut" style="font-size:14px;line-height:1.5">Calculábamos que cada sesión de pesas quemaba unas 700 kcal; en realidad son unas <b style="color:var(--txt)">${metas().gymSes} kcal</b> para tu peso. Por eso tu meta era más alta de lo que necesitas.<br><br>💡 Activa <b style="color:var(--txt)">"Meta que se ajusta sola"</b> en tu Perfil: con tu peso real de las próximas semanas la app afina tu meta exacta.</div>
+   <button class="btn" style="margin-top:14px" onclick="cerrar()">Entendido</button>`)}catch(e){}},3500);
+
+// ---- Solicitudes de compas pendientes (llegan; no son compas hasta aceptar) ----
+function tarjetaSolicitudes(){const L=(db.solicitudes||[]).filter(x=>!(db.bloqueados||[]).includes(x.u));if(!L.length)return '';
+  return `<div class="card" style="padding:14px"><h2 style="font-size:16px">👋 Solicitudes de compas <span class="mut" style="font-size:13px">(${L.length})</span></h2>${L.map(x=>`<div class="row" style="gap:10px;margin-top:12px;align-items:center"><div class="row grow" style="gap:10px;min-width:0;cursor:pointer" onclick="S.volverPP='social';abrirPerfil('${esc(x.u)}')">${RK.fotos[x.u]?`<img src="${RK.fotos[x.u]}" style="width:40px;height:40px;border-radius:50%;object-fit:cover">`:`<div class="avatar" style="width:40px;height:40px;font-size:16px">${esc((x.n[0]||'?').toUpperCase())}</div>`}<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.n)}</b></div>
+   <button class="pill" style="flex:0 0 auto;padding:8px 12px;background:var(--acc);color:#fff" onclick="botonCompa(this,'${esc(x.u)}')">Aceptar</button><button class="pill" style="flex:0 0 auto;padding:8px 10px" onclick="rechazarSolicitud('${esc(x.u)}')" aria-label="Rechazar">✕</button></div>`).join('')}</div>`}
+function rechazarSolicitud(u){db.solicitudes=(db.solicitudes||[]).filter(x=>x.u!==u);db.compasQuitados=[...new Set([...(db.compasQuitados||[]),u])];save();if(fbAuth())fsReq('DELETE',`/retos/${fbAuth().uid}/de/${u}`).catch(()=>{});aviso('Solicitud rechazada');render()}
 </script>
 </body>
 </html>
