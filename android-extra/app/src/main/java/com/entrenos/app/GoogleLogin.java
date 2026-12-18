@@ -46,7 +46,7 @@ public class GoogleLogin extends Plugin {
                     } else call.reject("Tipo de cuenta no soportado");
                 }
                 @Override public void onError(GetCredentialException e) {
-                    String m = e.getClass().getSimpleName() + ": " + (e.getMessage() != null ? e.getMessage() : "sin mensaje");
+                    String m = e.getClass().getSimpleName() + ": " + e.getType() + " · " + (e.getMessage() != null ? e.getMessage() : "sin mensaje");
                     if (e instanceof GetCredentialCancellationException && e.getMessage() != null && e.getMessage().toLowerCase().contains("cancelled by the user")) call.reject("cancelado");
                     else call.reject(m);
                 }
