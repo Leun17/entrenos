@@ -49,7 +49,7 @@ input:focus{border-color:var(--acc)}
 .stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
 .tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;background:var(--nav);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:6px;z-index:5}
 .tabs button{flex:1;background:none;padding:10px 0;border-radius:16px;color:var(--mut);font-size:11px;font-weight:600}
-.tabs button i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
+.tabs button i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}.tabs button i{position:relative}.tabN{position:absolute;top:-4px;right:calc(50% - 22px);min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--warn);color:#fff;font-size:10px;font-weight:800;font-style:normal;display:grid;place-items:center;line-height:1;box-shadow:0 0 0 2px var(--nav)}
 .tabs button.on{background:var(--card2);color:var(--txt)}
 .tabs{overflow:visible}body.sinTabs .tabs{display:none}body.sinTabs{padding-bottom:0}
 .tabs button.centro{flex:0 0 72px;margin-top:-26px;padding:0;background:none!important;color:var(--mut)}
@@ -2646,6 +2646,14 @@ function tipoEjercicio(e){const n=norm(e);if(/(^|[^a-z])press(?! franc)|sentadil
   const c=CAT.find(x=>x.n===e);if(c&&c.pat)return PAT_AISLADO.test(c.pat)?'ais':'comp';const m=Object.values(musculosDe(e)).filter(w=>w>=.5).length;return m>=2?'comp':'ais'}
 function descansoTipo(t,g){g=g||metaEnt();const v=db.descansoAis&&db.descansoAis[g];if(t!=='ais')return descansoMeta(g);if(v!=null)return v;const I=DESC_INFO()[g];return Math.max(I.ais||30,Math.round(descansoMeta(g)*2/3/5)*5)}
 function cambiarDescansoAis(g,d){db.descansoAis=db.descansoAis||{};db.descansoAis[g]=Math.max(30,Math.min(600,descansoTipo('ais',g)+d));save();render()}
+
+// ---- Globito en la pestaña Social: mensajes sin leer + solicitudes de compas ----
+function pendientesSocial(){if(!fbAuth())return 0;let n=0;try{n+=sinLeer()}catch(e){}n+=(db.solicitudes||[]).filter(x=>!(db.bloqueados||[]).includes(x.u)).length;return n}
+function pintarBadgeSocial(){const i=document.querySelector('.tabs button[data-t="social"] i');if(!i)return;let b=i.querySelector('.tabN');const n=pendientesSocial();
+  if(!n){if(b)b.remove();return}if(!b){b=document.createElement('span');b.className='tabN';i.appendChild(b)}b.textContent=n>9?'9+':n}
+const _render4=render;render=function(){_render4();pintarBadgeSocial()};
+let _ultChats=0;function revisarMensajes(){if(!fbAuth()||!navigator.onLine||Date.now()-_ultChats<60000)return;_ultChats=Date.now();cargarChats(true).then(pintarBadgeSocial).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')revisarMensajes()});setTimeout(revisarMensajes,4000);setInterval(()=>{if(!document.hidden)revisarMensajes()},180000);
 </script>
 </body>
 </html>
