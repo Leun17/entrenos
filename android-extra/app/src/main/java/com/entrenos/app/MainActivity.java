@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WidgetBridge.class);
         registerPlugin(RestTimer.class);
         registerPlugin(GoogleLogin.class);
+        registerPlugin(Haptico.class);
         super.onCreate(savedInstanceState);
         // Sin barra de desplazamiento nativa (la línea gris a la derecha)
         if (getBridge() != null && getBridge().getWebView() != null) {
