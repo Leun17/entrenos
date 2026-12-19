@@ -221,7 +221,12 @@ button:active,.chips button:active,.pill:active,.herram:active{transform:scale(.
 .tabs button.on i{animation:tabPop .45s cubic-bezier(.3,1.7,.5,1)}
 @keyframes tabPop{0%{transform:scale(.7) translateY(4px)}100%{transform:none}}
 @keyframes vIn{from{opacity:0;transform:translate3d(var(--dx,0),var(--dy,8px),0)}to{opacity:1;transform:none}}
-#app.anim>*:not(.composer):not(.composer2):not(.topbtn):not(.timer):not([style*="position:fixed"]){animation:vIn .2s cubic-bezier(.2,.8,.2,1) both}
+#app.anim>*:not(.composer):not(.composer2):not(.topbtn):not(.timer):not([style*="position:fixed"]){animation:vIn .32s cubic-bezier(.16,1,.3,1) both}
+#app.anim>:nth-child(2){animation-delay:.03s!important}#app.anim>:nth-child(3){animation-delay:.06s!important}#app.anim>:nth-child(4){animation-delay:.09s!important}#app.anim>:nth-child(5){animation-delay:.12s!important}#app.anim>:nth-child(n+6){animation-delay:.15s!important}
+.modal .sheet{touch-action:pan-y}.sheet.arrastre{transition:none!important;animation:none!important}.sheet.suelta{transition:transform .28s cubic-bezier(.2,.9,.25,1)}
+.modal .sheet::before{content:"";display:block;width:38px;height:4px;border-radius:9px;background:#ffffff33;margin:-6px auto 10px}
+.modal[style*="align-items:center"] .sheet::before{display:none}
+.modal[style*="align-items:center"]>*:not(.confeti){animation:pop .34s cubic-bezier(.2,1.4,.4,1) both}
 .modal{animation:fadeIn .22s ease both}.modal .sheet{animation:sheetUp .38s cubic-bezier(.2,.9,.25,1.05) both}
 .modal.out{animation:fadeOut .2s ease both}.modal.out .sheet{animation:sheetDown .2s ease-in both}
 @keyframes fadeIn{from{background:#0000}}@keyframes fadeOut{to{background:#0000}}
@@ -316,9 +321,11 @@ const ultimo=ej=>{const r=regs(ej);return r[r.length-1]};
 const record=ej=>Math.max(0,...regs(ej).map(r=>r.peso));
 const hechoHoy=ej=>db.registros.some(r=>r.ej===ej&&r.fecha===hoy());
 const _TABS=['inicio','social','nutricion','coach','perfil','duelo'];
+const _PROF={chat:2,grupo:2,ejercicio:2,mapa:2};
+function profVista(v){return _TABS.includes(v)?0:(_PROF[v]||1)}
 function animVista(de,a){const app=$('#app');if(!app||de===a)return;const i=_TABS.indexOf(de),j=_TABS.indexOf(a);let dx='0px',dy='10px';
-  if(i>=0&&j>=0){dx=(j>i?18:-18)+'px';dy='0px'}else if(j<0&&i>=0){dx='20px';dy='0px'}else if(i<0&&j>=0){dx='-20px';dy='0px'}
-  app.style.setProperty('--dx',dx);app.style.setProperty('--dy',dy);app.classList.remove('anim');void app.offsetWidth;app.classList.add('anim');clearTimeout(animVista.t);animVista.t=setTimeout(()=>app.classList.remove('anim'),260)}
+  if(i>=0&&j>=0){dx=(j>i?22:-22)+'px';dy='0px'}else{const pd=profVista(de),pa=profVista(a);if(pa!==pd){dx=(pa>pd?36:-36)+'px';dy='0px'}}
+  app.style.setProperty('--dx',dx);app.style.setProperty('--dy',dy);app.classList.remove('anim');void app.offsetWidth;app.classList.add('anim');clearTimeout(animVista.t);animVista.t=setTimeout(()=>app.classList.remove('anim'),560)}
 function go(v,extra={}){const de=S.view;if(v!==S.view)SFX.tap();S={...S,view:v,...extra};window.scrollTo(0,0);render();animVista(de,v);if(v==='duelo'||v==='competir')syncDuelos()}
 
 function render(){
@@ -2837,6 +2844,24 @@ async function ofrecerRestaurar(){try{if(!fbAuth()||db.registros.length||db.comi
    <button class="btn" onclick="cerrar();(async()=>{try{aviso('☁️ Descargando…');aplicarRespaldo(await bajarRespaldo());aviso('✅ Respaldo restaurado');go('inicio')}catch(e){errorAuth('No se pudo restaurar',esc(e.message||''))}})()">⬇️ Restaurar</button><button class="btn ghost" style="margin-top:10px" onclick="cerrar()">Ahora no</button>`)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&db.respaldoNube)subirRespaldo(false)});
 setInterval(()=>{if(db.respaldoNube&&!document.hidden)subirRespaldo(false)},30*60e3);setTimeout(()=>{if(db.respaldoNube)subirRespaldo(false)},20000);
+</script>
+<script>
+/* Deslizar hacia abajo para cerrar paneles */
+(function(){let sh=null,y0=0,dy=0,t0=0,activo=false;
+document.addEventListener('touchstart',e=>{const s=e.target.closest&&e.target.closest('.modal:not(.out) .sheet');if(!s||e.touches.length>1)return;const mo=s.parentElement;if(!mo||!/cerrar\(\)/.test(mo.getAttribute('onclick')||''))return;
+  if(e.target.closest('input,textarea,select,.rueda,[data-noarr]'))return;
+  sh=s;y0=e.touches[0].clientY;dy=0;t0=Date.now();activo=false},{passive:true});
+document.addEventListener('touchmove',e=>{if(!sh)return;const d=e.touches[0].clientY-y0;
+  if(!activo){if(d>8&&sh.scrollTop<=0){activo=true;sh.classList.remove('suelta');sh.classList.add('arrastre')}else if(d<-4||sh.scrollTop>0){sh=null;return}else return}
+  dy=Math.max(0,d);sh.style.transform='translateY('+dy+'px)';const m=sh.parentElement;if(m)m.style.background='rgba(0,0,0,'+(0.67*Math.max(0,1-dy/400))+')';
+  if(e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('touchend',()=>{if(!sh)return;const s=sh;sh=null;if(!activo)return;activo=false;
+  const vel=dy/Math.max(1,Date.now()-t0);s.classList.remove('arrastre');s.classList.add('suelta');
+  const m=s.parentElement;
+  if(dy>s.offsetHeight*0.3||(vel>0.6&&dy>40)){s.style.transform='translateY(110%)';if(m){m.style.transition='background .25s';m.style.background='rgba(0,0,0,0)'}
+    setTimeout(()=>{const fn=m&&m.getAttribute('onclick');if(m&&m.isConnected){if(fn&&/cerrar\(\)/.test(fn)){try{new Function('event',fn).call(m,{target:m})}catch{cerrar()}}}},240)}
+  else{s.style.transform='';if(m)m.style.background='';setTimeout(()=>s.classList.remove('suelta'),300)}});
+})();
 </script>
 </body>
 </html>
