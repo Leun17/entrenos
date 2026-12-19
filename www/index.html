@@ -245,7 +245,7 @@ button:active,.chips button:active,.pill:active,.herram:active{transform:scale(.
 <script src="ejercicios.js"></script>
 <script src="cuerpo.js"></script>
 <script src="ejercicios-svg.js"></script>
-<script src="alimentos.js"></script>
+<script src="alimentos.js"></script><script src="micros.js"></script>
 <script src="recetario.js"></script>
 <script src="conocimiento.js"></script>
 <script>
@@ -741,7 +741,7 @@ function vNutricion(){
     <div class="bar" style="height:5px;margin:8px 0 2px"><div style="width:${Math.min(100,kc/Math.max(1,mk)*100)}%;background:${kc>mk*1.15?'var(--warn)':'var(--acc)'}"></div></div>
     ${it.map(c=>`<div class="set"><div class="grow"><b>${esc(c.n)}</b><div class="mut">${esc(c.cant)} · ${Math.round(c.kcal)} kcal · P ${Math.round(c.p)} g</div></div><button class="x" onclick="db.comidas.splice(${c.k},1);save();render()">✕</button></div>`).join('')}</div>`}).join('')}
   <div style="text-align:right;margin:-4px 4px 10px"><button class="x" style="font-size:12px" onclick="editarReparto()">⚙️ Reparto por comida</button></div>
-  ${tarjetaAgua()}
+  ${tarjetaMicros()}${tarjetaAgua()}
   <div class="card"><div class="row"><h2 class="grow">⚖️ Peso corporal</h2><b>${db.perfil.peso} kg</b></div>
    <div class="row" style="margin-top:10px"><input id="pesoHoy" type="number" inputmode="decimal" step="0.1" placeholder="Peso de hoy (kg)"><button class="icon" style="background:var(--acc)" onclick="const v=+$('#pesoHoy').value;if(v>0){regPeso(v);render()}">✓</button></div>
    ${pz.length>1?`<div class="mut" style="margin-top:10px">${pz.map(x=>`${fmtF(x.fecha)}: <b style="color:var(--txt)">${x.kg}</b>`).join(' · ')}</div><div class="mut" style="margin-top:6px">Cambio: ${(pz[pz.length-1].kg-pz[0].kg>0?'+':'')+Math.round((pz[pz.length-1].kg-pz[0].kg)*10)/10} kg</div>`:'<div class="mut" style="margin-top:8px">Pésate 1 vez por semana en ayunas para ver tu tendencia</div>'}${graficaPeso()}</div>
@@ -2559,6 +2559,40 @@ function tarjetaRankingAnon(){if(fbAuth())return '';
   if(fbAnon()&&db.rankAnon)return tarjetaRanking()+`<div class="row" style="font-size:12px;margin:-4px 4px 12px"><span class="mut grow">Apareces como <b style="color:var(--txt)">Atleta #${db.numAtleta}</b>. Crea una cuenta para publicar y tener compas; conservas tus puntos.</span><button style="background:none;color:var(--warn);font-size:12px" onclick="salirRankingAnon()">Salir</button></div>`;
   return `<div class="card" style="text-align:center;padding:18px 16px"><div style="font-size:34px">🏆</div><b style="font-size:17px">Compite en el ranking sin cuenta</b><div class="mut" style="font-size:13px;margin:6px 0 12px">Aparecerás como <b style="color:var(--txt)">Atleta #número</b> (único). Solo se suben tus números del gym del mes: días, series y rachas. Nada de tu peso, tu comida ni tu nombre.</div><button class="btn" onclick="unirseRankingAnon(this)">🏆 Aparecer en el ranking</button></div>`}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)subirStatsAnon().catch(()=>{})});setTimeout(()=>subirStatsAnon().catch(()=>{}),6000);setInterval(()=>subirStatsAnon().catch(()=>{}),300000);
+
+// ===================== Micronutrientes (USDA FoodData Central, dominio público) =====================
+// Valores Diarios de referencia: etiquetado nutrimental de la FDA (EE. UU.), adultos.
+function MICRO_DEF(){return [
+ ['fib','Fibra','g',28,'otros'],['sat','Grasa saturada','g',20,'otros','max'],['trans','Grasa trans','g',null,'otros','max'],['col','Colesterol','mg',300,'otros','max'],['na','Sodio','mg',2300,'otros','max'],
+ ['vA','Vitamina A','µg',900,'vit'],['vC','Vitamina C','mg',90,'vit'],['vD','Vitamina D','µg',20,'vit'],['vE','Vitamina E','mg',15,'vit'],['vK','Vitamina K','µg',120,'vit'],
+ ['b1','Tiamina (B1)','mg',1.2,'vit'],['b2','Riboflavina (B2)','mg',1.3,'vit'],['b3','Niacina (B3)','mg',16,'vit'],['b6','Vitamina B6','mg',1.7,'vit'],['b12','Vitamina B12','µg',2.4,'vit'],['fol','Folato','µg',400,'vit'],
+ ['k','Potasio','mg',4700,'min'],['ca','Calcio','mg',1300,'min'],['fe','Hierro','mg',18,'min'],['mg','Magnesio','mg',420,'min'],['zn','Zinc','mg',11,'min'],['ph','Fósforo','mg',1250,'min']]}
+const MICRO_IDX=['fib','sat','trans','col','na','k','ca','fe','mg','zn','ph','vA','vC','vD','vE','vK','b1','b2','b3','b6','b12','fol'];
+let _aliMap=null;const aliBase=n=>{if(!_aliMap)_aliMap=new Map(ALI.map(a=>[a.n,a]));return _aliMap.get(n)};
+// Micros por kcal de un alimento de la base (null si no hay datos)
+function microsPorKcal(n){const M=(typeof MICROS!=="undefined")&&MICROS[n],a=aliBase(n);if(!M||!a||!(a.kcal>0))return null;const o={};MICRO_IDX.forEach((k,i)=>{const v=M[i+1];if(v!=null)o[k]=v/a.kcal});return o}
+// Una receta: suma de sus ingredientes con datos (y qué parte de sus kcal tiene datos)
+function microsReceta(nom){const r=[...(db.recetas||[]),...recetasCatalogo()].find(x=>x.n===nom);if(!r)return null;const o={};let kt=0,kc=0;
+  for(const i of r.ings){kt+=i.kcal;const m=microsPorKcal(i.n);if(!m)continue;kc+=i.kcal;for(const k in m)o[k]=(o[k]||0)+m[k]*i.kcal}
+  if(!kt||!kc)return null;for(const k in o)o[k]/=kt;return {m:o,cob:kc/kt}}
+function microsDia(f=hoy()){const tot={},cnt={};let kT=0,kC=0;
+  for(const c of db.comidas.filter(x=>x.fecha===f)){const kc=+c.kcal||0;kT+=kc;let m=microsPorKcal(c.n),cob=1;
+    if(!m&&/^🍲 /.test(c.n||'')){const r=microsReceta(c.n.slice(2).trim());if(r){m=r.m;cob=r.cob}}
+    if(!m)continue;kC+=kc*cob;for(const k in m){tot[k]=(tot[k]||0)+m[k]*kc;cnt[k]=1}}
+  return {tot,cob:kT?kC/kT:0,kT}}
+function fmtMicro(v,u){return v>=100?Math.round(v).toLocaleString('es-MX'):v>=10?v.toFixed(0):v>=1?v.toFixed(1):v.toFixed(2)}
+function filaMicro([k,n,u,dv,grp,tipo],v){const pc=dv?v/dv:0,col=tipo==='max'?(pc>1?'var(--warn)':pc>.8?'var(--gold)':'var(--acc2)'):(pc>=1?'var(--acc2)':pc>=.5?'var(--gold)':'var(--mut)');
+  return `<div style="margin-top:10px"><div class="row" style="font-size:13px;gap:6px"><span class="grow">${n}</span><b>${v==null?'—':fmtMicro(v,u)}</b><span class="mut">${u}${dv?` · ${tipo==='max'?'máx ':''}${fmtMicro(dv,u)}`:''}</span></div>${dv&&v!=null?`<div class="bar" style="height:5px;margin-top:4px"><div style="width:${Math.min(100,pc*100)}%;background:${col}"></div></div>`:''}</div>`}
+function tarjetaMicros(){try{if(typeof MICROS==='undefined')return '';const D=microsDia();if(!D.kT)return '';const def=MICRO_DEF().filter(x=>x[4]==='otros'&&x[0]!=='trans');
+  return `<div class="card" style="padding:14px 16px"><div class="row"><h2 class="grow" style="font-size:16px;white-space:nowrap">🔬 Otros nutrientes</h2><button class="x" style="font-size:12px;color:var(--acc);white-space:nowrap;flex:none" onclick="verMicros()">Vitaminas ›</button></div>
+   ${def.map(d=>filaMicro(d,D.tot[d[0]]!=null?D.tot[d[0]]:(D.cob?0:null))).join('')}
+   <div class="mut" style="font-size:11px;margin-top:10px">${D.cob<.95?`Con datos del ${Math.round(D.cob*100)} % de lo que comiste hoy · `:''}Fuente: USDA</div></div>`}catch(e){return ''}}
+function verMicros(f){f=f||hoy();const D=microsDia(f),G=[['vit','💊 Vitaminas'],['min','🪨 Minerales'],['otros','🧾 Otros']];
+  modal(`<h2>🔬 Vitaminas y minerales</h2><div class="mut" style="font-size:13px;margin-top:4px">${f===hoy()?'Hoy':fmtF(f)} · % del valor diario de referencia</div>
+   ${D.cob<.95&&D.kT?`<div style="background:var(--card2);border-radius:12px;padding:10px 12px;font-size:12px;margin-top:10px">ℹ️ Hay datos del <b>${Math.round(D.cob*100)} %</b> de las calorías que registraste. Algunos productos de marca, comida mexicana casera o comida rápida no tienen vitaminas en nuestra base, así que el total real puede ser mayor.</div>`:''}
+   ${!D.kT?'<div class="empty" style="padding:20px"><div>🍽️</div>Registra lo que comes para ver tus vitaminas y minerales</div>':G.map(([g,t])=>`<div class="card" style="margin:12px 0 0;padding:12px 14px;background:var(--card2)"><b>${t}</b>${MICRO_DEF().filter(x=>x[4]===g).map(d=>filaMicro(d,D.tot[d[0]]!=null?D.tot[d[0]]:(D.cob?0:null))).join('')}</div>`).join('')}
+   <div class="mut" style="font-size:11px;margin-top:12px;line-height:1.4">Datos: USDA FoodData Central (SR Legacy, dominio público). Valores diarios: etiquetado nutrimental de la FDA para adultos. Es una guía general, no un diagnóstico; si tienes una condición de salud, consulta a un profesional.</div>
+   <button class="btn" style="margin-top:12px" onclick="cerrar()">Cerrar</button>`)}
 </script>
 </body>
 </html>

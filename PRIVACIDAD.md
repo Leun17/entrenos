@@ -1,6 +1,6 @@
 # Política de privacidad de Repzo
 
-Última actualización: 14 de diciembre de 2026
+Última actualización: 19 de diciembre de 2026
 
 Repzo es una app para registrar entrenamientos en el gimnasio, comida y hábitos. Esta política explica qué datos usa la app y para qué.
 
@@ -16,7 +16,10 @@ Solo cuando usas estas funciones:
   - lo que publicas (texto, fotos, comentarios y reacciones);
   - las estadísticas de gimnasio que compartes en los duelos.
 
+  - si tienes compas, los mensajes que les mandas (solo los pueden leer tú y esa persona).
+
   Tu correo **nunca** se muestra a otros usuarios. Puedes borrar tu cuenta y tus publicaciones desde la app (Perfil › Cuenta › Borrar mi cuenta).
+- **Ranking sin cuenta (opcional).** Si tocas "Aparecer en el ranking" sin crear cuenta, se crea una cuenta anónima en Firebase (sin correo ni nombre) y apareces como "Atleta #número". Solo se suben tus números de gimnasio del mes (días entrenados, series, récords, rachas y nivel); nada de tu peso, tu comida ni tus fotos. Puedes salir cuando quieras con "Salir" y se borra lo publicado.
 - **Coach con inteligencia artificial y análisis de comida.** Cuando preguntas algo al Coach, dictas lo que comiste o tomas foto de un plato, el texto o la imagen se envía a un servicio de inteligencia artificial (Pollinations.ai, o Google Gemini si pones tu propia clave) para generar la respuesta. No se envía tu nombre ni tu correo.
 - **Escáner de códigos de barras.** El número del código se consulta en **Open Food Facts**, una base pública de alimentos, para obtener la información nutricional.
 
