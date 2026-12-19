@@ -1,0 +1,591 @@
+{
+ "remapeos": {
+  "Remo a una mano apoyado": "remomanc",
+  "Remo unilateral en polea": "remopolea",
+  "Aperturas en máquina": "pecdeck",
+  "Press inclinado en máquina": "maquinapecho",
+  "Pulldown unilateral en máquina": "jalonpecho",
+  "Fondos asistidos en máquina": "fondos",
+  "Split squat": "zancada"
+ },
+ "hojas": [
+  [
+   [
+    "banco_manc",
+    "Press plano con mancuernas",
+    "acostado en banco plano empujando dos mancuernas hacia arriba (vista lateral)",
+    [
+     "Press plano con mancuernas",
+     "Press neutro con mancuernas",
+     "Press con mancuernas y agarre cerrado",
+     "Press unilateral con mancuerna",
+     "Press de banca plus con mancuernas"
+    ]
+   ],
+   [
+    "incl_manc",
+    "Press inclinado con mancuernas",
+    "sentado en banco inclinado a 30°, empujando dos mancuernas hacia arriba (vista lateral)",
+    [
+     "Press inclinado con mancuernas"
+    ]
+   ],
+   [
+    "declinado",
+    "Press declinado",
+    "acostado en banco declinado (cabeza más abajo que la cadera, piernas trabadas), barra con discos arriba (vista lateral)",
+    [
+     "Press de banca declinado con barra",
+     "Press declinado con mancuernas"
+    ]
+   ],
+   [
+    "pullover",
+    "Pullover con mancuerna",
+    "acostado en banco, brazos estirados detrás de la cabeza sosteniendo una mancuerna con las dos manos (vista lateral)",
+    [
+     "Pullover con mancuerna"
+    ]
+   ],
+   [
+    "presspolea",
+    "Press de pecho en polea",
+    "de pie entre dos poleas, empujando las dos manijas al frente a la altura del pecho (vista lateral)",
+    [
+     "Press de pecho en polea",
+     "Press-around en polea"
+    ]
+   ],
+   [
+    "cruceba",
+    "Cruce de poleas bajo a alto",
+    "de pie entre dos poleas bajas, brazos subiendo de abajo hacia el frente a la altura de la cara (vista frontal)",
+    [
+     "Cruce de poleas bajo a alto"
+    ]
+   ],
+   [
+    "hombrouni",
+    "Press de hombro a una mano",
+    "de pie, empujando una sola mancuerna sobre la cabeza, el otro brazo en la cintura (vista frontal)",
+    [
+     "Press unilateral de hombro"
+    ]
+   ],
+   [
+    "hombromaq",
+    "Press de hombros en máquina",
+    "sentado en máquina de press de hombros, empujando las manijas hacia arriba (vista frontal)",
+    [
+     "Press de hombros en máquina",
+     "Press convergente de hombros",
+     "Press unilateral de hombros en máquina"
+    ]
+   ],
+   [
+    "hombropie",
+    "Press de hombros de pie con mancuernas",
+    "de pie, empujando dos mancuernas sobre la cabeza (vista frontal)",
+    [
+     "Press de hombros de pie con mancuernas"
+    ]
+   ],
+   [
+    "militarsent",
+    "Press militar sentado",
+    "sentado en banco con respaldo, empujando una barra con discos sobre la cabeza (vista frontal)",
+    [
+     "Press militar sentado"
+    ]
+   ],
+   [
+    "lat_polea",
+    "Elevación lateral en polea",
+    "de pie de lado a una polea baja, subiendo un brazo estirado hacia el costado (vista frontal)",
+    [
+     "Elevación lateral en polea baja",
+     "Elevación lateral en polea cruzada",
+     "Elevación lateral inclinada en polea",
+     "Elevación lateral unilateral detrás del cuerpo"
+    ]
+   ],
+   [
+    "lat_maq",
+    "Elevación lateral en máquina",
+    "sentado en máquina de elevación lateral, brazos subiendo a los costados con almohadillas en los codos (vista frontal)",
+    [
+     "Elevación lateral en máquina",
+     "Elevación lateral unilateral en máquina"
+    ]
+   ],
+   [
+    "lat_acost",
+    "Elevación lateral acostado de lado",
+    "acostado de lado en un banco inclinado, subiendo una mancuerna con el brazo de arriba (vista frontal)",
+    [
+     "Elevación lateral acostado de lado",
+     "Elevación lateral inclinado"
+    ]
+   ],
+   [
+    "lat_sent",
+    "Elevación lateral sentado",
+    "sentado en la orilla de un banco, brazos subiendo a los costados con mancuernas (vista frontal)",
+    [
+     "Elevación lateral sentado"
+    ]
+   ],
+   [
+    "rotext",
+    "Rotación externa en polea",
+    "de pie de lado a la polea, codo pegado al cuerpo a 90°, antebrazo girando hacia afuera (vista frontal)",
+    [
+     "Rotación externa a 90 grados en polea",
+     "Rotación externa acostado con mancuerna",
+     "Rotación externa en polea con codo pegado",
+     "Rotación interna con mancuerna",
+     "Rotación interna en polea"
+    ]
+   ],
+   [
+    "curl_barra",
+    "Curl con barra",
+    "de pie, subiendo una barra con discos chicos hacia el pecho con los codos pegados (vista frontal)",
+    [
+     "Curl con barra EZ",
+     "Curl con barra recta",
+     "Curl de arrastre (drag curl)",
+     "Curl inverso con barra",
+     "Curl inverso"
+    ]
+   ]
+  ],
+  [
+   [
+    "curl_incl",
+    "Curl inclinado",
+    "sentado recargado en banco inclinado, brazos colgando con mancuernas, uno subiendo (vista lateral)",
+    [
+     "Curl inclinado"
+    ]
+   ],
+   [
+    "curl_polea",
+    "Curl en polea baja",
+    "de pie frente a una polea baja, subiendo una barra corta hacia el pecho (vista lateral)",
+    [
+     "Curl en polea baja con barra",
+     "Curl en polea con cuerda",
+     "Curl unilateral en polea",
+     "Curl Bayesian"
+    ]
+   ],
+   [
+    "curl_alto",
+    "Curl alto en poleas",
+    "de pie entre dos poleas altas, brazos abiertos en cruz doblando los codos hacia la cabeza (vista frontal)",
+    [
+     "Curl alto en poleas"
+    ]
+   ],
+   [
+    "curl_maq",
+    "Curl en máquina",
+    "sentado en máquina de curl, brazos apoyados en un cojín inclinado subiendo las manijas (vista lateral)",
+    [
+     "Curl de bíceps en máquina",
+     "Curl unilateral en máquina"
+    ]
+   ],
+   [
+    "curl_spider",
+    "Curl spider",
+    "acostado boca abajo sobre banco inclinado, brazos colgando hacia el piso subiendo mancuernas (vista lateral)",
+    [
+     "Curl spider"
+    ]
+   ],
+   [
+    "curl_sent",
+    "Curl sentado",
+    "sentado en la orilla de un banco, subiendo dos mancuernas (vista frontal)",
+    [
+     "Curl sentado"
+    ]
+   ],
+   [
+    "tri_maq",
+    "Tríceps en máquina",
+    "sentado en máquina de tríceps, empujando las manijas hacia abajo a los costados (vista lateral)",
+    [
+     "Extensión de tríceps en máquina"
+    ]
+   ],
+   [
+    "tri_cabeza",
+    "Extensión sobre la cabeza con mancuerna",
+    "sentado, sosteniendo una mancuerna con las dos manos detrás de la cabeza, codos apuntando arriba (vista lateral)",
+    [
+     "Extensión por encima de la cabeza con barra",
+     "Extensión por encima de la cabeza con mancuerna",
+     "Extensión unilateral por encima de la cabeza"
+    ]
+   ],
+   [
+    "tri_cuerda",
+    "Extensión sobre la cabeza con cuerda",
+    "de pie de espaldas a la polea, inclinado al frente, estirando una cuerda sobre la cabeza hacia el frente (vista lateral)",
+    [
+     "Extensión por encima de la cabeza con cuerda"
+    ]
+   ],
+   [
+    "remo_incl",
+    "Remo pecho apoyado",
+    "acostado boca abajo en banco inclinado, jalando dos mancuernas hacia la cadera (vista lateral)",
+    [
+     "Remo en banco inclinado",
+     "Remo pecho apoyado con mancuernas"
+    ]
+   ],
+   [
+    "remomaq",
+    "Remo en máquina",
+    "sentado en máquina de remo con el pecho apoyado en un cojín, jalando las manijas hacia atrás (vista lateral)",
+    [
+     "Remo Hammer Strength",
+     "Remo iso-lateral",
+     "Remo en máquina con pecho apoyado",
+     "Remo sentado en máquina"
+    ]
+   ],
+   [
+    "remo2manc",
+    "Remo con dos mancuernas",
+    "de pie inclinado al frente con la espalda recta, jalando dos mancuernas hacia la cadera (vista lateral)",
+    [
+     "Remo con dos mancuernas"
+    ]
+   ],
+   [
+    "renegado",
+    "Remo renegado",
+    "en posición de lagartija con las manos sobre dos mancuernas, jalando una hacia la cadera (vista lateral)",
+    [
+     "Remo renegado con mancuernas (no calistenia; carga externa)"
+    ]
+   ],
+   [
+    "tbar",
+    "Remo T-bar",
+    "de pie inclinado al frente sobre una barra anclada al piso por una punta, jalando el extremo con discos hacia el pecho (vista lateral)",
+    [
+     "Remo T-bar con barra",
+     "Remo Meadows"
+    ]
+   ],
+   [
+    "brazosrectos",
+    "Jalón con brazos rectos",
+    "de pie frente a una polea alta, brazos estirados bajando una barra hasta los muslos (vista lateral)",
+    [
+     "Jalón con brazos rectos",
+     "Pullover en polea con énfasis abdominal"
+    ]
+   ],
+   [
+    "dom_asist",
+    "Dominada asistida",
+    "en máquina de dominadas asistidas, de rodillas sobre una plataforma acolchada, jalando hacia arriba (vista lateral)",
+    [
+     "Dominada asistida en máquina"
+    ]
+   ]
+  ],
+  [
+   [
+    "pajaros",
+    "Pájaros con mancuernas",
+    "de pie inclinado al frente casi horizontal, brazos abriéndose a los costados con mancuernas (vista frontal)",
+    [
+     "Pájaros con mancuernas",
+     "Pájaros sentado",
+     "Pájaros pecho apoyado",
+     "Remo posterior con codos abiertos"
+    ]
+   ],
+   [
+    "pecdeck_inv",
+    "Pec deck inverso",
+    "sentado en la máquina contractora mirando hacia el respaldo, brazos estirados abriéndose hacia atrás (vista frontal)",
+    [
+     "Pec deck inverso",
+     "Apertura inversa en máquina"
+    ]
+   ],
+   [
+    "pajaros_polea",
+    "Pájaros en polea",
+    "de pie entre dos poleas, brazos cruzados al frente abriéndose hacia atrás (vista frontal)",
+    [
+     "Pájaros en polea",
+     "Apertura inversa en polea"
+    ]
+   ],
+   [
+    "shrug_barra",
+    "Encogimientos con barra",
+    "de pie sosteniendo una barra con discos frente a los muslos, hombros subiendo hacia las orejas (vista frontal)",
+    [
+     "Encogimientos con barra",
+     "Encogimientos con barra detrás del cuerpo",
+     "Encogimientos en máquina",
+     "Encogimientos en polea baja"
+    ]
+   ],
+   [
+    "cuello",
+    "Cuello con arnés",
+    "sentado en banco inclinado al frente, arnés en la cabeza con un disco colgando (vista lateral)",
+    [
+     "Extensión cervical con arnés",
+     "Extensión de cuello en máquina",
+     "Flexión cervical con arnés",
+     "Flexión de cuello en máquina",
+     "Flexión lateral cervical con resistencia"
+    ]
+   ],
+   [
+    "serrato",
+    "Press de serrato",
+    "de pie, empujando una manija de polea al frente con el brazo estirado (vista lateral)",
+    [
+     "Press de serrato en polea",
+     "Protracción escapular con mancuerna",
+     "Punch en polea"
+    ]
+   ],
+   [
+    "crunch_decl",
+    "Crunch declinado",
+    "en banco declinado con los pies trabados, subiendo el torso con un disco en el pecho (vista lateral)",
+    [
+     "Crunch declinado con disco"
+    ]
+   ],
+   [
+    "flexlat",
+    "Flexión lateral",
+    "de pie, torso inclinado hacia un lado, mancuerna en una mano (vista frontal)",
+    [
+     "Flexión lateral con mancuerna",
+     "Flexión lateral en polea"
+    ]
+   ],
+   [
+    "crunch_maq",
+    "Crunch en máquina",
+    "sentado en máquina de abdominales, doblando el torso al frente sosteniendo las manijas (vista lateral)",
+    [
+     "Crunch en máquina"
+    ]
+   ],
+   [
+    "crunch_inv",
+    "Crunch inverso",
+    "acostado en banco, rodillas subiendo hacia el pecho con la cadera despegada (vista lateral)",
+    [
+     "Crunch inverso con carga en máquina"
+    ]
+   ],
+   [
+    "rot_tronco",
+    "Rotación de tronco",
+    "de pie de lado a una polea, brazos estirados girando el torso (vista frontal)",
+    [
+     "Rotación de tronco en máquina",
+     "Rotación en polea sentado"
+    ]
+   ],
+   [
+    "sentpc",
+    "Sentadilla sin peso",
+    "sentadilla con los brazos estirados al frente, muslos paralelos al piso (vista lateral)",
+    [
+     "Sentadilla con peso corporal"
+    ]
+   ],
+   [
+    "smith",
+    "Sentadilla en Smith",
+    "sentadilla con barra en la espalda guiada por dos rieles verticales grises (vista lateral)",
+    [
+     "Sentadilla en Smith"
+    ]
+   ],
+   [
+    "sissy",
+    "Sissy squat",
+    "rodillas muy adelante y el cuerpo inclinado hacia atrás en línea recta, piernas sujetas en un soporte (vista lateral)",
+    [
+     "Sissy squat en máquina"
+    ]
+   ],
+   [
+    "sent_talones",
+    "Sentadilla con talones elevados",
+    "sentadilla con los talones sobre una cuña o disco, mancuernas a los costados, torso recto (vista lateral)",
+    [
+     "Sentadilla con talones elevados",
+     "Sentadilla ciclista con mancuernas"
+    ]
+   ],
+   [
+    "frontal_barra",
+    "Sentadilla frontal",
+    "sentadilla con la barra apoyada al frente sobre los hombros, codos altos (vista lateral)",
+    [
+     "Sentadilla frontal",
+     "Sentadilla Zercher"
+    ]
+   ]
+  ],
+  [
+   [
+    "sumo",
+    "Peso muerto sumo",
+    "piernas muy abiertas con las puntas hacia afuera, barra con discos entre las piernas (vista frontal)",
+    [
+     "Peso muerto sumo"
+    ]
+   ],
+   [
+    "pm_uni",
+    "Peso muerto a una pierna",
+    "parado en una pierna, la otra estirada hacia atrás, torso horizontal, mancuerna en la mano (vista lateral)",
+    [
+     "Peso muerto a una pierna"
+    ]
+   ],
+   [
+    "buenosdias",
+    "Buenos días",
+    "barra sobre la espalda, piernas casi rectas, torso inclinado al frente (vista lateral)",
+    [
+     "Buenos días con barra",
+     "Buenos días con mancuerna"
+    ]
+   ],
+   [
+    "pullthrough",
+    "Pull-through en polea",
+    "de espaldas a una polea baja, cuerda entre las piernas, cadera empujando al frente (vista lateral)",
+    [
+     "Pull-through en polea"
+    ]
+   ],
+   [
+    "hip_maq",
+    "Hip thrust en máquina",
+    "sentado en máquina de hip thrust, espalda en el respaldo y cinturón acolchado en la cadera, cadera arriba (vista lateral)",
+    [
+     "Hip thrust en máquina",
+     "Glute drive"
+    ]
+   ],
+   [
+    "extlumbar",
+    "Extensión lumbar en máquina",
+    "sentado en máquina, empujando el respaldo hacia atrás con la espalda (vista lateral)",
+    [
+     "Extensión lumbar en máquina"
+    ]
+   ],
+   [
+    "femoral_sent",
+    "Curl femoral sentado",
+    "sentado en máquina de femoral, piernas doblándose hacia abajo bajo un rodillo (vista lateral)",
+    [
+     "Curl femoral sentado"
+    ]
+   ],
+   [
+    "femoral_pie",
+    "Curl femoral de pie",
+    "de pie en máquina, doblando una pierna hacia atrás contra un rodillo (vista lateral)",
+    [
+     "Curl femoral de pie",
+     "Curl femoral unilateral",
+     "Curl femoral arrodillado"
+    ]
+   ],
+   [
+    "abd_polea",
+    "Abducción en polea",
+    "de pie de lado a una polea baja con tobillera, pierna subiendo hacia afuera (vista frontal)",
+    [
+     "Abducción unilateral en polea",
+     "Aducción unilateral en polea",
+     "Abducción de cadera de pie en máquina"
+    ]
+   ],
+   [
+    "aduccion",
+    "Aducción en máquina",
+    "sentado en máquina de aductores, piernas juntándose desde afuera (vista frontal)",
+    [
+     "Aducción de cadera en máquina"
+    ]
+   ],
+   [
+    "dorsiflex",
+    "Dorsiflexión de tobillo",
+    "sentado, levantando la punta del pie con un disco o mancuerna sobre el empeine (vista lateral)",
+    [
+     "Dorsiflexión con disco o mancuerna",
+     "Dorsiflexión de tobillo en máquina"
+    ]
+   ],
+   [
+    "talon_prensa",
+    "Pantorrilla en prensa",
+    "en la prensa de piernas, empujando la plataforma solo con las puntas de los pies (vista lateral)",
+    [
+     "Elevación de talones en prensa"
+    ]
+   ],
+   [
+    "lag_incl",
+    "Lagartija inclinada",
+    "lagartija con las manos sobre un banco y los pies en el piso (vista lateral)",
+    [
+     "Lagartijas inclinadas"
+    ]
+   ],
+   [
+    "lag_decl",
+    "Lagartija declinada",
+    "lagartija con los pies sobre un banco y las manos en el piso (vista lateral)",
+    [
+     "Lagartijas declinadas"
+    ]
+   ],
+   [
+    "pendular",
+    "Sentadilla pendular",
+    "en máquina de sentadilla pendular, hombros bajo almohadillas, bajando en un arco (vista lateral)",
+    [
+     "Sentadilla pendular"
+    ]
+   ],
+   [
+    "sujecion",
+    "Sujeción de discos",
+    "de pie, sosteniendo un disco en cada mano pellizcándolo con los dedos, brazos colgando (vista frontal)",
+    [
+     "Sujeción de discos"
+    ]
+   ]
+  ]
+ ]
+}
