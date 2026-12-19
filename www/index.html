@@ -1885,7 +1885,7 @@ function vistaBuscarAli(){const ws=norm(A.q).split(/\s+/).filter(Boolean),sub=A.
   const fila=(a,i,der)=>`<div class="alirow" onclick="A.sel=ALI_RES[${i}];A.modo='por';A.cant=1;pintarAli()"><span class="ico">${ICO_ALI(a.n)}</span><div class="grow" style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.codigo?'📦 ':''}${esc(a.n)}</div><div class="mut" style="font-size:12px">${esc(a.marca||(a.i>=1000?'Genérico':'Creado por ti'))}</div></div><div class="der">${der||`1 ${esc(a.por)}<div class="mut">${Math.round(a.kcal*a.pg/100)} kcal</div>`}</div></div>`;
   let lista=[],cuerpo='';
   if(ws.length){const base=sub==='fav'?(db.favAli||[]).map(aliPorNombre).filter(Boolean):sub==='mios'?ALI_MIOS():[...ALI_MIOS(),...ALI_COM(),...ALI];
-    lista=base.filter(a=>ws.every(w=>a.k.includes(w))).sort((a,b)=>(a.i<1183?0:1)-(b.i<1183?0:1)||(a.k.startsWith(ws[0])?0:1)-(b.k.startsWith(ws[0])?0:1)||a.n.length-b.n.length).slice(0,40);
+    lista=buscarAlimentos(base,A.q).slice(0,40);
     const qn=norm(A.q).trim(),offR=(OFF.q===qn&&OFF.res)||[];const base0=lista.length;
     if(sub==='base'&&offR.length){const ya=new Set(lista.map(x=>x.n));lista=lista.concat(offR.filter(x=>!ya.has(x.n)))}
     cuerpo=lista.map((a,i)=>fila(a,i,a.off?`<span style="font-size:10px;color:var(--acc2)">🌐</span> 1 ${esc(a.por)}<div class="mut">${Math.round(a.kcal*a.pg/100)} kcal</div>`:null)).join('')||'<div class="mut" style="padding:14px 4px">No encontré ese alimento en la app.</div>';
@@ -2619,6 +2619,20 @@ function revisarNivel(){const L=nivelDe(xpTotal());if(!db.nivelVisto){db.nivelVi
     <div style="font-size:40px;font-weight:900;margin-top:4px;color:${d1[2]}">${nuevaDiv?d1[1]:'Nivel '+L}</div>
     <div class="mut" style="font-size:14px;margin-top:8px">${nuevaDiv?`Llegaste al nivel ${L}. Ahora compites en la división ${d1[1]} del ranking.`:`Te faltan ${(xpDeNivel(L+1)-xpTotal()).toLocaleString('es-MX')} XP para el nivel ${L+1}. ¡Sigue así!`}</div>
     <button class="btn" style="margin-top:18px" onclick="cerrar()">¡Vamos! 💪</button></div></div>`}
+
+// ---- Buscador de alimentos por relevancia: plurales, prefijos, errores de dedo y sinónimos ----
+function ALI_SIN(){return {banana:['platano'],platano:['platano'],tomate:['jitomate','tomate'],jitomate:['jitomate','tomate'],coca:['refresco','cola'],cocacola:['refresco','cola'],soda:['refresco'],refresco:['refresco'],
+  yogur:['yogurt'],yoghurt:['yogurt'],frijol:['frijol'],poroto:['frijol'],papa:['papa'],patata:['papa'],palta:['aguacate'],elote:['elote','maiz'],choclo:['elote'],durazno:['durazno'],melocoton:['durazno'],
+  pollo:['pollo'],res:['res'],carne:['res','carne'],puerco:['cerdo'],chancho:['cerdo'],cerdo:['cerdo'],atun:['atun'],whey:['whey','proteina'],proteina:['proteina'],cafe:['cafe'],te:['te'],agua:['agua'],
+  hamburguesa:['hamburguesa','burger'],burger:['hamburguesa','burger'],papitas:['papa','frita'],sabritas:['papa','frita'],galleta:['galleta'],cereal:['cereal'],avena:['avena'],quesadilla:['quesadilla'],taco:['taco'],torta:['torta'],tamal:['tamal']}}
+const _aliTok=new Map();function aliToks(a){let t=_aliTok.get(a.k);if(!t){t=ejToks(a.k);_aliTok.set(a.k,t)}return t}
+function buscarAlimentos(base,q){const qs=ejToks(q).filter(w=>w.length>1);if(!qs.length)return [];const SIN=ALI_SIN(),qn=norm(q).trim(),out=[];
+  for(const a of base){const toks=aliToks(a);let sc=0,ok=true,fz=false;
+    for(const w of qs){let m=ejCalza(w,toks);const alt=SIN[w];if(alt)for(const x of alt)m=Math.min(m,ejCalza(x,toks)+1);if(m>=9){ok=false;break}if(m>=3)fz=true;sc+=m}
+    if(!ok)continue;const nn=toks.join(' '),qj=qs.join(' ');if(nn===qj)sc-=20;else if(nn.startsWith(qj))sc-=6;else if(toks[0]&&toks[0].startsWith(qs[0]))sc-=2;
+    out.push({a,fz,sc:sc+(a.i<1183?0:3)})}
+  const exactos=out.filter(x=>!x.fz),usar=exactos.length?exactos:out;
+  const vistos=new Set();return usar.sort((x,y)=>x.sc-y.sc||x.a.n.length-y.a.n.length).map(x=>x.a).filter(a=>!vistos.has(a.n)&&vistos.add(a.n))}
 </script>
 </body>
 </html>
