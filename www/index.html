@@ -680,15 +680,16 @@ const ALI_MIOS=()=>db.misAli.map(a=>({...a,k:norm(a.n+' '+(a.marca||'')),i:0}));
 let P=null,A={};
 function metas(pf=db.perfil,v1){
   const bmr=10*pf.peso+6.25*pf.altura-5*pf.edad+(pf.sexo==='Hombre'?5:-161);
-  // Gym: ~4 kcal por kg por hora de pesas (3.5–6 METs, Compendio de Actividades Físicas, Ainsworth 2011), repartido en la semana.
+  // Gym: ~3 kcal por kg por hora de pesas, por encima del reposo (Compendio de Actividades Físicas 2024: pesas 3.5–5 METs = 2.5–4 kcal/kg/h netas), repartido en la semana.
   // Antes se sumaba 0.065 al factor por cada día de gym (≈600–800 kcal por sesión), lo que inflaba la meta.
-  const fac=v1?Math.min(1.9,(ACT[pf.act]||ACT[0])[2]+pf.dias*0.065):(ACT[pf.act]||ACT[0])[2],gymSes=Math.round(4*pf.peso),gym=v1?0:(pf.dias||0)*gymSes/7;
+  const fac=v1?Math.min(1.9,(ACT[pf.act]||ACT[0])[2]+pf.dias*0.065):(ACT[pf.act]||ACT[0])[2],gymSes=Math.round(3*pf.peso),gym=v1?0:(pf.dias||0)*gymSes/7;
   let tdee=bmr*fac+gym;if(pf.adapt&&pf===db.perfil){const g=gastoRealC();if(g.ok)tdee=Math.min(tdee*1.25,Math.max(tdee*.75,tdee*.5+g.tdee*.5))}const o=OBJ[pf.obj]||OBJ.mant,minK=pf.sexo==='Hombre'?1500:1200;
   const fv=o.f*(({lento:.6,rec:1,rapido:1.35})[pf.vel]||1),fx=Math.max(-.27,Math.min(.15,fv));
   const kcal=Math.max(minK,Math.round(tdee*(1+fx)/10)*10);
   let pr=pf.estilo==='prot'?Math.max(o.pr,2.2):o.pr;if(pf.fuerza===false)pr=Math.max(1.2,pr*0.8);
-  const p=Math.round(pf.peso*pr),gPct=({bajocarb:.40,keto:.70,bajograsa:.20})[pf.estilo]||.22,g=Math.round(Math.max(pf.peso*0.6,kcal*gPct/9)),c=Math.max(pf.estilo==='keto'?20:50,Math.round((kcal-p*4-g*9)/4));
-  return {bmr:Math.round(bmr),tdee:Math.round(tdee),kcal,p,c,g,fac,gymSes,az:Math.round(kcal*0.10/4)};
+  const pesoRef=(()=>{const h=pf.altura/100,imc=pf.peso/(h*h);return imc>=30?Math.round(27.5*h*h*10)/10:pf.peso})();
+  const p=Math.round(pesoRef*pr),gPct=({bajocarb:.40,keto:.70,bajograsa:.20})[pf.estilo]||.22,g=Math.round(Math.max(pf.peso*0.6,kcal*gPct/9)),c=Math.max(pf.estilo==='keto'?20:50,Math.round((kcal-p*4-g*9)/4));
+  return {bmr:Math.round(bmr),tdee:Math.round(tdee),kcal,p,c,g,fac,gymSes,pesoRef,az:Math.round(kcal*0.10/4)};
 }
 function vPerfil(){
   if(!P)P=db.perfil?{...db.perfil}:{sexo:'Hombre',edad:25,peso:70,altura:170,act:0,dias:3,obj:'mant'};
@@ -707,7 +708,7 @@ function vPerfil(){
   <div class="card" style="background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 15%,transparent),color-mix(in srgb,var(--acc2) 8%,transparent))"><div class="mut">Tu meta diaria estimada</div>
    <div style="font-size:40px;font-weight:800">${m.kcal} <span style="font-size:16px;color:var(--mut)">kcal</span></div>
    <div class="row" style="margin-top:6px"><div><b style="color:#ff7a9a">${m.p} g</b><div class="mut">Proteína</div></div><div><b style="color:#ffc542">${m.c} g</b><div class="mut">Carbos</div></div><div><b style="color:#22d3a6">${m.g} g</b><div class="mut">Grasa</div></div></div>
-   <div class="mut" style="margin-top:10px;font-size:12px">Metabolismo basal ${m.bmr} kcal (fórmula Mifflin-St Jeor) × actividad diaria ${m.fac.toFixed(2)} + gym ~${m.gymSes} kcal por sesión (${P.dias} a la semana) = gasto diario ${m.tdee} kcal. Es una estimación: ajústala según cómo cambie tu peso en 2–3 semanas.</div></div>
+   <div class="mut" style="margin-top:10px;font-size:12px">Metabolismo basal ${m.bmr} kcal (fórmula Mifflin-St Jeor) × actividad diaria ${m.fac.toFixed(2)} + gym ~${m.gymSes} kcal por sesión (${P.dias} a la semana) = gasto diario ${m.tdee} kcal.${m.pesoRef!==P.peso?` Tu proteína se calcula con ${m.pesoRef} kg (tu peso con un IMC de 27.5): con obesidad, usar el peso total da cantidades de más.`:''} Es una estimación: ajústala según cómo cambie tu peso en 2–3 semanas.</div></div>
   <button class="btn" onclick="guardarPerfil()">${prim?'Empezar 🚀':'Guardar'}</button>${prim?'':`<button class="btn ghost" style="margin-top:10px" onclick="P=null;S.perfEdit=false;render()">Cancelar</button>`}
   ${prim?`<button class="btn ghost" style="margin-top:10px" onclick="db.perfilOmitido=true;save();P=null;go('inicio')">Ahora no</button>`:''}`;
 }
@@ -724,7 +725,7 @@ function totDia(f=hoy()){return db.comidas.filter(c=>c.fecha===f).reduce((t,c)=>
 function vNutricion(){
   if(!db.perfil)return vPerfil();
   const m=metas(),t=totDia(),rest=m.kcal-t.kcal,pct=Math.min(1,t.kcal/m.kcal),R=46,L=2*Math.PI*R,h=new Date().getHours();
-  const bar=(l,v,mx,col)=>`<div style="margin-bottom:7px"><div class="row" style="font-size:12px;gap:4px"><span class="grow mut">${l}</span><b style="color:${l.startsWith('🍬')&&v>mx?'var(--warn)':'var(--txt)'}">${Math.round(v)}</b><span class="mut">/ ${mx} g</span></div><div class="bar" style="height:5px;margin-top:3px"><div style="width:${Math.min(100,v/Math.max(1,mx)*100)}%;background:${l.startsWith('🍬')&&v>mx?'var(--warn)':col}"></div></div></div>`;
+  const bar=(l,v,mx,col)=>`<div style="margin-bottom:7px"><div class="row" style="font-size:12px;gap:4px"><span class="grow mut">${l}</span><b style="color:${false?'var(--warn)':'var(--txt)'}">${Math.round(v)}</b><span class="mut">/ ${mx} g</span></div><div class="bar" style="height:5px;margin-top:3px"><div style="width:${Math.min(100,v/Math.max(1,mx)*100)}%;background:${false?'var(--warn)':col}"></div></div></div>`;
   const hoyC=db.comidas.map((c,k)=>({...c,k})).filter(c=>c.fecha===hoy());
   const pz=db.pesos.slice(-8);
   return `<div class="row" style="align-items:center;margin-bottom:14px"><div class="grow" style="min-width:0"><div class="mut" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} 👋 · ${(OBJ[db.perfil.obj]||OBJ.mant).e} ${(OBJ[db.perfil.obj]||OBJ.mant).n}</div><h1 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nombreUsr())}</h1></div>${db.sesion?`<button class="sesAj" onclick="go('ajustes',{volver:S.view})" aria-label="Ajustes">⚙️</button>`:''}<button class="flama ${rachaNut()?'on':''}" onclick="go('logros',{volverL:S.view})"><span>🔥</span><b>${rachaNut()}</b></button><button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()" aria-label="Menú">${avatar(46)}</button></div>
@@ -735,7 +736,7 @@ function vNutricion(){
     <defs><linearGradient id="rg"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="var(--acc2)"/></linearGradient></defs></svg>
     <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div style="font-size:22px;font-weight:800;line-height:1">${Math.abs(Math.round(rest))}</div><div class="mut" style="font-size:10px">${rest<0?'de más':'restantes'}</div></div></div></div>
    <div class="grow" style="min-width:0"><div class="row" style="font-size:12px;margin-bottom:8px"><span class="grow mut">🔥 <b style="color:var(--txt)">${Math.round(t.kcal)}</b> / ${m.kcal} kcal</span></div>
-    ${bar('Proteína',t.p,m.p,'#ff7a9a')}${bar('Carbos',t.c,m.c,'#ffc542')}${bar('Grasa',t.g,m.g,'#22d3a6')}${bar('🍬 Azúcar',t.az||0,m.az,'#c58cff')}</div></div></div>
+    ${bar('Proteína',t.p,m.p,'#ff7a9a')}${bar('Carbos',t.c,m.c,'#ffc542')}${bar('Grasa',t.g,m.g,'#22d3a6')}${bar('🍬 Azúcares*',t.az||0,m.az,'#c58cff')}<div class="mut" style="font-size:10px;line-height:1.3;margin-top:2px" onclick="aviso('Cuenta todo el azúcar, también el natural de la fruta y la leche. La OMS recomienda que el azúcar añadido (refrescos, dulces, miel, jugos) sea menos del 10 % de tus calorías; la referencia de esta barra es ese 10 %.',6500)">* Incluye fruta y leche ⓘ</div></div></div></div>
   ${tarjetaAlertaProt()}${tarjetaAlertaMicro()}
   ${COMIDAS.map(([cm,e])=>{const it=hoyC.filter(c=>c.comida===cm),kc=it.reduce((a,c)=>a+c.kcal,0);
     const mk=Math.round(m.kcal*reparto()[cm]/100);return `<div class="card"><div class="row"><h2 class="grow">${e} ${cm}</h2><span class="mut" style="font-size:13px"><b style="color:${kc>mk*1.15?'var(--warn)':'var(--txt)'}">${Math.round(kc)}</b> / ${mk} kcal</span>${!it.length&&db.comidas.some(c=>c.comida===cm&&c.fecha===(()=>{const d=new Date();d.setDate(d.getDate()-1);return fstr(d)})())?`<button class="icon" style="width:auto;height:34px;padding:0 10px;font-size:12px" onclick="copiarAyer('${cm}')">↺ Ayer</button>`:''}<button class="icon" style="width:34px;height:34px;background:var(--acc)" onclick="abrirAli('${cm}')">＋</button></div>
@@ -766,7 +767,7 @@ function pintarAli(){
     <div class="stepper" style="margin-top:12px"><div class="lbl">${A.modo==='por'?esc(a.por)+'s':'Gramos'}</div><input class="val" type="number" inputmode="decimal" value="${A.cant}" onchange="A.cant=Math.max(0,+this.value);pintarAli()">
     <div class="ctr"><button onclick="A.cant=Math.max(0,Math.round((A.cant-${A.modo==='por'?0.5:10})*10)/10);pintarAli()">−</button><button onclick="A.cant=Math.round((A.cant+${A.modo==='por'?0.5:10})*10)/10;pintarAli()">+</button></div></div>
     <div class="stats" style="margin-top:12px"><div class="stat"><b>${Math.round(a.kcal*f)}</b><span>kcal</span></div><div class="stat"><b>${Math.round(a.p*f*10)/10}</b><span>proteína g</span></div><div class="stat"><b>${Math.round(a.c*f*10)/10}</b><span>carbos g</span></div></div>
-    <div class="mut" style="text-align:center;margin:-4px 0 12px">${Math.round(gr)} g · grasa ${Math.round(a.g*f*10)/10} g · <span style="color:${a.az!=null&&a.az*f>10?'var(--warn)':'inherit'}">🍬 azúcar ${a.az==null?'sin dato':Math.round(a.az*f*10)/10+' g'}</span></div>${(()=>{try{const M=typeof MICROS!=='undefined'&&MICROS[a.n];if(!M)return '';const v=i=>M[i]==null?null:M[i]*f;const fb=v(1),na=v(5);if(fb==null&&na==null)return '';return `<div class="mut" style="text-align:center;margin:-6px 0 12px;font-size:13px">${fb!=null?`🌾 fibra ${Math.round(fb*10)/10} g`:''}${fb!=null&&na!=null?' · ':''}${na!=null?`<span style="color:${na>600?'var(--warn)':'inherit'}">🧂 sodio ${Math.round(na)} mg</span>`:''}</div>`}catch(e){return ''}})()}
+    <div class="mut" style="text-align:center;margin:-4px 0 12px">${Math.round(gr)} g · grasa ${Math.round(a.g*f*10)/10} g · <span style="color:inherit">🍬 azúcar ${a.az==null?'sin dato':Math.round(a.az*f*10)/10+' g'}</span></div>${(()=>{try{const M=typeof MICROS!=='undefined'&&MICROS[a.n];if(!M)return '';const v=i=>M[i]==null?null:M[i]*f;const fb=v(1),na=v(5);if(fb==null&&na==null)return '';return `<div class="mut" style="text-align:center;margin:-6px 0 12px;font-size:13px">${fb!=null?`🌾 fibra ${Math.round(fb*10)/10} g`:''}${fb!=null&&na!=null?' · ':''}${na!=null?`<span style="color:${na>600?'var(--warn)':'inherit'}">🧂 sodio ${Math.round(na)} mg</span>`:''}</div>`}catch(e){return ''}})()}
     <button class="btn green" onclick="guardarAli()">✓ Agregar a ${A.buscIng?'la receta':A.comida}</button>${a.com?`<div class="mut" style="font-size:12px;text-align:center;margin-top:10px">👥 Agregado por la comunidad · <button style="background:none;color:var(--warn);font-size:12px;text-decoration:underline" onclick="reportarAlimento('${a.com}')">Reportar datos incorrectos</button></div>`:''}`;
   }
   const sh=$('#modal .sheet');if(sh&&$('#modal .modal').dataset.ali){sh.innerHTML=h}
