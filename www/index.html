@@ -230,7 +230,7 @@ button:active,.chips button:active,.pill:active,.herram:active{transform:scale(.
 </style>
 </head>
 <body>
-<script>document.documentElement.dataset.tema=localStorage.getItem("tema")||"oscuro"</script>
+<script>document.documentElement.dataset.tema=localStorage.getItem("tema")||"oscuro";if(localStorage.getItem("textoGrande")==="1")document.documentElement.style.zoom="1.12"</script>
 <div id="intro"><img src="logo.png" alt=""><b>REPZO</b></div><script>(()=>{let d=null;try{d=JSON.parse(localStorage.getItem('entrenos-v2')||'null')}catch(e){}document.body.classList.add('primera');setTimeout(()=>{document.body.classList.add('listo')},1250);setTimeout(()=>{const i=document.getElementById('intro');if(i)i.remove();setTimeout(()=>document.body.classList.remove('primera','listo'),700)},1700)})()</script>
 <div id="app"></div>
 <div id="timer"></div>
@@ -474,7 +474,7 @@ function vProgreso(){
 
 function vAjustes(){
   return `<button class="back" onclick="go(S.volver||'inicio')">‹ ${S.volver==='perfil'?'Perfil':S.volver==='nutricion'?'Hoy':'Entrenos'}</button><h1>Ajustes</h1><div class="sub">Tus datos se guardan solo en este celular</div>
-  <div class="card"><h2>🎨 Tema</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">${TEMAS.map(([k,nm,bg,cd,ac,a2])=>`<button onclick="ponerTema('${k}')" style="background:${bg};border:2px solid ${(localStorage.getItem('tema')||'oscuro')===k?ac:'transparent'};border-radius:18px;padding:12px;text-align:left;position:relative">${k!==TEMA_BASE?`<span style="position:absolute;top:8px;right:8px;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:linear-gradient(135deg,#7cc8ff,#b48cff);color:#0b0d12">💎 PRO</span>`:''}
+  ${tarjetaTexto()}<div class="card"><h2>🎨 Tema</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">${TEMAS.map(([k,nm,bg,cd,ac,a2])=>`<button onclick="ponerTema('${k}')" style="background:${bg};border:2px solid ${(localStorage.getItem('tema')||'oscuro')===k?ac:'transparent'};border-radius:18px;padding:12px;text-align:left;position:relative">${k!==TEMA_BASE?`<span style="position:absolute;top:8px;right:8px;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:linear-gradient(135deg,#7cc8ff,#b48cff);color:#0b0d12">💎 PRO</span>`:''}
     <div style="background:${cd};border-radius:10px;padding:8px;display:flex;gap:6px;align-items:center"><span style="width:18px;height:18px;border-radius:50%;background:${ac}"></span><span style="width:18px;height:18px;border-radius:50%;background:${a2}"></span><span style="flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,${ac},${a2})"></span></div>
     <div style="color:${k==='claro'?'#171a23':'#eef1f7'};font-weight:700;font-size:14px;margin-top:8px">${nm}</div></button>`).join('')}</div></div>
   ${tarjetaDescansoAjustes()}
@@ -1076,7 +1076,7 @@ function mejorRachaNut(){const dias=[...new Set(db.comidas.map(c=>c.fecha))].sor
 function celdaDia(f,letra,chico){const st=diaCumplido(f),esHoy=f===hoy(),fut=f>hoy(),num=+f.slice(8);
   const bg=st===2?'var(--acc2)':'transparent',bd=st===2?'var(--acc2)':st===1?'var(--gold)':esHoy?'var(--acc)':'var(--line)';
   return `<div style="text-align:center;opacity:${fut?.35:1}">${letra?`<div class="mut" style="font-size:11px;margin-bottom:5px">${letra}</div>`:''}
-   <div style="width:${chico?30:36}px;height:${chico?30:36}px;margin:0 auto;border-radius:50%;background:${bg};border:2px ${st===1?'dashed':'solid'} ${bd};display:grid;place-items:center;font-size:${chico?12:13}px;font-weight:700;color:${st===2?'#000':'var(--txt)'};${esHoy?'box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)':''}">${st===2?'✓':num}</div></div>`}
+   <div style="width:100%;max-width:${chico?30:36}px;aspect-ratio:1;margin:0 auto;border-radius:50%;background:${bg};border:2px ${st===1?'dashed':'solid'} ${bd};display:grid;place-items:center;font-size:${chico?12:13}px;font-weight:700;color:${st===2?'#000':'var(--txt)'};${esHoy?'box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)':''}">${st===2?'✓':num}</div></div>`}
 function calendarioNut(){if(!db.perfil)return '';const r=rachaNut(),hoyD=new Date();
   const lunes=new Date(hoyD);lunes.setDate(hoyD.getDate()-((hoyD.getDay()+6)%7));
   const sem=Array.from({length:7},(_,i)=>{const d=new Date(lunes);d.setDate(lunes.getDate()+i);return celdaDia(fstr(d),'LMMJVSD'[i])}).join('');
@@ -1953,7 +1953,7 @@ function guardarCopiaReceta(){const r=A.recSel;const c={id:Date.now(),n:r.n,foto
 // ===== Indicador deslizante y barra para publicar =====
 function moverIndicador(){const n=document.querySelector('.tabs'),ind=n&&n.querySelector('.tabind');if(!ind)return;const b=n.querySelector('button.on:not(.centro)');
   if(!b){ind.style.opacity=0;return}const r=b.getBoundingClientRect(),rn=n.getBoundingClientRect();const prim=!ind.style.width;if(prim)ind.style.transition='none';
-  ind.style.opacity=1;ind.style.width=r.width+'px';ind.style.transform=`translateX(${r.left-rn.left-1}px)`;if(prim){void ind.offsetWidth;ind.style.transition=''}}
+  const z=parseFloat(document.documentElement.style.zoom)||1;ind.style.opacity=1;ind.style.width=(r.width/z)+'px';ind.style.transform=`translateX(${(r.left-rn.left)/z-1}px)`;if(prim){void ind.offsetWidth;ind.style.transition=''}}
 function pintarFab(){let f=document.getElementById('fabPub');const ver=S.view==='social'&&!!localStorage.getItem('fbAuth');
   if(!ver){if(f)f.remove();return}if(f)return;f=document.createElement('button');f.id='fabPub';f.onclick=()=>nuevaPub();
   f.innerHTML=`<span class="txt grow" style="text-align:left">✍️ Escribir nueva publicación</span><span class="mas">＋</span>`;document.body.appendChild(f)}
@@ -2786,6 +2786,12 @@ function borrarMsg(tipo,id){const a=fbAuth();if(!a)return;
     try{if(tipo==='chat'){const cid=chatId(a.uid,S.chatU);await fsReq('DELETE',`/chats/${cid}/m/${id}`);const C=MSG.conv[cid];if(C&&C.msgs)C.msgs=C.msgs.filter(m=>m.id!==id)}
       else{const gid=S.grupo;await fsReq('DELETE',`/grupos/${gid}/m/${id}`);const D=GR.det[gid];if(D&&D.msgs)D.msgs=D.msgs.filter(m=>m.id!==id)}
       aviso('Mensaje borrado');render()}catch(e){aviso('⚠️ No se pudo borrar: '+(e.message||''))}})}
+
+// ---- Tamaño de texto (accesibilidad) ----
+function tarjetaTexto(){const g=localStorage.getItem('textoGrande')==='1';
+  return `<div class="card"><div class="row"><div class="grow"><h2>🔠 Tamaño de texto</h2><div class="mut">Agranda letras y botones en toda la app</div></div></div>
+   <div class="chips" style="margin-top:10px">${[['0','Normal'],['1','Grande']].map(([k,t])=>`<button class="${(g?'1':'0')===k?'on':''}" onclick="ponerTexto('${k}')">${t}</button>`).join('')}</div></div>`}
+function ponerTexto(k){if(k==='1')localStorage.setItem('textoGrande','1');else localStorage.removeItem('textoGrande');document.documentElement.style.zoom=k==='1'?'1.12':'';render();try{moverIndicador()}catch(e){}}
 </script>
 </body>
 </html>
