@@ -1962,7 +1962,7 @@ window.addEventListener('resize',moverIndicador);
 let _ultY=0;window.addEventListener('scroll',()=>{const y=window.scrollY,f=document.getElementById('fabPub');if(f){if(y>_ultY+6&&y>60)f.classList.add('mini');else if(y<_ultY-6||y<60)f.classList.remove('mini')}_ultY=y},{passive:true});
 document.addEventListener('scroll',e=>{const sh=e.target;if(!(sh.classList&&sh.classList.contains('sheet')))return;sh.classList.toggle('scrolled',sh.scrollTop>40&&!!sh.querySelector('.rcrear'))},true);
 function menuOrden(btn){const v=document.getElementById('popOrd');if(v){v.remove();return}const r=btn.getBoundingClientRect(),sh=btn.closest('.sheet'),rs=sh.getBoundingClientRect();const d=document.createElement('div');d.id='popOrd';d.className='popmenu';
-  d.style.left=(r.left-rs.left)+'px';d.style.top=(r.bottom-rs.top+sh.scrollTop+6)+'px';
+  const z=parseFloat(document.documentElement.style.zoom)||1;d.style.left=((r.left-rs.left)/z)+'px';d.style.top=((r.bottom-rs.top)/z+sh.scrollTop+6)+'px';
   d.innerHTML=[['fit','⇅ Mejor opción para ti'],['prot','💪 Más proteína'],['kcal','🪶 Menos calorías'],['rapidas','⏱ Más rápidas']].map(([k,t])=>`<button class="mitem" style="font-size:14px;padding:10px" onclick="A.rorden='${k}';pintarAli()">${A.rorden===k?'✓ ':'&nbsp;&nbsp;&nbsp;'}${t}</button>`).join('');
   sh.style.position='relative';sh.appendChild(d)}
 
