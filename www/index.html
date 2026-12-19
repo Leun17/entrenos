@@ -339,13 +339,13 @@ function vInicio(){
 `;
   const primPlan=!db.planElegido&&!db.registros.length;
   o+=(primPlan?tarjetaPlanes(true):'')+tarjetaResumenGym(semana,dias.size)+tarjetaEstancadoHome()+tarjetaMapaMini()+`<div class="card rut" onclick="go('progreso')"><div class="em" style="background:linear-gradient(135deg,#5b8cff33,#46e3b722)">📈</div><div class="grow"><h2>Progreso</h2><div class="mut">Gráficas, récords y peso</div></div><span class="mut" style="font-size:22px">›</span></div>`;
-  db.rutinas.forEach(r=>{
+  if(!primPlan)db.rutinas.forEach(r=>{
     const n=r.ejercicios.filter(hechoHoy).length;
     o+=`<div class="card rut" onclick="go('rutina',{rut:${r.id},edit:false})">${imgRutina(r)}
     <div class="grow"><h2>${esc(r.nombre)}</h2><div class="mut">${r.ejercicios.length} ejercicios${n?` · <span style="color:var(--acc2)">${n} hechos hoy</span>`:''}</div></div><span class="mut" style="font-size:22px">›</span></div>`;
   });
   const cMin=db.cardio.filter(c=>(Date.now()-new Date(c.fecha))/864e5<7).reduce((a,c)=>a+c.min,0),cHoy=db.cardio.some(c=>c.fecha===hoy());
-  o+=`<div class="card rut" onclick="go('cardio')"><div class="em" style="background:linear-gradient(135deg,#ff5c7a33,#ffc54222)">🏃</div>
+  if(!primPlan)o+=`<div class="card rut" onclick="go('cardio')"><div class="em" style="background:linear-gradient(135deg,#ff5c7a33,#ffc54222)">🏃</div>
     <div class="grow"><h2>Cardio</h2><div class="mut">${cMin} min esta semana${cHoy?' · <span style="color:var(--acc2)">hecho hoy</span>':''}</div></div><span class="mut" style="font-size:22px">›</span></div>`;
   o+=`<div class="row" style="gap:8px"><button class="btn ghost" onclick="nuevaRutina()">＋ Nueva rutina</button><button class="btn ghost" onclick="modal(tarjetaPlanes(false).replace('class=&quot;card&quot;',''))">📋 Plantillas</button></div>`;
   return o;
@@ -1427,7 +1427,7 @@ function cuerpoSVG(est,lado,w,modo){const mx=Math.max(1,...MUSC.map(m=>est[m].se
 function sugerenciaRutina(est){let best=null;for(const r of db.rutinas){const ms={};r.ejercicios.forEach(e=>Object.entries(musculosDe(e)).forEach(([m,w])=>{if(w>=.5)ms[m]=1}));const ks=Object.keys(ms);if(!ks.length)continue;
     const p=Math.round(ks.reduce((a,m)=>a+(est[m].pct??100),0)/ks.length),min=Math.min(...ks.map(m=>est[m].pct??100));if(!best||p+min*.3>best.p+best.min*.3)best={r,p,min,ks}}return best}
 // Inicio: resumen de 1 renglón del gym de hoy
-function tarjetaEntrenoHoy(){try{if(db.sesion)return '';if(!db.rutinas.length)return `<div class="card" role="button" style="cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 16px;color:var(--txt)" onclick="go('inicio')"><span style="font-size:24px">🏋️</span><div class="grow"><b>Elige tu plan de gym</b><div class="mut" style="font-size:13px">Te armo las rutinas en un toque</div></div><span class="mut" style="font-size:22px">›</span></div>`;const rs=db.registros.filter(r=>r.fecha===hoy());
+function tarjetaEntrenoHoy(){try{if(db.sesion)return '';if(!db.rutinas.length||(!db.planElegido&&!db.registros.length))return `<div class="card" role="button" style="cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 16px;color:var(--txt)" onclick="go('inicio')"><span style="font-size:24px">🏋️</span><div class="grow"><b>Elige tu plan de gym</b><div class="mut" style="font-size:13px">Te armo las rutinas en un toque</div></div><span class="mut" style="font-size:22px">›</span></div>`;const rs=db.registros.filter(r=>r.fecha===hoy());
   if(rs.length)return `<div class="card" style="display:flex;gap:12px;align-items:center;padding:12px 16px;cursor:pointer" onclick="go('inicio')"><span style="font-size:24px">✅</span><div class="grow"><b>Hoy ya entrenaste</b><div class="mut" style="font-size:13px">${rs.length} series · ${new Set(rs.map(r=>r.ej)).size} ejercicios</div></div><span class="mut" style="font-size:22px">›</span></div>`;
   const s=db.registros.length?sugerenciaRutina(estadoMusculos()):null,r=s?s.r:db.rutinas[0];
   return `<div class="card" style="display:flex;gap:12px;align-items:center;padding:12px 16px"><span style="font-size:24px">🏋️</span><div class="grow" style="min-width:0;cursor:pointer" onclick="go('rutina',{rut:${r.id},edit:false})"><div class="mut" style="font-size:12px">${s?'Hoy te conviene':'Tu rutina'}</div><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.emoji||'')} ${esc(r.nombre)}</b></div><button class="pill" style="background:var(--acc);color:#fff;flex:none" onclick="go('rutina',{rut:${r.id},edit:false});empezarEntreno(${r.id})">▶ Empezar</button></div>`}catch(e){return ''}}
@@ -1974,7 +1974,7 @@ function tarjetaPlanes(prim){const sug=planSugerido();
   return `<div class="card" style="${prim?'border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 18%,var(--card)),var(--card))':''}"><h2>${prim?'👋 Elige tu plan para empezar':'📋 Plantillas de rutinas'}</h2>
    <div class="mut" style="font-size:13px;margin:4px 0 10px">${prim?'Te armo las rutinas con sus ejercicios. Después puedes cambiar lo que quieras.':'Agrega un plan completo y edítalo a tu gusto.'}</div>
    ${PLANES.map(([id,t,d,e])=>`<div class="alirow" onclick="verPlan('${id}')"><span class="ico">${e}</span><div class="grow"><b>${t}</b>${id===sug?' <span class="fit" style="color:var(--acc2);background:color-mix(in srgb,var(--acc2) 15%,transparent)">Recomendado</span>':''}<div class="mut" style="font-size:12px">${d}</div></div><span class="mut">›</span></div>`).join('')}
-   ${prim?`<button style="background:none;color:var(--mut);font-size:13px;width:100%;margin-top:8px" onclick="db.planElegido=true;save();render()">Prefiero armar mis rutinas yo</button>`:''}</div>`}
+   ${prim?`<button style="background:none;color:var(--mut);font-size:13px;width:100%;margin-top:8px" onclick="if(!db.registros.length)db.rutinas=[];db.planElegido=true;save();render()">Prefiero armar mis rutinas yo</button>`:''}</div>`}
 function verPlan(id){const pl=PLANES.find(x=>x[0]===id);
   modal(`<h2>${pl[3]} ${pl[1]}</h2><div class="mut" style="font-size:13px;margin:4px 0 12px">${pl[2]}</div>
    ${pl[4].map(k=>{const r=RUT_T[k];return `<div class="card" style="margin:0 0 10px;padding:12px 14px"><b>${r[1]} ${r[0]}</b>${r[2].map(e=>`<div class="mut" style="font-size:13px;margin-top:5px">• ${esc(e)}</div>`).join('')}</div>`}).join('')}
