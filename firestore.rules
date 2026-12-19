@@ -108,6 +108,51 @@ service cloud.firestore {
       }
     }
 
+    // Grupos de entreno: el código del grupo es su id. Solo los miembros leen; al unirte solo te agregas a ti.
+    function miembros(gid) { return get(/databases/$(database)/documents/grupos/$(gid)).data.miembros; }
+    match /grupos/{gid} {
+      allow get: if logueado() && request.auth.uid in resource.data.miembros;
+      allow list: if logueado() && request.auth.uid in resource.data.miembros;
+      allow create: if logueado() && gid.matches('^[A-Z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(['n','dueno','miembros','t'])
+        && request.resource.data.dueno == request.auth.uid
+        && request.resource.data.miembros == [request.auth.uid]
+        && texto(request.resource.data.n, 30) && request.resource.data.n.size() >= 2
+        && request.resource.data.t == request.time;
+      allow update: if logueado() && (
+        // unirse: agregarse solo a sí mismo
+        (cambia(['miembros']) && !(request.auth.uid in resource.data.miembros)
+          && request.resource.data.miembros.hasAll(resource.data.miembros)
+          && request.resource.data.miembros.size() == resource.data.miembros.size() + 1
+          && request.auth.uid in request.resource.data.miembros
+          && request.resource.data.miembros.size() <= 30) ||
+        // salir: quitarse solo a sí mismo
+        (cambia(['miembros']) && request.auth.uid in resource.data.miembros
+          && resource.data.miembros.hasAll(request.resource.data.miembros)
+          && request.resource.data.miembros.size() == resource.data.miembros.size() - 1
+          && !(request.auth.uid in request.resource.data.miembros)) ||
+        // último mensaje (vista previa)
+        (cambia(['u','de','t']) && request.auth.uid in resource.data.miembros
+          && request.resource.data.de == request.auth.uid && texto(request.resource.data.u, 100)
+          && request.resource.data.t == request.time) ||
+        // el creador puede renombrar o sacar a alguien
+        (request.auth.uid == resource.data.dueno && cambia(['n','miembros'])
+          && texto(request.resource.data.n, 30) && request.resource.data.n.size() >= 2
+          && resource.data.miembros.hasAll(request.resource.data.miembros)
+          && request.auth.uid in request.resource.data.miembros)
+      );
+      allow delete: if logueado() && request.auth.uid == resource.data.dueno;
+      match /m/{mid} {
+        allow read: if logueado() && request.auth.uid in miembros(gid);
+        allow create: if logueado() && request.auth.uid in miembros(gid)
+          && request.resource.data.keys().hasOnly(['de','x','t'])
+          && request.resource.data.de == request.auth.uid
+          && texto(request.resource.data.x, 500) && request.resource.data.x.size() >= 1
+          && request.resource.data.t == request.time;
+        allow delete: if logueado() && resource.data.de == request.auth.uid;
+      }
+    }
+
     // Buzón de retos: "fulano te agregó"
     match /retos/{uid}/de/{otro} {
       allow read, delete: if soy(uid);
