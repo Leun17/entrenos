@@ -10,6 +10,13 @@ service cloud.firestore {
     function texto(t, max) { return t is string && t.size() <= max; }
     function cambia(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
 
+    // Números de "Atleta #n" para quien compite sin cuenta: se crean una sola vez y nunca se reutilizan
+    match /nums/{n} {
+      allow get: if logueado();
+      allow create: if logueado() && n.matches('^[1-9][0-9]{3,6}$')
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+    }
+
     // Perfil público
     match /usuarios/{uid} {
       allow read: if logueado();
