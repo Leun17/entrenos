@@ -947,7 +947,7 @@ function limpiarDB(d){
   return o;
 }
 // ===== Agua y creatina =====
-const metaAgua=()=>Math.max(8,Math.round(((db.perfil&&db.perfil.peso)||70)*35/250));
+const metaAgua=(f=hoy())=>{/* EFSA 2010: ingesta adecuada de agua 2.0 L mujeres, 2.5 L hombres (vasos de 250 ml); +0.5 L estimado los días que entrenas */const base=db.perfil&&db.perfil.sexo==='Mujer'?8:10;const ent=db.registros.some(r=>r.fecha===f)||(db.cardio||[]).some(c=>c.fecha===f);return base+(ent?2:0)};
 function rachaCrea(){let n=0;const d=new Date();if(!db.crea[hoy()])d.setDate(d.getDate()-1);
   for(;;){const f=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!db.crea[f])break;n++;d.setDate(d.getDate()-1)}return n}
 function vasoSVG(lleno,i){return `<svg viewBox="0 0 40 52" class="vaso ${lleno?'ll':''}" onclick="aguaSet(${lleno?i:i+1})">
@@ -976,7 +976,7 @@ function tarjetaAgua(){const a=db.agua[hoy()]||0,m=metaAgua(),c=!!db.crea[hoy()]
     <rect x="26" y="2" width="38" height="7" rx="3" fill="var(--water)" opacity=".9"/>
     <text id="agPct" x="45" y="72" text-anchor="middle" style="fill:var(--txt);font-size:17px;font-weight:800">${Math.round(pct*100)}%</text></svg>
    <div class="grow"><h2>💧 Agua</h2><div style="font-size:28px;font-weight:800;margin-top:4px"><span id="agL">${L}</span> <span class="mut" style="font-size:15px;font-weight:600">/ ${m*0.25} L</span></div>
-    <div class="mut" id="agCnt">${a} de ${m} vasos${a>=m?' · <b style="color:var(--acc2)">¡Meta cumplida! 🎉</b>':''}</div></div></div>
+    <div class="mut" id="agCnt">${a} de ${m} vasos${a>=m?' · <b style="color:var(--acc2)">¡Meta cumplida! 🎉</b>':''}</div>${m>(db.perfil&&db.perfil.sexo==='Mujer'?8:10)?'<div class="mut" style="font-size:11px;margin-top:2px">🏋️ +2 vasos porque hoy entrenaste</div>':''}</div></div>
   <div id="agVasos" style="display:flex;gap:4px;margin:14px 0 12px;align-items:center">${vasosHTML(a,m)}</div>
   <div class="row"><button class="btn ghost" style="padding:10px;flex:0 0 76px" onclick="aguaSet((db.agua[hoy()]||0)-1)">−</button><button class="btn" style="padding:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--water) 75%,#000),var(--water));box-shadow:0 8px 20px color-mix(in srgb,var(--water) 30%,transparent)" onclick="aguaSet((db.agua[hoy()]||0)+1)">＋ Vaso de 250 ml</button></div>
   ${db.creaOn?`<div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><div class="grow"><h2>💊 Creatina</h2><div class="mut">${c?'Tomada hoy ✓':'Pendiente hoy (3–5 g)'}${r>1?` · 🔥 ${r} días seguidos`:''}</div></div>
@@ -1181,8 +1181,8 @@ const LOGROS=(()=>{const L=[];const add=(id,e,t,d,f)=>L.push({id,e,t,d,f});
   [[100,'🦵','Sentadilla de 100 kg'],[140,'🐘','Sentadilla de 140 kg']].forEach(([n,e,t])=>add('sent'+n,e,t,`${n} kg en sentadilla`,()=>maxEj(/sentadilla/)>=n));
   add('pm140','🏗️','Peso muerto de 140 kg','140 kg en peso muerto',()=>maxEj(/peso muerto/)>=140);
   [[7,'🥗','Semana perfecta'],[30,'🍽️','Mes de nutrición'],[100,'💯','100 días de nutrición']].forEach(([n,e,t])=>add('rn'+n,e,t,`${n} días seguidos cumpliendo tu meta de comida`,()=>mejorRachaNut()>=n));
-  add('agua1','💧','Bien hidratado','Cumpliste tu meta de agua',()=>Object.values(db.agua).some(v=>v>=metaAgua()));
-  add('agua30','🌊','Mes hidratado','30 días cumpliendo tu meta de agua',()=>Object.values(db.agua).filter(v=>v>=metaAgua()).length>=30);
+  add('agua1','💧','Bien hidratado','Cumpliste tu meta de agua',()=>Object.entries(db.agua).some(([f,v])=>v>=metaAgua(f)));
+  add('agua30','🌊','Mes hidratado','30 días cumpliendo tu meta de agua',()=>Object.entries(db.agua).filter(([f,v])=>v>=metaAgua(f)).length>=30);
   add('crea30','💊','Constancia en creatina','30 días tomando creatina',()=>Object.keys(db.crea).length>=30);
   add('cardio10','🏃','10 sesiones de cardio','Hiciste 10 sesiones de cardio',()=>db.cardio.length>=10);
   add('km42','🏅','Maratón acumulado','42 km de cardio en total',()=>db.cardio.reduce((a,c)=>a+(+c.km||0),0)>=42);
@@ -1607,7 +1607,7 @@ let _gr={k:null,v:null};function gastoRealC(){const k=db.comidas.length+':'+db.p
 // ---- resumen semanal ----
 function resumenSemanal(extra){const sw=semanaDe(hoy()),rs=db.registros.filter(r=>semanaDe(r.fecha)===sw),dias=new Set(rs.map(r=>r.fecha)).size,meta=metaDias(),prs=rs.filter(r=>r.pr).length;
   const fs=[];const d=new Date(sw+'T12:00');for(let i=0;i<7;i++){const x=new Date(d);x.setDate(d.getDate()+i);const f=fstr(x);if(f<=hoy())fs.push(f)}
-  const nut=fs.filter(f=>diaCumplido(f)===2).length,agua=fs.filter(f=>(db.agua[f]||0)>=metaAgua()).length;const L=[];
+  const nut=fs.filter(f=>diaCumplido(f)===2).length,agua=fs.filter(f=>(db.agua[f]||0)>=metaAgua(f)).length;const L=[];
   L.push(dias>=meta?`✅ Cumpliste tus ${meta} días de gym (${dias})`:`🏋️ Llevas ${dias} de ${meta} días de gym`);if(prs)L.push(`🏆 ${prs} récord${prs>1?'s':''} esta semana`);
   if(db.perfil)L.push(`🥗 ${nut} de ${fs.length} día${fs.length==1?"":"s"} en tu meta de comida`);L.push(`💧 ${agua} de ${fs.length} día${fs.length==1?"":"s"} con tu meta de agua`);
   const est=estancadosGlobal();if(est.length)L.push(`📉 Estancado en: ${est.slice(0,3).join(', ')}${est.length>=3?' · considera una semana de descarga':''}`);
