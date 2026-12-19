@@ -671,9 +671,9 @@ function vCardio(){
 function addCardio(){if(!(+C.min>0&&+C.min<1440)||(C.km&&!(+C.km>=0&&+C.km<500))){alert('Revisa los minutos y la distancia');return}db.cardio.push({act:C.act,min:+C.min,km:C.km?+C.km:0,int:C.int,fecha:hoy()});C.km='';save();vib(30);SFX.ok();render()}
 // ===== Nutrición =====
 const ACT=[['Sedentaria','Oficina, escuela, casi todo el día sentado',1.2],['Ligera','Trabajo de pie o caminas bastante',1.3],['Activa','Trabajo físico (cargar, construcción, repartir)',1.45]];
-const OBJ={mant:{n:'Mantener peso',d:'Comer lo que gastas',f:0,pr:1.8,e:'⚖️'},def:{n:'Déficit (bajar peso)',d:'−20 %, bajar ~0.5–0.8 kg por semana',f:-.20,pr:2.0,e:'📉'},
+const OBJ={mant:{n:'Mantener peso',d:'Comer lo que gastas',f:0,pr:1.8,e:'⚖️'},def:{n:'Déficit (bajar peso)',d:'−20 %, bajar ~0.5–1 % de tu peso por semana',f:-.20,pr:2.0,e:'📉'},
   defi:{n:'Definición',d:'−15 %, bajar grasa cuidando el músculo',f:-.15,pr:2.2,e:'🔪'},reco:{n:'Recomposición',d:'−5 %, ganar músculo y perder grasa lento',f:-.05,pr:2.2,e:'🔄'},
-  vol:{n:'Volumen',d:'+10 %, ganar músculo (~0.25–0.5 kg/sem)',f:.10,pr:1.8,e:'📈'}};
+  vol:{n:'Volumen',d:'+10 %, ganar músculo (~0.25–0.5 % de tu peso por semana)',f:.10,pr:1.8,e:'📈'}};
 const COMIDAS=[['Desayuno','🍳'],['Comida','🍽️'],['Cena','🌙'],['Snacks','🍎']];
 const ALI=(typeof ALIMENTOS!=='undefined'?ALIMENTOS:[]).map((a,i)=>({n:a[0],kcal:a[1],p:a[2],c:a[3],g:a[4],por:a[5],pg:a[6],az:a[7]??null,k:norm(a[0]).replace(/'/g,'')+(/mcdonald/i.test(a[0])?' mcdonalds mc donalds':/domino/i.test(a[0])?' dominos':/pizza hut/i.test(a[0])?' pizzahut':/little caesars/i.test(a[0])?' little cesars caesars':''),i:i+1000}));
 const ALI_MIOS=()=>db.misAli.map(a=>({...a,k:norm(a.n+' '+(a.marca||'')),i:0}));
@@ -1662,7 +1662,7 @@ function editarReparto(){const r=reparto();modal(`<h2>🍽️ Reparto por comida
   <button class="btn ghost" style="margin-top:8px" onclick="delete db.reparto;save();cerrar();render()">Restablecer 25/35/30/10</button>`)}
 // ---- 12 · Meta con fecha ----
 function metaPeso(){const m=db.metaPeso,pf=db.perfil;if(!m||!pf)return null;const sem=Math.max(.1,(new Date(m.fecha)-new Date(hoy()))/(7*864e5)),dif=m.kg-pf.peso,porSem=dif/sem,pct=Math.abs(porSem)/pf.peso*100;
-  const nivel=dif<0?(pct>1?'muy agresivo':pct>.5?'retador':'realista'):(pct>.5?'muy agresivo':pct>.25?'retador':'realista');return {...m,sem,dif,porSem,nivel}}
+  /* Helms 2014: bajar 0.5–1 % del peso por semana; Iraki 2019: subir ~0.25–0.5 % por semana */const nivel=dif<0?(pct>1.5?'muy agresivo':pct>1?'retador':'realista'):(pct>.75?'muy agresivo':pct>.5?'retador':'realista');return {...m,sem,dif,porSem,nivel}}
 function tarjetaMetaPeso(){const m=metaPeso(),pf=db.perfil;if(!pf)return '';
   if(!m&&!S.editMeta)return `<div class="card" role="button" style="cursor:pointer;display:flex;gap:12px;align-items:center;padding:14px 16px;color:var(--txt)" onclick="S.editMeta=true;render()"><span style="font-size:22px">🎯</span><div class="grow"><b>Ponerme una meta de peso</b><div class="mut" style="font-size:13px">Te digo si tu fecha es realista</div></div><span class="mut" style="font-size:22px">›</span></div>`;
   if(!m||S.editMeta)return `<div class="card"><h2>🎯 Meta de peso con fecha</h2><div class="row" style="gap:8px;margin-top:10px"><div style="flex:1"><div class="mut" style="font-size:12px;margin-bottom:4px">Peso meta (kg)</div><input id="mpKg" type="number" inputmode="decimal" step="0.1" value="${m?m.kg:''}" placeholder="${pf.peso}"></div><div style="flex:1"><div class="mut" style="font-size:12px;margin-bottom:4px">Para el</div><input id="mpF" type="date" value="${m?m.fecha:''}" min="${hoy()}"></div></div>
@@ -2227,14 +2227,14 @@ function vOnb(){const o=onbD(),p=onbPaso(),d=o.d,N=ONB_PASOS().length,prog=o.i/(
      <div class="card"><b>¿Alergias o intolerancias?</b><div class="chips" style="margin-top:8px">${ALERGIAS.map(([k,t])=>chip('alergias',k,t)).join('')}</div></div>
      <div class="card"><b>¿Algo que no te guste?</b><div class="chips" style="margin-top:8px">${NO_GUSTA.map(([k,t])=>chip('noGusta',k,t)).join('')}</div></div>`+pie()}
   else if(p.t==='meta'){const pf=onbPerfil();if(d.obj==='mant'){d.metaKg=null}else if(d.metaKg==null)d.metaKg=Math.round((d.peso+(d.obj==='vol'?5:d.obj==='reco'?0:-5))*2)/2;
-    const rit=d.obj==='vol'?{lento:.15,rec:.3,rapido:.5}:{lento:.3,rec:.6,rapido:.9};
+    const rit=ritmoSemana(d.obj,d.peso);
     h=`<div style="text-align:center;font-size:44px">🎯</div>`+tit+(d.obj!=='mant'?`<div class="onb-ops"><button class="onb-op" onclick="onbAbrirRueda('metaKg','Peso objetivo',30,250,0.5,'kg')"><span class="e">🎯</span><b class="grow" style="text-align:left">Peso objetivo</b><span style="color:var(--acc);font-weight:700">${d.metaKg} kg ›</span></button></div>
      <b style="display:block;margin:14px 0 8px">Velocidad</b>${opc('vel',[['rec','✅','Recomendada',`~${rit.rec} kg por semana`,'Ritmo sostenible que cuida tu músculo'],['rapido','⚡','Rápida',`~${rit.rapido} kg por semana`,'Más exigente; mayor riesgo de perder músculo y de rebote'],['lento','🐢','Lenta',`~${rit.lento} kg por semana`,'Muy fácil de sostener']],false)}`:`<div class="card mut">Tu meta es mantener tu peso: calcularemos tus calorías de mantenimiento.</div>`)+pie('Continuar',onbListo(p))}
   else if(p.t==='creando'){const pasos=['Analizando tus metas','Calculando tus calorías','Aplicando tus preferencias'],k=S.onbK||0;
     h=`<div style="min-height:70vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center"><div class="onb-pulso">${['🎯','🔥','🥗','✅'][Math.min(k,3)]}</div><h2 style="margin:22px 0 14px">Creando el mejor plan para ti…</h2>${pasos.map((t,i)=>`<div class="row" style="gap:10px;margin:6px 0;opacity:${i<=k?1:.4}"><span style="width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;${i<k?'background:var(--acc2);color:#04130c':'border:2px solid var(--line)'}">${i<k?'✓':''}</span>${t}</div>`).join('')}</div>`;
     clearTimeout(window._onbC);window._onbC=setTimeout(()=>{if(S.view!=='onb')return;if((S.onbK||0)<3){S.onbK=(S.onbK||0)+1;render()}else{S.onbK=0;onbIr(o.i+1)}},900);return cab+h}
   else if(p.t==='resultado'){const pf=onbPerfil(),m=metas(pf);const bmr=Math.round(10*pf.peso+6.25*pf.altura-5*pf.edad+(pf.sexo==='Hombre'?5:-161));
-    let proy='';if(d.metaKg&&d.obj!=='mant'){const r=(d.obj==='vol'?{lento:.15,rec:.3,rapido:.5}:{lento:.3,rec:.6,rapido:.9})[d.vel||'rec'],sem=Math.max(1,Math.ceil(Math.abs(d.metaKg-d.peso)/r)),fin=new Date(Date.now()+sem*7*864e5);
+    let proy='';if(d.metaKg&&d.obj!=='mant'){const r=ritmoSemana(d.obj,d.peso)[d.vel||'rec'],sem=Math.max(1,Math.ceil(Math.abs(d.metaKg-d.peso)/r)),fin=new Date(Date.now()+sem*7*864e5);
       proy=`<div class="card"><b>📈 Así será tu progreso</b><div class="mut" style="font-size:12px">Llegarías a <b style="color:var(--txt)">${d.metaKg} kg</b> alrededor del <b style="color:var(--txt)">${fin.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})}</b> (~${sem} semanas)</div>${grafProyeccion(d.peso,d.metaKg,sem)}<div class="mut" style="font-size:10px">Es una estimación: el progreso real varía semana a semana.</div></div>`}
     const alerta=(d.salud||[]).some(x=>['diabetes','embarazo','renal','tca'].includes(x))?`<div class="card" style="border-color:var(--gold)"><b>🩺 Importante</b><div class="mut" style="font-size:13px;margin-top:4px">Por la condición que indicaste, revisa estas metas con tu médico o nutriólogo antes de hacer cambios grandes en tu alimentación.</div></div>`:'';
     h=`<div style="text-align:center;font-size:52px;animation:pop .5s both">✅</div><h1 class="onb-t">¡Listo! Estas son tus calorías al día</h1>
@@ -2250,7 +2250,7 @@ function vOnb(){const o=onbD(),p=onbPaso(),d=o.d,N=ONB_PASOS().length,prog=o.i/(
   return cab+h+'<div style="height:110px"></div>'}
 function onbRecordatorios(si){if(si){db.recordatorios={...(db.recordatorios||{}),gym:{...recCfg().gym,on:true},comida:{...recCfg().comida,on:true}};save();reprogramar()}onbIr(onbD().i+1)}
 function onbTerminar(){const d=onbD().d;db.perfil=onbPerfil();db.prefs={dieta:d.dieta||'omni',alergias:d.alergias||[],noGusta:d.noGusta||[]};db.prefsHecho=true;
-  if(d.metaKg&&d.obj!=='mant'){const r=(d.obj==='vol'?{lento:.15,rec:.3,rapido:.5}:{lento:.3,rec:.6,rapido:.9})[d.vel||'rec'],sem=Math.max(1,Math.ceil(Math.abs(d.metaKg-d.peso)/r));db.metaPeso={kg:d.metaKg,fecha:fstr(new Date(Date.now()+sem*7*864e5)),desde:d.peso,inicio:hoy()}}
+  if(d.metaKg&&d.obj!=='mant'){const r=ritmoSemana(d.obj,d.peso)[d.vel||'rec'],sem=Math.max(1,Math.ceil(Math.abs(d.metaKg-d.peso)/r));db.metaPeso={kg:d.metaKg,fecha:fstr(new Date(Date.now()+sem*7*864e5)),desde:d.peso,inicio:hoy()}}
   db.metaEntreno=['hip','fuerza','res'].includes(d.metaGym)?d.metaGym:'hip';db.onb={como:d.como,habitos:d.habitos,obst:d.obst,motiv:d.motiv,intentos:d.intentos,sueno:d.sueno,registro:d.registro,salud:d.salud,extra:d.extra,fuerza:d.fuerza,estilo:d.estilo,fecha:hoy()};
   db.onbHecho=true;if(!db.pesos.some(x=>x.fecha===hoy()))db.pesos.push({fecha:hoy(),kg:d.peso});save()}
 function grafCurvas(){return `<svg viewBox="0 0 300 130" style="width:100%"><text x="4" y="12" font-size="10" fill="var(--mut)">Tu progreso</text>
@@ -2656,6 +2656,10 @@ function pintarBadgeSocial(){const i=document.querySelector('.tabs button[data-t
 const _render4=render;render=function(){_render4();pintarBadgeSocial()};
 let _ultChats=0;function revisarMensajes(){if(!fbAuth()||!navigator.onLine||Date.now()-_ultChats<60000)return;_ultChats=Date.now();cargarChats(true).then(pintarBadgeSocial).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')revisarMensajes()});setTimeout(revisarMensajes,4000);setInterval(()=>{if(!document.hidden)revisarMensajes()},180000);
+
+// Ritmo semanal en kg según el peso: bajar 0.5 / 0.75 / 1 % (Helms 2014), subir 0.2 / 0.35 / 0.5 % (Iraki 2019)
+function ritmoSemana(obj,peso){const p=+peso||70,r=x=>Math.max(.05,Math.round(p*x/100/.05)*.05),f=x=>+r(x).toFixed(2);
+  return obj==='vol'?{lento:f(.2),rec:f(.35),rapido:f(.5)}:{lento:f(.5),rec:f(.75),rapido:f(1)}}
 </script>
 </body>
 </html>
