@@ -1677,7 +1677,7 @@ function graficaPeso(){const ps=db.pesos.slice(-30);if(ps.length<2)return '';con
   const X=i=>10+i*(W-20)/(ps.length-1),Y=v=>10+(1-(v-mn)/(mx-mn))*(H-30);let t=ps[0].kg;const tr=ps.map(p=>t=t*.75+p.kg*.25);
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="margin-top:10px">${m?`<line x1="10" x2="${W-10}" y1="${Y(m.kg)}" y2="${Y(m.kg)}" stroke="var(--acc2)" stroke-dasharray="4 4"/><text x="${W-10}" y="${Y(m.kg)-4}" text-anchor="end" style="font-size:10px;fill:var(--acc2)">meta ${m.kg}</text>`:''}
    ${ps.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.kg)}" r="2.5" fill="var(--mut)" opacity=".6"/>`).join('')}<path d="${curva(tr.map((v,i)=>[X(i),Y(v)]))}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/>
-   <text x="10" y="${H-4}" style="font-size:10px">${fmtF(ps[0].fecha)}</text><text x="${W-10}" y="${H-4}" text-anchor="end" style="font-size:10px">${fmtF(ps[ps.length-1].fecha)}</text></svg><div class="mut" style="font-size:11px;text-align:center">Puntos: pesajes · Línea: tendencia (sin altibajos de agua)</div>`}
+   <text x="10" y="${H-4}" style="font-size:10px">${fmtF(ps[0].fecha)}</text><text x="${W-10}" y="${H-4}" text-anchor="end" style="font-size:10px">${fmtF(ps[ps.length-1].fecha)}</text></svg><div class="mut" style="font-size:11px;text-align:center">Puntos: pesajes · Línea: tendencia (sin altibajos de agua)</div>${lecturaTendencia(ps,tr)}`}
 // ---- 20 / 21 · Coach: guardar rutina y voz ----
 function extraerRutina(t){const m=String(t).match(/```rutina\s*([\s\S]*?)```/);if(!m)return null;try{const o=JSON.parse(m[1]);const rs=(Array.isArray(o)?o:[o]).filter(r=>r&&r.nombre&&Array.isArray(r.ejercicios)).slice(0,7).map(r=>({nombre:String(r.nombre).slice(0,50),ejercicios:r.ejercicios.map(x=>String(x).slice(0,80)).filter(Boolean).slice(0,15)}));return rs.length?rs:null}catch{return null}}
 function guardarRutinaCoach(i){const rs=extraerRutina(chat[i].content);if(!rs)return;let id=Date.now();rs.forEach(r=>db.rutinas.push({id:id++,nombre:r.nombre,emoji:'🔥',ejercicios:r.ejercicios}));chat[i].guardada=true;localStorage.setItem('chat',JSON.stringify(chat));save();SFX.record();aviso('✓ '+rs.length+' rutina'+(rs.length>1?'s':'')+' guardada'+(rs.length>1?'s':''));render()}
@@ -2769,6 +2769,16 @@ const _pendSoc1=pendientesSocial;pendientesSocial=function(){return _pendSoc1()+
 const _render5=render;render=function(){_render5();if(S.view!=='grupo')clearTimeout(GR.poll)};
 let _ultGrRev=0;function revisarGrupos(){if(!fbAuth()||!navigator.onLine||Date.now()-_ultGrRev<60000)return;_ultGrRev=Date.now();cargarGrupos(true)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')revisarGrupos()});setTimeout(revisarGrupos,5000);setInterval(()=>{if(!document.hidden)revisarGrupos()},180000);
+
+// ---- Lectura de la tendencia de peso: ritmo semanal, si va acorde al objetivo y promedio comido ----
+function lecturaTendencia(ps,tr){try{if(ps.length<3)return '';const d0=new Date(ps[0].fecha+'T12:00'),d1=new Date(ps[ps.length-1].fecha+'T12:00'),dias=(d1-d0)/864e5;if(dias<7)return `<div class="mut" style="font-size:12px;text-align:center;margin-top:6px">Pésate durante al menos una semana para ver tu ritmo.</div>`;
+  const xs=ps.map(p=>(new Date(p.fecha+'T12:00')-d0)/864e5),ys=ps.map(p=>p.kg),mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length,den=xs.reduce((a,x)=>a+(x-mx)**2,0)||1,pend=xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/den,kgSem=pend*7,pf=db.perfil||{},peso=pf.peso||ps[ps.length-1].kg,pct=Math.abs(kgSem)/peso*100,obj=pf.obj||'mant';
+  let ev='',col='var(--mut)';
+  if(obj==='vol'){if(kgSem<=0.05*peso/100){ev='🐢 Casi no estás subiendo: come un poco más';col='var(--gold)'}else if(pct<=.5){ev='✅ Buen ritmo para ganar músculo';col='var(--acc2)'}else{ev='⚠️ Subes rápido: probablemente es grasa, come un poco menos';col='var(--warn)'}}
+  else if(obj==='mant'){if(pct<=.25){ev='✅ Te mantienes estable';col='var(--acc2)'}else{ev=kgSem>0?'↗️ Vas subiendo un poco':'↘️ Vas bajando un poco';col='var(--gold)'}}
+  else{if(kgSem>=-0.1*peso/100){ev='🐢 Casi no estás bajando: revisa porciones o activa la meta que se ajusta sola';col='var(--gold)'}else if(pct<=1){ev='✅ Buen ritmo para bajar cuidando tu músculo';col='var(--acc2)'}else{ev='⚠️ Bajas muy rápido: podrías perder músculo, come un poco más';col='var(--warn)'}}
+  const fs=[...new Set(db.comidas.map(c=>c.fecha))].filter(f=>f<hoy()).sort().slice(-7);const prom=fs.length>=3?Math.round(fs.reduce((t,f)=>t+totDia(f).kcal,0)/fs.length/10)*10:null;
+  return `<div style="background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.45"><b>Tendencia: ${kgSem>0?'+':''}${(Math.round(kgSem*100)/100).toFixed(2)} kg por semana</b> <span class="mut">(${pct.toFixed(1)} % de tu peso)</span><div style="color:${col};margin-top:2px">${ev}</div>${prom?`<div class="mut" style="margin-top:2px">Promedio comido (últimos ${fs.length} días con registro): <b style="color:var(--txt)">${prom.toLocaleString('es-MX')} kcal</b> de ${metas().kcal.toLocaleString('es-MX')}</div>`:''}</div>`}catch(e){return ''}}
 </script>
 </body>
 </html>
