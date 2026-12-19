@@ -153,6 +153,19 @@ service cloud.firestore {
       }
     }
 
+    // Respaldo en la nube (opcional): solo el dueño de la cuenta lo lee y lo escribe
+    match /respaldos/{uid} {
+      allow read, delete: if soy(uid);
+      allow write: if soy(uid) && request.resource.data.keys().hasOnly(['n','t','tam','ver','gz'])
+        && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 20
+        && request.resource.data.t == request.time;
+      match /partes/{i} {
+        allow read, delete: if soy(uid);
+        allow write: if soy(uid) && i.matches('^[0-9]{1,2}$') && request.resource.data.keys().hasOnly(['d'])
+          && request.resource.data.d is string && request.resource.data.d.size() < 950000;
+      }
+    }
+
     // Buzón de retos: "fulano te agregó"
     match /retos/{uid}/de/{otro} {
       allow read, delete: if soy(uid);

@@ -19,6 +19,7 @@ Solo cuando usas estas funciones:
   - si tienes compas, los mensajes que les mandas (solo los pueden leer tú y esa persona).
 
   Tu correo **nunca** se muestra a otros usuarios. Puedes borrar tu cuenta y tus publicaciones desde la app (Perfil › Cuenta › Borrar mi cuenta).
+- **Respaldo en la nube (opcional, apagado por defecto).** Si lo activas en Ajustes, tus rutinas, series, comidas, perfil y ajustes se guardan comprimidos en tu cuenta de Firebase para recuperarlos si cambias de celular. Solo tu cuenta puede leerlos. **No se suben tus fotos de progreso.** Puedes borrar el respaldo cuando quieras desde Ajustes, y se borra también al borrar tu cuenta.
 - **Ranking sin cuenta (opcional).** Si tocas "Aparecer en el ranking" sin crear cuenta, se crea una cuenta anónima en Firebase (sin correo ni nombre) y apareces como "Atleta #número". Solo se suben tus números de gimnasio del mes (días entrenados, series, récords, rachas y nivel); nada de tu peso, tu comida ni tus fotos. Puedes salir cuando quieras con "Salir" y se borra lo publicado.
 - **Coach con inteligencia artificial y análisis de comida.** Cuando preguntas algo al Coach, dictas lo que comiste o tomas foto de un plato, el texto o la imagen se envía a un servicio de inteligencia artificial (Pollinations.ai, o Google Gemini si pones tu propia clave) para generar la respuesta. No se envía tu nombre ni tu correo.
 - **Escáner de códigos de barras.** El número del código se consulta en **Open Food Facts**, una base pública de alimentos, para obtener la información nutricional.
