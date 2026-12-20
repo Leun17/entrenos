@@ -1907,7 +1907,10 @@ async function enviarPub(b){const P=S.pub,t=(document.getElementById('pubTx').va
 const GL=(()=>{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;return (C.Plugins&&C.Plugins.GoogleLogin)||C.registerPlugin('GoogleLogin')})();
 async function asegurarPerfil(nombre){const a=fbAuth();try{await fsReq('GET','/usuarios/'+a.uid)}catch{await commit([wSet('usuarios/'+a.uid,{nombre:(nombre||nombreUsr()||'Atleta').slice(0,30).padEnd(2,'.'),foto:miniAvatar()||''},{creado:true})])}}
 async function entrarGoogle(b){if(!GL){aviso('Google solo funciona en la app instalada');return}if(b){b.disabled=true}
-  try{let g;try{g=await GL.entrar()}catch(x){const t=String(x&&(x.message||x.code)||x||'');console.log('[Google] plugin:',x,t);if(/^cancelado$/i.test(t))throw x;throw new Error('Plugin Google → '+t)}
+  try{let g;try{g=await GL.entrar()}catch(x){const t=String(x&&(x.message||x.code)||x||'');console.log('[Google] plugin:',x,t);
+      // Si el selector nuevo se cancela (en algunos celulares, como Xiaomi, se cancela solo), probar el método clásico de Google
+      if(/^cancelado/i.test(t)&&GL.entrarClasico){try{g=await GL.entrarClasico()}catch(y){const t2=String(y&&(y.message||y.code)||y||'');console.log('[Google] clásico:',t2);if(/^cancelado$/i.test(t2))throw new Error('cancelado');throw new Error(t2+'\n(selector nuevo: '+t+')')}}
+      else throw new Error('Plugin Google → '+t)}
     const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${FB.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({postBody:'id_token='+encodeURIComponent(g.idToken)+'&providerId=google.com',requestUri:'http://localhost',returnSecureToken:true,returnIdpCredential:true})});
     const j=await r.json().catch(()=>({}));if(!r.ok){console.log('[Google] signInWithIdp:',r.status,j);const fm=(j.error&&j.error.message)||JSON.stringify(j);throw new Error('Firebase signInWithIdp '+r.status+' → '+fm+' ('+errFB(fm)+')')}
     if(j.needConfirmation||!j.idToken){if(b)b.disabled=false;pedirUnirGoogle(j.email||g.email||'',g.idToken,g.nombre);return}

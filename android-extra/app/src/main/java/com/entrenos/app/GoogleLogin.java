@@ -1,6 +1,14 @@
 package com.entrenos.app;
 
 import android.os.CancellationSignal;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.annotation.ActivityCallback;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.CommonStatusCodes;
 import androidx.core.content.ContextCompat;
 import androidx.credentials.ClearCredentialStateRequest;
 import androidx.credentials.Credential;
@@ -47,10 +55,39 @@ public class GoogleLogin extends Plugin {
                 }
                 @Override public void onError(GetCredentialException e) {
                     String m = e.getClass().getSimpleName() + ": " + e.getType() + " · " + (e.getMessage() != null ? e.getMessage() : "sin mensaje");
-                    if (e instanceof GetCredentialCancellationException && e.getMessage() != null && e.getMessage().toLowerCase().contains("cancelled by the user")) call.reject("cancelado");
+                    if (e instanceof GetCredentialCancellationException) call.reject("cancelado · " + m);
                     else call.reject(m);
                 }
             });
+    }
+
+    // Método clásico de Google (el de casi todas las apps). Respaldo para celulares donde el selector nuevo se cancela solo.
+    @PluginMethod
+    public void entrarClasico(PluginCall call) {
+        try {
+            GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(WEB_CLIENT_ID).requestEmail().requestProfile().build();
+            GoogleSignInClient c = GoogleSignIn.getClient(getActivity(), gso);
+            c.signOut().addOnCompleteListener(t -> startActivityForResult(call, c.getSignInIntent(), "resultadoClasico"));
+        } catch (Exception e) { call.reject("Clásico: " + e.getMessage()); }
+    }
+
+    @ActivityCallback
+    private void resultadoClasico(PluginCall call, ActivityResult r) {
+        if (call == null) return;
+        try {
+            GoogleSignInAccount a = GoogleSignIn.getSignedInAccountFromIntent(r.getData()).getResult(ApiException.class);
+            if (a == null || a.getIdToken() == null) { call.reject("Google no regresó la cuenta"); return; }
+            JSObject o = new JSObject();
+            o.put("idToken", a.getIdToken());
+            o.put("nombre", a.getDisplayName());
+            o.put("email", a.getEmail());
+            call.resolve(o);
+        } catch (ApiException e) {
+            int c = e.getStatusCode();
+            if (c == 12501) call.reject("cancelado");
+            else call.reject("Google (método clásico) código " + c + " · " + CommonStatusCodes.getStatusCodeString(c) + (c == 10 ? " · revisa el SHA-1 y el ID de cliente en Firebase" : ""));
+        } catch (Exception e) { call.reject("Clásico: " + e.getMessage()); }
     }
 
     @PluginMethod
