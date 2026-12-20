@@ -2551,7 +2551,7 @@ async function abrirPerfil(u){const a=fbAuth()||fbAnon();if(!a||!u)return;if(u==
   catch(e){PP[u]={err:e.message||'No se pudo cargar'}}
   if(S.view==='perfilPub'&&S.perfilU===u)render()}
 // ===== Administración: suspender cuentas y quitarlas de Social y del ranking =====
-var ADMINS=['ADMIN_UID'];
+var ADMINS=['MUrxJhUPigUZUJjlUr2h8vkLh0n1'];
 function esAdmin(){const a=fbAuth();return !!a&&ADMINS.includes(a.uid)}
 var BAN={s:new Set(),t:0};
 async function cargarBaneados(forzar){if(!fbAuth()&&!fbAnon())return;if(!forzar&&Date.now()-BAN.t<5*6e4)return;BAN.t=Date.now();

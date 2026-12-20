@@ -6,7 +6,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function logueado() { return request.auth != null; }
     function soy(uid) { return logueado() && request.auth.uid == uid; }
-    function admin() { return logueado() && request.auth.uid in ['ADMIN_UID']; }
+    function admin() { return logueado() && request.auth.uid in ['MUrxJhUPigUZUJjlUr2h8vkLh0n1']; }
     // Cuenta suspendida por el administrador: ya no puede publicar, comentar, escribir ni aparecer en el ranking
     function baneado() { return logueado() && exists(/databases/$(database)/documents/baneados/$(request.auth.uid)); }
     function texto(t, max) { return t is string && t.size() <= max; }
