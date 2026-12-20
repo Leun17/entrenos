@@ -47,6 +47,7 @@ input:focus{border-color:var(--acc)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
 .stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
+html,body{overflow-x:clip;max-width:100%}#app{overflow-x:clip}
 .carr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.carr::-webkit-scrollbar{display:none}.carr>.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:0 16px;box-sizing:border-box}
 .puntos{display:flex;justify-content:center;gap:6px;margin-top:8px}.puntos i{width:6px;height:6px;border-radius:9px;background:var(--line);transition:width .25s,background .25s;cursor:pointer}.puntos i.on{width:16px;background:var(--acc)}
 .stats4{grid-template-columns:repeat(4,1fr);gap:8px}.stats4 .stat{padding:12px 4px;min-width:0}.stats4 .stat b{font-size:20px}.stats4 .stat span{font-size:11px;display:block;line-height:1.2}
@@ -651,7 +652,7 @@ async function preguntar(txt){
 }
 // ===== IA: una sola ruta para Coach, voz, foto y etiquetas =====
 // 1) key personal de Gemini (Ajustes)  2) Gemini por Firebase AI Logic (gratis, la key secreta nunca va en la app)  3) servicio gratuito de respaldo
-const IA={sinLogic:0,modelos:['gemini-2.5-flash','gemini-2.0-flash']};
+const IA={sinLogic:0,modelos:['gemini-3.5-flash-lite','gemini-3.5-flash','gemini-flash-lite-latest']};
 function iaTexto(j){const c=j&&j.candidates&&j.candidates[0];const t=c&&c.content&&(c.content.parts||[]).map(x=>x.text||'').join('');if(!t)throw new Error(c&&c.finishReason==='SAFETY'?'La IA no quiso responder eso':'Respuesta vacía');return t}
 async function iaFetch(url,op,ms=45000){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);try{return await fetch(url,{...op,signal:ac.signal})}catch(e){throw new Error(e.name==='AbortError'?'La IA tardó demasiado':'Sin conexión')}finally{clearTimeout(t)}}
 async function iaGenerar({sys='',hist=null,parts=null}){
