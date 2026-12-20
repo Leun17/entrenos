@@ -1006,7 +1006,7 @@ function limpiarDB(d){
   o.recetas=arr(d.recetas).filter(r=>r&&typeof r==='object').map((r,i)=>({id:num(r.id,0,1e15)||Date.now()+i,n:str(r.n,80)||'Receta',foto:fotoOK(r.foto),porciones:num(r.porciones,1,100)||1,ings:arr(r.ings).filter(Boolean).map(x=>({n:str(x.n),gr:num(x.gr,0,1e4),kcal:num(x.kcal,0,2e4),p:num(x.p,0,2e3),c:num(x.c,0,2e3),g:num(x.g,0,2e3),az:num(x.az,0,2e3)}))}));
   o.agua={};for(const [k,v] of Object.entries(d.agua||{}))if(fec(k))o.agua[k]=num(v,0,50);
   o.crea={};for(const [k,v] of Object.entries(d.crea||{}))if(fec(k)&&v)o.crea[k]=true;
-  o.calcV2=!!d.calcV2;o.respaldoNube=!!d.respaldoNube;if(d.respaldoT)o.respaldoT=num(d.respaldoT,0,1e14);if(d.respaldoHash)o.respaldoHash=str(d.respaldoHash,40);if(d.grupoLeido&&typeof d.grupoLeido==='object'){o.grupoLeido={};Object.entries(d.grupoLeido).slice(0,60).forEach(([k,v])=>{if(/^[A-Z2-9]{8}$/.test(k))o.grupoLeido[k]=num(v,0,1e14)})}o.busqAli=arr(d.busqAli).filter(x=>typeof x==='string').slice(0,5).map(x=>str(x,40));o.novedades=arr(d.novedades).filter(x=>x&&x.u&&x.id).slice(-30).map(x=>({id:str(x.id,40),u:str(x.u,64),n:str(x.n,30),ej:str(x.ej,40),kg:num(x.kg,0,2000),t:num(x.t,0,1e14),hecho:!!x.hecho}));o.nivelVisto=num(d.nivelVisto,0,200)||undefined;o.numAtleta=num(d.numAtleta,0,1e7)||undefined;o.rankAnon=!!d.rankAnon;o.solicitudes=arr(d.solicitudes).filter(x=>x&&x.u).map(x=>({u:str(x.u,64),n:str(x.n,30)})).slice(0,100);o.agregue=arr(d.agregue).map(x=>str(x,64)).filter(Boolean).slice(0,500);if(d.chatLeido&&typeof d.chatLeido==='object'){o.chatLeido={};Object.entries(d.chatLeido).slice(0,300).forEach(([k,v])=>{o.chatLeido[str(k,140)]=num(v,0,1e14)})}
+  o.calcV2=!!d.calcV2;o.respaldoNube=d.respaldoNube!==false;if(typeof d.cuentaUid==='string')o.cuentaUid=str(d.cuentaUid,64);if(d.perfilesCuenta&&typeof d.perfilesCuenta==='object'){o.perfilesCuenta={};Object.entries(d.perfilesCuenta).slice(-5).forEach(([k,v])=>{if(v&&typeof v==='object')o.perfilesCuenta[str(k,64)]={nombre:str(v.nombre,30),foto:fotoOK(v.foto)}})}if(d.respaldoT)o.respaldoT=num(d.respaldoT,0,1e14);if(d.respaldoHash)o.respaldoHash=str(d.respaldoHash,40);if(d.grupoLeido&&typeof d.grupoLeido==='object'){o.grupoLeido={};Object.entries(d.grupoLeido).slice(0,60).forEach(([k,v])=>{if(/^[A-Z2-9]{8}$/.test(k))o.grupoLeido[k]=num(v,0,1e14)})}o.busqAli=arr(d.busqAli).filter(x=>typeof x==='string').slice(0,5).map(x=>str(x,40));o.novedades=arr(d.novedades).filter(x=>x&&x.u&&x.id).slice(-30).map(x=>({id:str(x.id,40),u:str(x.u,64),n:str(x.n,30),ej:str(x.ej,40),kg:num(x.kg,0,2000),t:num(x.t,0,1e14),hecho:!!x.hecho}));o.nivelVisto=num(d.nivelVisto,0,200)||undefined;o.numAtleta=num(d.numAtleta,0,1e7)||undefined;o.rankAnon=!!d.rankAnon;o.solicitudes=arr(d.solicitudes).filter(x=>x&&x.u).map(x=>({u:str(x.u,64),n:str(x.n,30)})).slice(0,100);o.agregue=arr(d.agregue).map(x=>str(x,64)).filter(Boolean).slice(0,500);if(d.chatLeido&&typeof d.chatLeido==='object'){o.chatLeido={};Object.entries(d.chatLeido).slice(0,300).forEach(([k,v])=>{o.chatLeido[str(k,140)]=num(v,0,1e14)})}
   o.descanso=d.descanso==null?90:num(d.descanso,0,600);o.descansoPorTipo=d.descansoPorTipo!==false;if(d.descansoAis&&typeof d.descansoAis==='object'){o.descansoAis={};for(const g of ['hip','fuerza','res'])if(d.descansoAis[g]!=null)o.descansoAis[g]=num(d.descansoAis[g],30,600)}o.autoDescanso=d.autoDescanso!==false;o.metaEntreno=['hip','fuerza','res'].includes(d.metaEntreno)?d.metaEntreno:'hip';
   if(d.descansoObj&&typeof d.descansoObj==='object'){o.descansoObj={};for(const g of ['hip','fuerza','res'])if(d.descansoObj[g]!=null)o.descansoObj[g]=num(d.descansoObj[g],15,600)}
   else if(d.descanso&&d.descanso!==90)o.descansoObj={[o.metaEntreno]:num(d.descanso,15,600)};
@@ -1803,7 +1803,26 @@ async function registro(email,pass,nombre){let j=null;if(fbAnon()){try{j=await f
   await commit([wSet('usuarios/'+a.uid,{nombre:nombre.slice(0,30),foto:miniAvatar()||''},{creado:true})]);return a}
 async function entrar(email,pass){return guardarAuth({...await fbFetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FB.key}`,{email,password:pass,returnSecureToken:true}),email})}
 async function recuperar(email){await fbFetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FB.key}`,{requestType:'PASSWORD_RESET',email})}
-function salir(){localStorage.removeItem('fbAuth');SOC.posts=[];render()}
+function salir(){const a=fbAuth();if(a&&db.usuario&&(db.usuario.nombre||db.usuario.foto)){db.perfilesCuenta={...(db.perfilesCuenta||{}),[a.uid]:{nombre:db.usuario.nombre||'',foto:db.usuario.foto||''}};db.usuario={};save()}localStorage.removeItem('fbAuth');SOC.posts=[];render()}
+// ===== Cuenta: respaldo automático y recuperar tus datos al iniciar sesión =====
+function respaldoOn(){const a=fbAuth();return !!a&&db.respaldoNube!==false&&db.cuentaUid===a.uid}
+async function restaurarPerfilCuenta(uid){const st=(db.perfilesCuenta||{})[uid];
+  if(st&&(st.nombre||st.foto)){db.usuario={...(db.usuario||{}),...(st.nombre?{nombre:st.nombre}:{}),...(st.foto?{foto:st.foto}:{})};save();render();return}
+  if(db.usuario&&db.usuario.nombre&&db.usuario.foto)return;
+  try{const o=docObj(await fsReq('GET','/usuarios/'+uid));if(o){db.usuario={...(db.usuario||{}),nombre:(db.usuario&&db.usuario.nombre)||String(o.nombre||'').slice(0,30),foto:(db.usuario&&db.usuario.foto)||(fotoOK(o.foto)?o.foto:'')};save();render()}}catch(e){}}
+async function sincronizarCuenta(){const a=fbAuth();if(!a||sincronizarCuenta.va)return;sincronizarCuenta.va=true;
+  try{await restaurarPerfilCuenta(a.uid);
+    if(db.respaldoNube===false&&db.cuentaUid===a.uid)return;
+    const m=await infoRespaldo().catch(()=>null),vacio=!db.registros.length&&db.comidas.length<=3,mia=db.cuentaUid===a.uid,otra=db.cuentaUid&&db.cuentaUid!==a.uid;
+    const usarNube=async()=>{aviso('☁️ Recuperando tus datos…');const n=await bajarRespaldo();aplicarRespaldo(n);db.cuentaUid=a.uid;save();await restaurarPerfilCuenta(a.uid);syncPerfilPublico(true);SFX.ok();aviso('✅ Recuperamos tus entrenos, comidas y ajustes');render()};
+    const adoptar=()=>{db.cuentaUid=a.uid;db.respaldoNube=true;save();subirRespaldo(true);syncPerfilPublico(true)};
+    if(m&&vacio){await usarNube();return}
+    if(mia||(!otra&&(!m||db.respaldoNube===true&&db.respaldoT))){adoptar();return}
+    // Caso raro: en este celular hay datos de otra cuenta (o de antes de iniciar sesión) y tu cuenta ya tiene un respaldo
+    modal(`<h2><svg class="ic"><use href="#i-nube"/></svg> ¿Qué datos quieres usar?</h2><div class="mut" style="margin:8px 0 14px;font-size:14px">${otra?'En este celular hay entrenos y comidas de <b style="color:var(--txt)">otra cuenta</b>.':'En este celular ya hay entrenos y comidas.'}${m?` Tu cuenta tiene sus datos guardados del <b style="color:var(--txt)">${m.t?new Date(m.t).toLocaleDateString('es-MX',{day:'numeric',month:'long'}):'—'}</b>.`:''}</div>
+     ${m?`<button class="btn" id="usarNubeB">☁️ Usar los de mi cuenta</button>`:''}<button class="btn ghost" style="margin-top:10px" id="usarCelB">📱 Usar los de este celular${m?' (reemplaza los de tu cuenta)':''}</button>`);
+    const b1=document.getElementById('usarNubeB'),b2=document.getElementById('usarCelB');if(b1)b1.onclick=()=>{cerrar();usarNube().catch(e=>errorAuth('No se pudo recuperar',esc(e.message||'')))};if(b2)b2.onclick=()=>{cerrar();adoptar()}}
+  catch(e){}finally{sincronizarCuenta.va=false}}
 function miniAvatar(){const f=db.usuario&&fotoOK(db.usuario.foto);if(!f)return '';try{const img=new Image();img.src=f;const c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(img,0,0,96,96);return c.toDataURL('image/jpeg',0.7)}catch{return ''}}
 // --- datos ---
 const SOC={posts:[],cursor:null,cargando:false,perfiles:{},misFuegos:{},err:null};
@@ -1905,7 +1924,7 @@ async function unirGoogle(email,b){const pw=(document.getElementById('unirP')||{
     const j=await fbFetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${FB.key}`,{idToken:a.idToken,postBody:'id_token='+encodeURIComponent(S.unirG.tok)+'&providerId=google.com',requestUri:'http://localhost',returnSecureToken:true});
     if(j.idToken)guardarAuth({...j,email});const nom=S.unirG.nom;S.unirG=null;await asegurarPerfil(nom);cerrar();aviso('✓ Cuentas unidas: ya puedes entrar con Google o con tu correo');trasEntrar()}
   catch(e){b.disabled=false;b.textContent='Unir cuentas';aviso(e.message||'No se pudo unir')}}
-function trasEntrar(){limpiarAnonTrasEntrar();setTimeout(ofrecerRestaurar,1800);db.bienvenida=true;save();if(!db.prefsHecho)S.view='prefs';setTimeout(syncDuelos,500);SOC.cargado=false;SFX.ok();if(S.view==='bienvenida'||S.view==='onb'){S.view=db.prefsHecho?'nutricion':'prefs';window.scrollTo(0,0)}render()}
+function trasEntrar(){limpiarAnonTrasEntrar();setTimeout(sincronizarCuenta,1200);db.bienvenida=true;save();if(!db.prefsHecho)S.view='prefs';setTimeout(syncDuelos,500);SOC.cargado=false;SFX.ok();if(S.view==='bienvenida'||S.view==='onb'){S.view=db.prefsHecho?'nutricion':'prefs';window.scrollTo(0,0)}render()}
 function vBienvenida(){const m=S.socModo;document.body.classList.add('sinTabs');
   if(m)return `<button class="topbtn" onclick="S.socModo=null;render()">‹</button>`+vSocialEntrar(true);
   return `<div style="min-height:80vh;display:flex;flex-direction:column;justify-content:center;text-align:center">
@@ -2374,6 +2393,8 @@ function cambiarNombre(inp){const v=inp.value.trim().slice(0,30),ant=(db.usuario
   const primero=!ant;db.usuario={...(db.usuario||{}),nombre:v};if(!primero)db.nombreCambio=Date.now();save();pintarTabAvatar();
   aviso(primero?'✓ Nombre guardado':`✓ Nombre guardado. Podrás volver a cambiarlo en ${ENFRIA_NOMBRE} días`);syncPerfilPublico(true);render()}
 async function syncPerfilPublico(forzar){const a=localStorage.getItem('fbAuth')&&fbAuth();if(!a||!navigator.onLine)return;
+  // Solo cuando los datos del celular ya son de esta cuenta: así un celular nuevo no borra tu nombre y foto reales
+  if(db.cuentaUid!==a.uid||!(db.usuario&&db.usuario.nombre))return;
   const nom=nombreUsr().slice(0,30),foto=miniAvatar()||'';if(nom.length<2)return;const firma=a.uid+'|'+nom+'|'+foto.length+'|'+foto.slice(-40);
   if(!forzar&&localStorage.getItem('perfilPub')===firma)return;
   try{await fsReq('PATCH',`/usuarios/${a.uid}?updateMask.fieldPaths=nombre&updateMask.fieldPaths=foto&updateMask.fieldPaths=act`,{fields:{nombre:aFS(nom),foto:aFS(foto),act:aFS(Date.now())}});localStorage.setItem('perfilPub',firma);
@@ -2924,7 +2945,7 @@ function _b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i
 async function comprimirTxt(t){if(typeof CompressionStream==='undefined')return {d:t,gz:false};const st=new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'));return {d:_b64(await new Response(st).arrayBuffer()),gz:true}}
 async function descomprimirTxt(d,gz){if(!gz)return d;const by=Uint8Array.from(atob(d),c=>c.charCodeAt(0));return await new Response(new Blob([by]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 function hashTxt(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)+':'+t.length}
-function datosParaRespaldo(){const c=JSON.parse(JSON.stringify(db));delete c.fotosProg;delete c.respaldoT;delete c.respaldoHash;if(c.usuario)c.usuario={...c.usuario,foto:''};return JSON.stringify(c)}
+function datosParaRespaldo(){const c=JSON.parse(JSON.stringify(db));delete c.fotosProg;delete c.perfilesCuenta;delete c.cuentaUid;delete c.respaldoT;delete c.respaldoHash;if(c.usuario)c.usuario={...c.usuario,foto:''};return JSON.stringify(c)}
 let _subiendoResp=false;
 async function subirRespaldo(manual){const a=fbAuth();if(!a||_subiendoResp||!navigator.onLine)return false;const txt=datosParaRespaldo(),h=hashTxt(txt);
   if(!manual&&(db.respaldoHash===h||(db.respaldoT&&Date.now()-db.respaldoT<3600e3)))return false;_subiendoResp=true;
@@ -2938,16 +2959,16 @@ async function infoRespaldo(){const a=fbAuth();if(!a)return null;try{return docO
 async function bajarRespaldo(){const a=fbAuth(),m=await infoRespaldo();if(!m)throw new Error('No hay respaldo en tu cuenta');
   const ps=[];for(let i=0;i<m.n;i++){const d=docObj(await fsReq('GET',`/respaldos/${a.uid}/partes/${i}`));ps.push(d.d||'')}
   const obj=JSON.parse(await descomprimirTxt(ps.join(''),m.gz));return limpiarDB(obj)}
-function aplicarRespaldo(nuevo){const fotos=db.fotosProg,foto=db.usuario&&db.usuario.foto;Object.keys(db).forEach(k=>delete db[k]);Object.assign(db,nuevo);
+function aplicarRespaldo(nuevo){const fotos=db.fotosProg,foto=db.usuario&&db.usuario.foto,pc=db.perfilesCuenta;Object.keys(db).forEach(k=>delete db[k]);Object.assign(db,nuevo);if(pc)db.perfilesCuenta=pc;
   if(fotos&&fotos.length)db.fotosProg=fotos;if(foto)db.usuario={...(db.usuario||{}),foto};db.respaldoNube=true;db.respaldoT=Date.now();db.respaldoHash=hashTxt(datosParaRespaldo());save()}
 function restaurarRespaldo(){confirmar('¿Restaurar desde la nube?','Se reemplazan tus entrenos, comidas y ajustes de este celular por los del respaldo. Tus fotos de progreso de este celular se conservan.',async()=>{
   try{aviso('☁️ Descargando…');const n=await bajarRespaldo();aplicarRespaldo(n);SFX.record&&SFX.record();aviso('✅ Respaldo restaurado');go('inicio')}catch(e){errorAuth('No se pudo restaurar',esc(e.message||''))}})}
 function borrarRespaldoNube(){confirmar('¿Borrar tu respaldo de la nube?','Tus datos de este celular no se tocan.',async()=>{const a=fbAuth();
   try{for(let i=0;i<20;i++)await fsReq('DELETE',`/respaldos/${a.uid}/partes/${i}`).catch(()=>{});await fsReq('DELETE','/respaldos/'+a.uid);db.respaldoNube=false;delete db.respaldoT;delete db.respaldoHash;save();aviso('Respaldo borrado');render()}catch(e){aviso('⚠️ '+e.message)}})}
-function tarjetaRespaldo(){const a=fbAuth(),on=!!db.respaldoNube;
+function tarjetaRespaldo(){const a=fbAuth(),on=respaldoOn();
   if(!a)return `<div class="card"><h2><svg class="ic"><use href="#i-nube"/></svg> Respaldo en la nube</h2><div class="mut" style="font-size:13px;margin-top:4px">Crea una cuenta en Social para guardar tus entrenos y comidas en la nube y no perderlos si cambias de celular.</div></div>`;
   return `<div class="card"><div class="row"><div class="grow"><h2><svg class="ic"><use href="#i-nube"/></svg> Respaldo en la nube</h2><div class="mut" style="font-size:13px">Guarda tus entrenos, comidas y ajustes en tu cuenta. Solo tú puedes verlo. Tus fotos de progreso no se suben.</div></div>
-   <button class="icon" style="width:54px;background:${on?'var(--acc2)':'var(--card2)'}" onclick="db.respaldoNube=!db.respaldoNube;save();if(db.respaldoNube)subirRespaldo(true);render()">${on?'ON':'OFF'}</button></div>
+   <button class="icon" style="width:54px;background:${on?'var(--acc2)':'var(--card2)'}" onclick="db.respaldoNube=!respaldoOn();if(db.respaldoNube)db.cuentaUid=fbAuth().uid;save();if(respaldoOn())subirRespaldo(true);render()">${on?'ON':'OFF'}</button></div>
    ${on?`<div class="mut" style="font-size:12px;margin-top:8px">${db.respaldoT?`Último respaldo: ${new Date(db.respaldoT).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · se actualiza solo`:'Aún sin respaldo'}${_subiendoResp?' · subiendo…':''}</div>
    <div class="row" style="gap:8px;margin-top:10px"><button class="pill" onclick="subirRespaldo(true)">☁️ Respaldar ahora</button><button class="pill" onclick="restaurarRespaldo()">⬇️ Restaurar</button></div>
    <button style="background:none;color:var(--warn);font-size:12px;margin-top:10px" onclick="borrarRespaldoNube()">Borrar respaldo de la nube</button>`:''}</div>`}
@@ -2955,8 +2976,8 @@ function tarjetaRespaldo(){const a=fbAuth(),on=!!db.respaldoNube;
 async function ofrecerRestaurar(){try{if(!fbAuth()||db.registros.length||db.comidas.length>3)return;const m=await infoRespaldo();if(!m||document.querySelector('#modal .modal'))return;
   modal(`<h2><svg class="ic"><use href="#i-nube"/></svg> Encontramos tu respaldo</h2><div class="mut" style="margin:8px 0 14px;font-size:14px">Tienes un respaldo del <b style="color:var(--txt)">${m.t?new Date(m.t).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}):'—'}</b>. ¿Quieres recuperar tus entrenos, comidas y ajustes en este celular?</div>
    <button class="btn" onclick="cerrar();(async()=>{try{aviso('☁️ Descargando…');aplicarRespaldo(await bajarRespaldo());aviso('✅ Respaldo restaurado');go('inicio')}catch(e){errorAuth('No se pudo restaurar',esc(e.message||''))}})()">⬇️ Restaurar</button><button class="btn ghost" style="margin-top:10px" onclick="cerrar()">Ahora no</button>`)}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&db.respaldoNube)subirRespaldo(false)});
-setInterval(()=>{if(db.respaldoNube&&!document.hidden)subirRespaldo(false)},30*60e3);setTimeout(()=>{if(db.respaldoNube)subirRespaldo(false)},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&respaldoOn())subirRespaldo(false)});
+setInterval(()=>{if(respaldoOn()&&!document.hidden)subirRespaldo(false)},30*60e3);setTimeout(()=>{if(fbAuth()&&!db.cuentaUid)sincronizarCuenta();else if(respaldoOn())subirRespaldo(false)},20000);
 </script>
 <script>
 /* Deslizar hacia abajo para cerrar paneles */

@@ -19,7 +19,7 @@ Solo cuando usas estas funciones:
   - si tienes compas, los mensajes que les mandas (solo los pueden leer tú y esa persona).
 
   Tu correo **nunca** se muestra a otros usuarios. Puedes borrar tu cuenta y tus publicaciones desde la app (Perfil › Cuenta › Borrar mi cuenta).
-- **Respaldo en la nube (opcional, apagado por defecto).** Si lo activas en Ajustes, tus rutinas, series, comidas, perfil y ajustes se guardan comprimidos en tu cuenta de Firebase para recuperarlos si cambias de celular. Solo tu cuenta puede leerlos. **No se suben tus fotos de progreso.** Puedes borrar el respaldo cuando quieras desde Ajustes, y se borra también al borrar tu cuenta.
+- **Respaldo en la nube (automático al iniciar sesión).** Si inicias sesión, tus rutinas, series, comidas, perfil y ajustes se guardan comprimidos en tu cuenta de Firebase para recuperarlos solos si cambias de celular o reinstalas la app. Solo tu cuenta puede leerlos. **No se suben tus fotos de progreso.** Puedes apagar el respaldo o borrarlo cuando quieras desde Ajustes, y se borra también al borrar tu cuenta.
 - **Ranking sin cuenta (opcional).** Si tocas "Aparecer en el ranking" sin crear cuenta, se crea una cuenta anónima en Firebase (sin correo ni nombre) y apareces como "Atleta #número". Solo se suben tus números de gimnasio del mes (días entrenados, series, récords, rachas y nivel); nada de tu peso, tu comida ni tus fotos. Puedes salir cuando quieras con "Salir" y se borra lo publicado.
 - **Coach con inteligencia artificial y análisis de comida.** Cuando preguntas algo al Coach, dictas lo que comiste o tomas foto de un plato, el texto o la imagen, junto con el resumen de tu día que necesita el Coach para responderte (por ejemplo, calorías y entrenos), se envía a **Google Gemini** a través de Firebase de Google para generar la respuesta. Si ese servicio no está disponible, se usa como respaldo **Pollinations.ai**, o Google Gemini con tu propia clave si la pusiste en Ajustes. No se envía tu nombre ni tu correo.
 - **Verificación de la app (Firebase App Check y Play Integrity).** Para evitar que otras apps usen nuestros servicios, la app le pide a Google Play una confirmación de que es la app original instalada desde la tienda. Esa verificación no incluye tus datos de entreno ni de comida.
@@ -39,7 +39,7 @@ Solo cuando usas estas funciones:
 La sección de comunidad está pensada para personas de 13 años o más. El resto de la app no requiere cuenta.
 
 ## 6. Moderación
-Las publicaciones que varios usuarios reportan se ocultan automáticamente. Puedes bloquear a cualquier usuario.
+Las publicaciones que varios usuarios reportan se ocultan automáticamente. Puedes bloquear a cualquier usuario. El administrador de Repzo puede borrar publicaciones, quitar a alguien del ranking o suspender cuentas que no respeten las reglas de la comunidad.
 
 ## 7. Cambios y contacto
 Si cambia esta política, actualizaremos la fecha de arriba. Para dudas o para pedir que borremos tus datos, escríbenos al correo de contacto que aparece en la ficha de Repzo en Google Play.
