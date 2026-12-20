@@ -1,6 +1,10 @@
 package com.entrenos.app;
 
 import android.os.CancellationSignal;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import java.security.MessageDigest;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
@@ -86,9 +90,36 @@ public class GoogleLogin extends Plugin {
         } catch (ApiException e) {
             int c = e.getStatusCode();
             if (c == 12501) call.reject("cancelado");
-            else call.reject("Google (método clásico) código " + c + " · " + CommonStatusCodes.getStatusCodeString(c) + (c == 10 ? " · revisa el SHA-1 y el ID de cliente en Firebase" : ""));
+            else call.reject("Google (método clásico) código " + c + " · " + CommonStatusCodes.getStatusCodeString(c) + (c == 10 ? " · revisa el SHA-1 y el ID de cliente en Firebase · esta app: " + huellaSha1() : ""));
         } catch (Exception e) { call.reject("Clásico: " + e.getMessage()); }
     }
+
+    // Huella SHA-1 con la que está firmada ESTA instalación (para registrarla en Firebase si Google da código 10)
+    private String huellaSha1() {
+        try {
+            PackageManager pm = getContext().getPackageManager();
+            String pkg = getContext().getPackageName();
+            Signature[] firmas;
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                PackageInfo pi = pm.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES);
+                firmas = pi.signingInfo.hasMultipleSigners() ? pi.signingInfo.getApkContentsSigners() : pi.signingInfo.getSigningCertificateHistory();
+            } else {
+                firmas = pm.getPackageInfo(pkg, PackageManager.GET_SIGNATURES).signatures;
+            }
+            StringBuilder todas = new StringBuilder();
+            for (Signature f : firmas) {
+                byte[] d = MessageDigest.getInstance("SHA-1").digest(f.toByteArray());
+                StringBuilder h = new StringBuilder();
+                for (int i = 0; i < d.length; i++) { if (i > 0) h.append(':'); h.append(String.format("%02X", d[i])); }
+                if (todas.length() > 0) todas.append(" / ");
+                todas.append(h);
+            }
+            return pkg + " · SHA-1 " + todas;
+        } catch (Exception e) { return "huella no disponible"; }
+    }
+
+    @PluginMethod
+    public void huella(PluginCall call) { JSObject o = new JSObject(); o.put("huella", huellaSha1()); call.resolve(o); }
 
     @PluginMethod
     public void salir(PluginCall call) {
