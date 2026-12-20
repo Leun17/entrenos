@@ -1,6 +1,6 @@
 # Política de privacidad de Repzo
 
-Última actualización: 19 de diciembre de 2026
+Última actualización: 20 de diciembre de 2026
 
 Repzo es una app para registrar entrenamientos en el gimnasio, comida y hábitos. Esta política explica qué datos usa la app y para qué.
 
@@ -21,7 +21,8 @@ Solo cuando usas estas funciones:
   Tu correo **nunca** se muestra a otros usuarios. Puedes borrar tu cuenta y tus publicaciones desde la app (Perfil › Cuenta › Borrar mi cuenta).
 - **Respaldo en la nube (opcional, apagado por defecto).** Si lo activas en Ajustes, tus rutinas, series, comidas, perfil y ajustes se guardan comprimidos en tu cuenta de Firebase para recuperarlos si cambias de celular. Solo tu cuenta puede leerlos. **No se suben tus fotos de progreso.** Puedes borrar el respaldo cuando quieras desde Ajustes, y se borra también al borrar tu cuenta.
 - **Ranking sin cuenta (opcional).** Si tocas "Aparecer en el ranking" sin crear cuenta, se crea una cuenta anónima en Firebase (sin correo ni nombre) y apareces como "Atleta #número". Solo se suben tus números de gimnasio del mes (días entrenados, series, récords, rachas y nivel); nada de tu peso, tu comida ni tus fotos. Puedes salir cuando quieras con "Salir" y se borra lo publicado.
-- **Coach con inteligencia artificial y análisis de comida.** Cuando preguntas algo al Coach, dictas lo que comiste o tomas foto de un plato, el texto o la imagen se envía a un servicio de inteligencia artificial (Pollinations.ai, o Google Gemini si pones tu propia clave) para generar la respuesta. No se envía tu nombre ni tu correo.
+- **Coach con inteligencia artificial y análisis de comida.** Cuando preguntas algo al Coach, dictas lo que comiste o tomas foto de un plato, el texto o la imagen, junto con el resumen de tu día que necesita el Coach para responderte (por ejemplo, calorías y entrenos), se envía a **Google Gemini** a través de Firebase de Google para generar la respuesta. Si ese servicio no está disponible, se usa como respaldo **Pollinations.ai**, o Google Gemini con tu propia clave si la pusiste en Ajustes. No se envía tu nombre ni tu correo.
+- **Verificación de la app (Firebase App Check y Play Integrity).** Para evitar que otras apps usen nuestros servicios, la app le pide a Google Play una confirmación de que es la app original instalada desde la tienda. Esa verificación no incluye tus datos de entreno ni de comida.
 - **Escáner de códigos de barras.** El número del código se consulta en **Open Food Facts**, una base pública de alimentos, para obtener la información nutricional.
 
 ## 3. Permisos que pide la app
