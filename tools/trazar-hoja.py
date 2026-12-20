@@ -14,7 +14,7 @@ def clases(img):
     near=ndi.binary_dilation(ropa,iterations=10);lab,n=ndi.label(equipo)
     for i in range(1,n+1):
         c=lab==i
-        if ((c&near).sum()>0.6*c.sum() and ndi.binary_erosion(c,iterations=4).sum()<30) or c.sum()<500:ropa|=c;equipo&=~c
+        if (c&near).sum()>0.6*c.sum() and (ndi.binary_erosion(c,iterations=4).sum()<30 or c.sum()<3000) or c.sum()<500:ropa|=c;equipo&=~c
     return {'gris':gris,'ropa':ropa,'equipo':equipo,'piel':piel}
 def trazar(m):
     m=ndi.binary_opening(m,iterations=1);m=ndi.binary_closing(m,iterations=2)
