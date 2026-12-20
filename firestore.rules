@@ -206,18 +206,5 @@ service cloud.firestore {
       allow read, delete: if admin();
     }
 
-    // Caja Rápida: catálogo compartido de productos por código de barras.
-    // Cualquiera lo lee; solo se pueden agregar productos nuevos (no editar ni borrar los de otros).
-    match /caja_catalogo/{codigo} {
-      allow get, list: if true;
-      allow create: if codigo.matches('^[0-9]{6,14}$')
-        && request.resource.data.keys().hasOnly(['n', 'p', 't'])
-        && request.resource.data.n is string
-        && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 60
-        && request.resource.data.p is number
-        && request.resource.data.p >= 0 && request.resource.data.p <= 100000
-        && request.resource.data.t == request.time;
-      allow update, delete: if false;
-    }
   }
 }
