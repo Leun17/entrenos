@@ -1,12 +1,14 @@
 rules_version = '2';
 // Reglas de seguridad de Entrenos · Social
 // Pega TODO este archivo en Firebase → Firestore Database → Reglas → Publicar.
-// Cambia ADMIN_UID por tu uid (lo ves en la app: Perfil → Social → "Mi ID").
+// Administradores: su uid va en admin() (en la app: Perfil → Cuenta → "Tu ID").
 service cloud.firestore {
   match /databases/{database}/documents {
     function logueado() { return request.auth != null; }
     function soy(uid) { return logueado() && request.auth.uid == uid; }
-    function admin() { return logueado() && request.auth.uid == 'ADMIN_UID'; }
+    function admin() { return logueado() && request.auth.uid in ['ADMIN_UID']; }
+    // Cuenta suspendida por el administrador: ya no puede publicar, comentar, escribir ni aparecer en el ranking
+    function baneado() { return logueado() && exists(/databases/$(database)/documents/baneados/$(request.auth.uid)); }
     function texto(t, max) { return t is string && t.size() <= max; }
     function cambia(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
 
@@ -20,7 +22,7 @@ service cloud.firestore {
     // Perfil público
     match /usuarios/{uid} {
       allow read: if logueado();
-      allow create, update: if soy(uid)
+      allow create, update: if soy(uid) && !baneado()
         && texto(request.resource.data.nombre, 30) && request.resource.data.nombre.size() >= 2
         && (!('foto' in request.resource.data) || texto(request.resource.data.foto, 40000))
         && request.resource.size() < 60000;
@@ -30,7 +32,7 @@ service cloud.firestore {
     // Publicaciones
     match /posts/{pid} {
       allow read: if logueado();
-      allow create: if logueado()
+      allow create: if logueado() && !baneado()
         && request.resource.data.uid == request.auth.uid
         && texto(request.resource.data.texto, 600)
         && (!('foto' in request.resource.data) || texto(request.resource.data.foto, 300000))
@@ -57,7 +59,7 @@ service cloud.firestore {
       }
       match /comentarios/{cid} {
         allow read: if logueado();
-        allow create: if logueado() && request.resource.data.uid == request.auth.uid
+        allow create: if logueado() && !baneado() && request.resource.data.uid == request.auth.uid
           && texto(request.resource.data.texto, 300) && request.resource.data.texto.size() >= 1
           && request.resource.data.creado == request.time;
         allow delete: if soy(resource.data.uid) || admin();
@@ -79,10 +81,10 @@ service cloud.firestore {
     }
     match /stats/{uid} {
       allow read: if logueado();
-      allow write: if soy(uid) && request.resource.data.keys().hasOnly(['d','p'])
+      allow write: if soy(uid) && !baneado() && request.resource.data.keys().hasOnly(['d','p'])
         && request.resource.data.d is string && request.resource.data.d.size() < 4000
         && (!('p' in request.resource.data) || puntosValidos(request.resource.data.p));
-      allow delete: if soy(uid);
+      allow delete: if soy(uid) || admin();
     }
     // Mensajes directos: solo entre compas que se agregaron los dos (un documento en el buzón de cada uno)
     function sonCompas(a, b) {
@@ -93,13 +95,13 @@ service cloud.firestore {
     match /chats/{cid} {
       allow get: if miembroDe(cid);
       allow list: if logueado() && request.auth.uid in resource.data.m;
-      allow create, update: if miembroDe(cid) && cid.split('_')[0] < cid.split('_')[1] && sonCompas(request.auth.uid, otroEn(cid))
+      allow create, update: if miembroDe(cid) && !baneado() && cid.split('_')[0] < cid.split('_')[1] && sonCompas(request.auth.uid, otroEn(cid))
         && request.resource.data.keys().hasOnly(['m','u','de','t'])
         && request.resource.data.m == cid.split('_') && request.resource.data.de == request.auth.uid
         && texto(request.resource.data.u, 100) && request.resource.data.t == request.time;
       match /m/{mid} {
         allow read: if miembroDe(cid);
-        allow create: if miembroDe(cid) && sonCompas(request.auth.uid, otroEn(cid))
+        allow create: if miembroDe(cid) && !baneado() && sonCompas(request.auth.uid, otroEn(cid))
           && request.resource.data.keys().hasOnly(['de','x','t'])
           && request.resource.data.de == request.auth.uid
           && texto(request.resource.data.x, 500) && request.resource.data.x.size() >= 1
@@ -113,7 +115,7 @@ service cloud.firestore {
     match /grupos/{gid} {
       allow get: if logueado() && request.auth.uid in resource.data.miembros;
       allow list: if logueado() && request.auth.uid in resource.data.miembros;
-      allow create: if logueado() && gid.matches('^[A-Z2-9]{8}$')
+      allow create: if logueado() && !baneado() && gid.matches('^[A-Z2-9]{8}$')
         && request.resource.data.keys().hasOnly(['n','dueno','miembros','t'])
         && request.resource.data.dueno == request.auth.uid
         && request.resource.data.miembros == [request.auth.uid]
@@ -144,7 +146,7 @@ service cloud.firestore {
       allow delete: if logueado() && request.auth.uid == resource.data.dueno;
       match /m/{mid} {
         allow read: if logueado() && request.auth.uid in miembros(gid);
-        allow create: if logueado() && request.auth.uid in miembros(gid)
+        allow create: if logueado() && !baneado() && request.auth.uid in miembros(gid)
           && request.resource.data.keys().hasOnly(['de','x','t'])
           && request.resource.data.de == request.auth.uid
           && texto(request.resource.data.x, 500) && request.resource.data.x.size() >= 1
@@ -169,14 +171,14 @@ service cloud.firestore {
     // Buzón de retos: "fulano te agregó"
     match /retos/{uid}/de/{otro} {
       allow read, delete: if soy(uid);
-      allow create, update: if soy(otro) && otro != uid && request.resource.data.keys().hasOnly(['n'])
+      allow create, update: if soy(otro) && !baneado() && otro != uid && request.resource.data.keys().hasOnly(['n'])
         && texto(request.resource.data.n, 30);
     }
 
     // Base de alimentos de la comunidad
     match /alimentos/{aid} {
       allow read: if true;
-      allow create: if logueado() && request.resource.data.uid == request.auth.uid
+      allow create: if logueado() && !baneado() && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['n','marca','kcal','p','c','g','az','por','pg','codigo','uid','reportes','creado'])
         && texto(request.resource.data.n, 60) && request.resource.data.n.size() >= 2
         && texto(request.resource.data.marca, 40) && texto(request.resource.data.por, 20) && texto(request.resource.data.codigo, 20)
@@ -196,6 +198,14 @@ service cloud.firestore {
       match /rep/{uid} {
         allow create: if soy(uid);
       }
+    }
+
+    // Cuentas suspendidas: todos leen la lista (la app las oculta en Social y el ranking); solo el admin la cambia
+    match /baneados/{uid} {
+      allow read: if logueado();
+      allow create, update: if admin() && request.resource.data.keys().hasOnly(['t', 'n'])
+        && request.resource.data.t is int && texto(request.resource.data.n, 40);
+      allow delete: if admin();
     }
 
     // Reportes (solo crear; el admin los lee)

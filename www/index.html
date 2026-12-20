@@ -1284,7 +1284,7 @@ function tarjetaUsuario(){const u=db.usuario||{};
   return `<div class="card" style="display:flex;align-items:center;gap:16px;margin-top:12px">
    <div style="flex:none;text-align:center">${avatar(76)}
     <div style="display:flex;gap:5px;margin-top:8px"><button class="icon" style="width:38px;height:32px;font-size:15px" onclick="elegirFoto(true,fotoPerfil)" aria-label="Tomar foto">📷</button><button class="icon" style="width:38px;height:32px;font-size:15px" onclick="elegirFoto(false,fotoPerfil)" aria-label="Galería">🖼️</button></div></div>
-   <div class="grow" style="min-width:0">${tarjetaNivelMini()}<div class="mut" style="font-size:12px;margin-bottom:4px">Tu nombre</div><input value="${esc(u.nombre||'')}" maxlength="30" placeholder="¿Cómo te llamas?" onchange="cambiarNombre(this)" ${diasParaNombre()>0?'readonly onclick="aviso(\'Podrás cambiar tu nombre en '+diasParaNombre()+' día(s)\')"':''}>${diasParaNombre()>0?`<div class="mut" style="font-size:11px;margin-top:4px">🔒 Podrás cambiarlo en ${diasParaNombre()} día${diasParaNombre()==1?'':'s'}</div>`:''}
+   <div class="grow" style="min-width:0">${tarjetaNivelMini()}${fbAuth()?`<div style="font-size:12px;color:var(--acc2);margin-bottom:6px">● Sesión iniciada</div>`:`<button class="pill" style="font-size:12px;padding:5px 10px;margin-bottom:8px;color:var(--warn)" onclick="go('social')">○ Sin sesión · Iniciar sesión ›</button>`}<div class="mut" style="font-size:12px;margin-bottom:4px">Tu nombre</div><input value="${esc(u.nombre||'')}" maxlength="30" placeholder="¿Cómo te llamas?" onchange="cambiarNombre(this)" ${diasParaNombre()>0?'readonly onclick="aviso(\'Podrás cambiar tu nombre en '+diasParaNombre()+' día(s)\')"':''}>${diasParaNombre()>0?`<div class="mut" style="font-size:11px;margin-top:4px">🔒 Podrás cambiarlo en ${diasParaNombre()} día${diasParaNombre()==1?'':'s'}</div>`:''}
    ${u.foto?`<button style="background:none;color:var(--mut);font-size:12px;padding:6px 0 0" onclick="db.usuario.foto='';save();render();syncPerfilPublico(true)">Quitar foto</button>`:''}</div></div>`}
 function fotoPerfil(inp){setTimeout(()=>syncPerfilPublico(true),1500);const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const S2=256,sz=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=S2;
   cv.getContext('2d').drawImage(img,(img.width-sz)/2,(img.height-sz)/2,sz,sz,0,0,S2,S2);URL.revokeObjectURL(img.src);db.usuario={...(db.usuario||{}),foto:cv.toDataURL('image/jpeg',0.8)};save();SFX.ok();render()};img.src=URL.createObjectURL(f)}
@@ -1834,9 +1834,9 @@ function bloquear(uid,n){db.bloqueados=[...new Set([...(db.bloqueados||[]),uid])
 function hace(t){if(!t)return 'ahora';const s=(Date.now()-t)/1000;return s<60?'ahora':s<3600?Math.floor(s/60)+' min':s<86400?Math.floor(s/3600)+' h':s<604800?Math.floor(s/86400)+' d':new Date(t).toLocaleDateString('es-MX',{day:'numeric',month:'short'})}
 // --- vistas ---
 function vSocial(){const a=fbAuth();if(!a)return vSocialEntrar();if(!SOC.posts.length&&!SOC.cargando&&!SOC.err&&!SOC.cargado){SOC.cargado=true;setTimeout(()=>cargarFeed(),0)}
-  const bl=db.bloqueados||[],uid=a.uid,vis=SOC.posts.filter(p=>!bl.includes(p.uid)&&(p.reportes<3||p.uid===uid));
+  const bl=db.bloqueados||[],uid=a.uid,vis=SOC.posts.filter(p=>!bl.includes(p.uid)&&!suspendido(p.uid)&&(p.reportes<3||p.uid===uid));
   return `<div class="row" style="align-items:center"><div class="grow"><h1 style="margin:0">Comunidad</h1><div class="mut" style="font-size:13px">Comparte tu progreso 💪</div></div><button class="icon" onclick="cargarFeed();cargarRanking(true)" aria-label="Actualizar"><svg class="ic" style="width:20px;height:20px"><use href="#i-refrescar"/></svg></button><button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()">${avatar(42)}</button></div>
-  <div style="height:14px"></div>${tarjetaSolicitudes()}${tarjetaNovedades()}${tarjetaGruposSocial()}${tarjetaReto()}${tarjetaRanking()}
+  <div style="height:14px"></div>${avisoSuspendido()}${tarjetaSolicitudes()}${tarjetaNovedades()}${tarjetaGruposSocial()}${tarjetaReto()}${tarjetaRanking()}
   ${SOC.err?`<div class="card" style="color:var(--warn)">⚠️ ${esc(SOC.err)}</div>`:''}
   ${vis.map(p=>`<div class="card" style="padding:14px">
     <div class="row" style="gap:10px;cursor:pointer" onclick="if(event.target.closest('.x'))return;S.volverPP='social';abrirPerfil('${p.uid}')">${p.avatar&&fotoOK(p.avatar)?`<img src="${p.avatar}" style="width:38px;height:38px;border-radius:50%;object-fit:cover">`:`<div class="avatar" style="width:38px;height:38px;font-size:16px">${esc(((p.nombre||'?')[0]||'?').toUpperCase())}</div>`}
@@ -1854,7 +1854,7 @@ function vSocialEntrar(bv){const m=S.socModo||'registro';
   return `<h1>Comunidad</h1><div class="sub">Comparte fotos y avances con otros que usan la app</div>${bv?'':tarjetaRankingAnon()}
   ${GL?`<button class="btn" style="background:#fff;color:#1f1f1f;margin-bottom:12px" onclick="entrarGoogle(this)">G&nbsp; Continuar con Google</button>`:''}<div class="card"><div class="tabs-in"><b class="${m==='registro'?'on':''}" onclick="S.socModo='registro';render()">Crear cuenta</b><b class="${m==='entrar'?'on':''}" onclick="S.socModo='entrar';render()">Iniciar sesión</b></div>
    ${m==='registro'?`<div class="mut" style="font-size:12px;margin:4px 0">Nombre visible</div><input id="soN" maxlength="30" value="${esc(db.usuario&&db.usuario.nombre||'')}" placeholder="Cómo te verán los demás">`:''}
-   <div class="mut" style="font-size:12px;margin:10px 0 4px">Correo</div><input id="soE" type="email" autocomplete="email" placeholder="tu@correo.com">
+   <div class="mut" style="font-size:12px;margin:10px 0 4px">Correo</div><input id="soE" type="email" autocomplete="email" placeholder="tu@correo.com" value="${esc(S.socEmail||'')}">
    <div class="mut" style="font-size:12px;margin:10px 0 4px">Contraseña</div><input id="soP" type="password" autocomplete="${m==='registro'?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres">
    ${m==='registro'?`<label class="row" style="gap:10px;margin-top:14px;font-size:13px;align-items:flex-start"><input id="soOK" type="checkbox" style="width:22px;height:22px;flex:none;margin-top:2px"><span>Tengo <b>13 años o más</b> y acepto las reglas: nada de desnudos, violencia, acoso, spam ni contenido peligroso. Las publicaciones reportadas se ocultan.</span></label>`:''}
    <button class="btn" style="margin-top:14px" onclick="enviarAuth('${m}',this)">${m==='registro'?'Crear cuenta':'Entrar'}</button>
@@ -1870,7 +1870,7 @@ async function enviarAuth(m,btn){const e=document.getElementById('soE').value.tr
   if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent='Un momento…'}
   try{const conLimite=(pr)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r(new Error('El servidor tardó demasiado. Revisa tu internet e intenta de nuevo.')),20000))]);
     if(m==='registro'){const n=document.getElementById('soN').value.trim();await conLimite(registro(e,pw,n));db.usuario={...(db.usuario||{}),nombre:n};save()}else await conLimite(entrar(e,pw));trasEntrar()}
-  catch(x){if(btn){btn.disabled=false;btn.textContent=btn.dataset.t}errorAuth(m==='registro'?'No se pudo crear la cuenta':'No se pudo entrar',esc(x&&x.message||String(x))+'<br><br><span style="font-size:12px">Si sigue fallando, toma captura de este mensaje.</span>')}}
+  catch(x){if(btn){btn.disabled=false;btn.textContent=btn.dataset.t}if(m==='registro'&&/EMAIL_EXISTS|ya tiene cuenta/i.test(x&&x.message||'')){S.socModo='entrar';S.socEmail=e;render();setTimeout(()=>{const ie=document.getElementById('soE'),ip=document.getElementById('soP');if(ie)ie.value=e;if(ip)ip.focus()},60);aviso('Ese correo ya tiene cuenta: escribe tu contraseña para entrar',4500);return}errorAuth(m==='registro'?'No se pudo crear la cuenta':'No se pudo entrar',esc(x&&x.message||String(x))+'<br><br><span style="font-size:12px">Si sigue fallando, toma captura de este mensaje.</span>')}}
 function nuevaPub(){S.pub={texto:'',foto:'',extra:false};pintarPub()}
 function resumenHoyTxt(){const rs=db.registros.filter(r=>r.fecha===hoy()),t=totDia();const L=[];if(rs.length){const ej=[...new Set(rs.map(r=>r.ej))];L.push(`🏋️ ${rs.length} series · ${ej.length} ejercicios`);const pr=rs.filter(r=>r.pr);if(pr.length)L.push('🏆 Récord: '+pr.map(p=>p.ej+' '+pU(p.peso)).join(', '))}
   if(t.kcal)L.push(`🥗 ${Math.round(t.kcal)} kcal · ${Math.round(t.p)} g proteína`);const r=rachaNut();if(r)L.push(`🔥 Racha de ${r} días`);return L.join('\n')}
@@ -1916,7 +1916,7 @@ function vBienvenida(){const m=S.socModo;document.body.classList.add('sinTabs');
    <button style="background:none;color:var(--mut);margin-top:22px;font-size:14px;text-decoration:underline" onclick="db.bienvenida=true;save();S.view=db.prefsHecho?'nutricion':'prefs';render()">Usar sin cuenta</button>
    <div class="mut" style="font-size:11px;margin-top:18px">Sin cuenta la app funciona igual; solo necesitas cuenta para la comunidad. Tus datos de entreno y comida se quedan en tu celular.</div></div>`}
 function tarjetaCuenta(){const a=fbAuth();if(!a)return `<div class="card"><h2><svg class="ic"><use href="#i-perfil"/></svg> Cuenta</h2><div class="mut" style="font-size:13px;margin:6px 0 10px">Crea una cuenta para usar la comunidad</div><button class="btn" onclick="go('social')">Iniciar sesión</button></div>`;
-  return `<div class="card"><h2><svg class="ic"><use href="#i-perfil"/></svg> Cuenta</h2><div class="mut" style="font-size:13px;margin:6px 0 10px">Sesión iniciada${a.email?' · '+esc(a.email):''}</div><button class="btn ghost" onclick="cerrarSesion()">Cerrar sesión</button><button class="btn ghost" style="margin-top:10px;color:var(--warn)" onclick="confirmarBorrarCuenta()">Borrar mi cuenta</button></div>`}
+  return `<div class="card"><h2><svg class="ic"><use href="#i-perfil"/></svg> Cuenta</h2><div class="mut" style="font-size:13px;margin:6px 0 10px">Sesión iniciada${a.email?' · '+esc(a.email):''}</div><div class="row" style="font-size:12px;gap:8px;margin:-4px 0 10px"><span class="mut grow" style="overflow-wrap:anywhere">Tu ID: <span style="user-select:all">${esc(a.uid)}</span>${esAdmin()?' · 🛡️ Administrador':''}</span><button class="pill" style="flex:none;padding:4px 10px;font-size:12px" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(a.uid)}').then(()=>aviso('ID copiado'))">Copiar</button></div><button class="btn ghost" onclick="cerrarSesion()">Cerrar sesión</button><button class="btn ghost" style="margin-top:10px;color:var(--warn)" onclick="confirmarBorrarCuenta()">Borrar mi cuenta</button></div>`}
 async function cerrarSesion(){if(GL)try{await GL.salir()}catch{}salir();aviso('Sesión cerrada')}
 function confirmarBorrarCuenta(){modal(`<h2>⚠️ Borrar mi cuenta</h2><div class="mut" style="margin:10px 0">Se borran tu cuenta y tus publicaciones de la comunidad. Tus datos de entreno y comida en este celular <b>no</b> se borran.</div><button class="btn" style="background:var(--warn)" onclick="borrarCuenta(this)">Sí, borrar para siempre</button><button class="btn ghost" style="margin-top:10px" onclick="cerrar()">Cancelar</button>`)}
 async function borrarCuenta(b){b.disabled=true;b.textContent='Borrando…';const a=fbAuth();
@@ -2101,8 +2101,8 @@ async function cargarRanking(forzar){if(RK.cargando||(!forzar&&RK.lista&&Date.no
     RK.fotos={};Object.values(perf).forEach(d=>{RK.fotos[d.id]=d.foto&&fotoOK(d.foto)?d.foto:''});RK.t=Date.now()}
   catch(e){RK.err=e.message}RK.cargando=false;if(S.view==='social')render();fotosRanking()}
 async function fotosRanking(){for(const x of filasRanking().filter(x=>!(x.uid in RK.fotos)).slice(0,12)){RK.fotos[x.uid]='';try{const d=docObj(await fsReq('GET','/usuarios/'+x.uid));RK.fotos[x.uid]=d.foto&&fotoOK(d.foto)?d.foto:''}catch{}}if(S.view==='social')render()}
-function filasRanking(){if(!RK.lista)return [];const me=miUid(),amigos=new Set((db.compas||[]).map(c=>c.u).filter(Boolean));
-  const miDiv=divisionDe(nivelDe(xpTotal()))[1];const l=RK.modo==='amigos'?RK.lista.filter(x=>x.uid===me||amigos.has(x.uid)):RK.modo==='div'?RK.lista.filter(x=>x.uid===me||divisionDe(x.nv||1)[1]===miDiv):RK.lista;const conPos=l.map((x,i)=>({...x,pos:i+1}));
+function filasRanking(){if(!RK.lista)return [];const RL=RK.lista.filter(x=>!suspendido(x.uid)),me=miUid(),amigos=new Set((db.compas||[]).map(c=>c.u).filter(Boolean));
+  const miDiv=divisionDe(nivelDe(xpTotal()))[1];const l=RK.modo==='amigos'?RL.filter(x=>x.uid===me||amigos.has(x.uid)):RK.modo==='div'?RL.filter(x=>x.uid===me||divisionDe(x.nv||1)[1]===miDiv):RL;const conPos=l.map((x,i)=>({...x,pos:i+1}));
   if(RK.ver)return conPos.slice(0,50);const top=conPos.slice(0,3),yo=conPos.find(x=>x.uid===me);return yo&&yo.pos>3?[...top,{sep:true},yo]:top}
 function tarjetaRanking(){if(!RK.lista&&!RK.cargando)setTimeout(()=>cargarRanking(),0);
   const d=new Date(),fin=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate(),mes=(m=>m[0].toUpperCase()+m.slice(1))(d.toLocaleDateString('es-MX',{month:'long',year:'numeric'})),me=miUid();
@@ -2529,11 +2529,40 @@ async function abrirPerfil(u){const a=fbAuth()||fbAnon();if(!a||!u)return;if(u==
     PP[u]={anon:!!perf.anon,nombre:String(perf.nombre||o.n||'Atleta').slice(0,30),foto:perf.foto&&fotoOK(perf.foto)?perf.foto:'',o,p:sd.p||null,meAgrego:me,posts,existe:!!us}}
   catch(e){PP[u]={err:e.message||'No se pudo cargar'}}
   if(S.view==='perfilPub'&&S.perfilU===u)render()}
+// ===== Administración: suspender cuentas y quitarlas de Social y del ranking =====
+var ADMINS=['ADMIN_UID'];
+function esAdmin(){const a=fbAuth();return !!a&&ADMINS.includes(a.uid)}
+var BAN={s:new Set(),t:0};
+async function cargarBaneados(forzar){if(!fbAuth()&&!fbAnon())return;if(!forzar&&Date.now()-BAN.t<5*6e4)return;BAN.t=Date.now();
+  try{const j=await fsReq('GET','/baneados?pageSize=300');BAN.s=new Set((j.documents||[]).map(d=>d.name.split('/').pop()))}catch(e){}}
+function suspendido(u){return !!(window.BAN&&BAN.s.has(u))}
+cargarRanking=(o=>async function(...a){await cargarBaneados();return o.apply(this,a)})(cargarRanking);
+cargarFeed=(o=>async function(...a){await cargarBaneados();return o.apply(this,a)})(cargarFeed);
+function tarjetaAdmin(u){const P=PP[u]||{},nom=esc(P.nombre||'esta cuenta'),ban=suspendido(u);
+  return `<div class="card" style="border-color:color-mix(in srgb,var(--warn) 45%,transparent)"><h2>🛡️ Administrador</h2>
+   ${ban?`<div style="color:var(--warn);font-size:13px;margin:6px 0 10px">Esta cuenta está suspendida: no aparece en Social ni en el ranking y no puede publicar ni escribir.</div><button class="btn ghost" onclick="adminSuspender('${esc(u)}',false,this)">↩️ Quitar suspensión</button>`
+   :`<div class="mut" style="font-size:13px;margin:6px 0 10px">Solo tú ves esto.</div>
+    <button class="btn" style="background:var(--warn)" onclick="confirmar('¿Suspender a ${nom}?','Desaparece de Social y del ranking para todos, se borran sus publicaciones y ya no podrá publicar, comentar ni mandar mensajes. Puedes quitar la suspensión después.',()=>adminSuspender('${esc(u)}',true))">⛔ Suspender cuenta</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="adminQuitarRanking('${esc(u)}',this)">🏆 Solo quitar del ranking de este mes</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="adminBorrarPosts('${esc(u)}',this)">🗑️ Solo borrar sus publicaciones</button>`}</div>`}
+async function adminQuitarRanking(u,b){if(b){b.disabled=true;b.textContent='Quitando…'}try{await fsReq('DELETE','/stats/'+u);if(RK.lista)RK.lista=RK.lista.filter(x=>x.uid!==u);aviso('✓ Quitado del ranking')}catch(e){aviso('No se pudo: '+e.message)}if(b){b.disabled=false;b.textContent='🏆 Solo quitar del ranking de este mes'}}
+async function adminBorrarPosts(u,b){if(b){b.disabled=true;b.textContent='Borrando…'}let n=0;
+  try{const rows=await fsReq('POST',':runQuery',{structuredQuery:{from:[{collectionId:'posts'}],where:{fieldFilter:{field:{fieldPath:'uid'},op:'EQUAL',value:{stringValue:u}}},limit:300}});
+    for(const r of rows||[]){if(!r.document)continue;try{await fsReq('DELETE','/posts/'+r.document.name.split('/').pop());n++}catch(e){}}
+    SOC.posts=SOC.posts.filter(p=>p.uid!==u);if(PP[u])PP[u].posts=[];aviso(`✓ ${n} publicación${n==1?'':'es'} borrada${n==1?'':'s'}`)}catch(e){aviso('No se pudo: '+e.message)}
+  if(b){b.disabled=false;b.textContent='🗑️ Solo borrar sus publicaciones'}render()}
+async function adminSuspender(u,on,b){if(b)b.disabled=true;
+  try{if(on){await fsReq('PATCH','/baneados/'+u,{fields:{t:{integerValue:String(Date.now())},n:{stringValue:String((PP[u]||{}).nombre||'').slice(0,40)}}});BAN.s.add(u);
+      await adminQuitarRanking(u).catch(()=>{});await adminBorrarPosts(u).catch(()=>{});aviso('⛔ Cuenta suspendida')}
+    else{await fsReq('DELETE','/baneados/'+u);BAN.s.delete(u);aviso('✓ Suspensión quitada')}}catch(e){aviso('No se pudo: '+e.message)}
+  if(b)b.disabled=false;render()}
+function avisoSuspendido(){return suspendido(miUid())?`<div class="card" style="border-color:color-mix(in srgb,var(--warn) 50%,transparent);font-size:14px">⛔ <b>Tu cuenta está suspendida</b> por no respetar las reglas de la comunidad. Ya no apareces en Social ni en el ranking, y no puedes publicar ni mandar mensajes. Tus datos de entreno y comida siguen en tu celular.</div>`:''}
 function vPerfilPub(){const u=S.perfilU,P=PP[u]||{cargando:true};
   const back=`<button class="back" onclick="go(S.volverPP||'social')">‹ Volver</button>`;
   if(P.cargando)return back+`<div class="card" style="text-align:center;padding:30px"><div class="esq" style="width:96px;height:96px;border-radius:50%;margin:0 auto"></div><div class="esq" style="height:16px;width:50%;margin:14px auto 0"></div></div>`;
   if(P.err)return back+`<div class="card" style="color:var(--warn)">⚠️ ${esc(P.err)}</div><button class="btn ghost" onclick="abrirPerfil('${esc(u)}')">Reintentar</button>`;
-  if(!P.existe)return back+`<div class="empty"><div>👤</div>Esta cuenta ya no existe</div>`;
+  if(!P.existe)return back+`<div class="empty"><div>👤</div>Esta cuenta ya no existe</div>`+(esAdmin()?tarjetaAdmin(u):'');
+  if(suspendido(u)&&!esAdmin())return back+`<div class="empty"><div>⛔</div>Esta cuenta está suspendida</div>`;
   const o=P.o||{},p=P.p,nv=(p&&p.nv)||1,pts=puntosDeStats(o,p),yo=yoAgregue(u),el=P.meAgrego,mutuo=yo&&el;
   const est=(v,l)=>`<div style="background:var(--card2);border-radius:14px;padding:10px 6px;text-align:center"><b style="font-size:20px">${v}</b><div class="mut" style="font-size:11px">${l}</div></div>`;
   const acc=!fbAuth()?`<div class="mut" style="font-size:13px">Crea una cuenta para agregar compas y mandar mensajes.</div>`:P.anon?`<div class="mut" style="font-size:13px">🕶️ Usa Repzo sin cuenta: aparece en el ranking, pero no recibe solicitudes ni mensajes.</div>`:mutuo?`<button class="btn" onclick="abrirChat('${esc(u)}')">💬 Mandar mensaje</button>`
@@ -2545,7 +2574,7 @@ function vPerfilPub(){const u=S.perfilU,P=PP[u]||{cargando:true};
     <h1 style="margin:12px 0 4px;font-size:26px">${esc(P.nombre)}</h1><div>${chipNivel(nv)} ${mutuo?'<span class="mut" style="font-size:12px">· ⚔️ Compas</span>':''}</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0">${est(pts.toLocaleString('es-MX'),'puntos del mes')}${est((p?p.dm:o.dm)||0,'días este mes')}${est(Math.min((p?p.rg:o.rg)||0,520),'sem. de racha')}</div>${acc}</div>${tarjetaRecordsPerfil(o)}
    ${P.posts.length?`<h2 style="margin:18px 4px 10px">Publicaciones</h2>`+P.posts.map(x=>`<div class="card" style="padding:14px"><div class="mut" style="font-size:12px">${hace(x.creado)}</div>${x.texto?`<div style="margin-top:6px;white-space:pre-wrap">${esc(x.texto)}</div>`:''}${x.foto&&fotoOK(x.foto)?`<img src="${x.foto}" loading="lazy" style="width:100%;border-radius:14px;margin-top:8px;display:block">`:''}<div class="mut" style="font-size:12px;margin-top:8px">🔥 ${x.fuego||0} · 💬 ${x.ncom||0}</div></div>`).join(''):`<div class="empty" style="padding:20px"><div>📸</div>Aún no publica nada</div>`}
-   <button class="btn ghost" style="margin-top:6px;color:var(--warn)" onclick="bloquearUsuario('${esc(u)}')">🚫 Bloquear</button><div style="height:70px"></div>`}
+   ${esAdmin()&&u!==miUid()?tarjetaAdmin(u):''}<button class="btn ghost" style="margin-top:6px;color:var(--warn)" onclick="bloquearUsuario('${esc(u)}')">🚫 Bloquear</button><div style="height:70px"></div>`}
 async function botonCompa(b,u){if(b){b.disabled=true;b.textContent='Un momento…'}try{const m=await agregarCompaUid(u,(PP[u]||{}).nombre);if(PP[u])PP[u].meAgrego=m||PP[u].meAgrego;SFX.record();vib([40,30,80]);aviso(m?'⚔️ ¡Ya son compas!':'📨 Solicitud enviada')}catch(e){aviso('⚠️ '+(e.message||'No se pudo'))}render()}
 function bloquearUsuario(u){confirmar('¿Bloquear a esta persona?','No verás sus publicaciones ni podrá mandarte mensajes.',async()=>{
   db.bloqueados=[...new Set([...(db.bloqueados||[]),u])];db.agregue=(db.agregue||[]).filter(x=>x!==u);const c=(db.compas||[]).find(x=>x.u===u);if(c)quitarCompa(c.id);else if(fbAuth())fsReq('DELETE',`/retos/${fbAuth().uid}/de/${u}`).catch(()=>{});
