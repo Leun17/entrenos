@@ -1871,7 +1871,7 @@ async function unirGoogle(email,b){const pw=(document.getElementById('unirP')||{
     const j=await fbFetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${FB.key}`,{idToken:a.idToken,postBody:'id_token='+encodeURIComponent(S.unirG.tok)+'&providerId=google.com',requestUri:'http://localhost',returnSecureToken:true});
     if(j.idToken)guardarAuth({...j,email});const nom=S.unirG.nom;S.unirG=null;await asegurarPerfil(nom);cerrar();aviso('✓ Cuentas unidas: ya puedes entrar con Google o con tu correo');trasEntrar()}
   catch(e){b.disabled=false;b.textContent='Unir cuentas';aviso(e.message||'No se pudo unir')}}
-function trasEntrar(){limpiarAnonTrasEntrar();setTimeout(ofrecerRestaurar,1800);db.bienvenida=true;save();if(!db.prefsHecho)S.view='prefs';setTimeout(syncDuelos,500);SOC.cargado=false;SFX.ok();if(S.view==='bienvenida')S.view=db.prefsHecho?'nutricion':'prefs';render()}
+function trasEntrar(){limpiarAnonTrasEntrar();setTimeout(ofrecerRestaurar,1800);db.bienvenida=true;save();if(!db.prefsHecho)S.view='prefs';setTimeout(syncDuelos,500);SOC.cargado=false;SFX.ok();if(S.view==='bienvenida'||S.view==='onb'){S.view=db.prefsHecho?'nutricion':'prefs';window.scrollTo(0,0)}render()}
 function vBienvenida(){const m=S.socModo;document.body.classList.add('sinTabs');
   if(m)return `<button class="topbtn" onclick="S.socModo=null;render()">‹</button>`+vSocialEntrar(true);
   return `<div style="min-height:80vh;display:flex;flex-direction:column;justify-content:center;text-align:center">
