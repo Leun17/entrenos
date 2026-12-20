@@ -47,6 +47,8 @@ input:focus{border-color:var(--acc)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
 .stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
+.carr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.carr::-webkit-scrollbar{display:none}.carr>.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:0 16px;box-sizing:border-box}
+.puntos{display:flex;justify-content:center;gap:6px;margin-top:8px}.puntos i{width:6px;height:6px;border-radius:9px;background:var(--line);transition:width .25s,background .25s;cursor:pointer}.puntos i.on{width:16px;background:var(--acc)}
 .stats4{grid-template-columns:repeat(4,1fr);gap:8px}.stats4 .stat{padding:12px 4px;min-width:0}.stats4 .stat b{font-size:20px}.stats4 .stat span{font-size:11px;display:block;line-height:1.2}
 .tabs{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;background:var(--nav);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:6px;z-index:5}
 .tabs button{flex:1;background:none;padding:10px 0;border-radius:16px;color:var(--mut);font-size:11px;font-weight:600}
@@ -644,22 +646,30 @@ async function preguntar(txt){
   const q=(txt||$('#q')?.value||'').trim();if(!q||pensando)return;if(/^Dame ideas de qué pedir si como f/.test(q)){abrirComerFuera();return}if(!contarCoach())return;
   chat.push({role:'user',content:q});pensando=true;render();
   try{let resp=await llamarIA();const ts=typeof buscarConocimiento==='function'?buscarConocimiento(q,2):[];const fs=[...new Set(ts.flatMap(t=>t.f))].map(id=>KB_FUENTES[id]).filter(Boolean);if(fs.length)resp+='\n\n📚 Biblioteca Repzo: '+fs.map(f=>f.a.split(',')[0].split(' ')[0]+' '+f.y).join(' · ');chat.push({role:'assistant',content:resp});if(window._vozCoach||localStorage.getItem('coachVoz')==='on')hablar(resp);window._vozCoach=false}
-  catch(e){chat.push({role:'assistant',content:'⚠️ No pude conectarme. Revisa tu internet e intenta de nuevo.'+(e.message?`\n(${e.message})`:'')})}
+  catch(e){const m=e.message||'';chat.push({role:'assistant',content:/conexión/i.test(m)?'⚠️ No hay conexión. Revisa tu internet e intenta de nuevo.':'⚠️ El servicio de IA está saturado en este momento. Intenta de nuevo en un minuto.'+(m?`\n(${m})`:'')})}
   pensando=false;chat=chat.slice(-30);localStorage.setItem('chat',JSON.stringify(chat));if(S.view==='coach')render();
 }
+// ===== IA: una sola ruta para Coach, voz, foto y etiquetas =====
+// 1) key personal de Gemini (Ajustes)  2) Gemini por Firebase AI Logic (gratis, la key secreta nunca va en la app)  3) servicio gratuito de respaldo
+const IA={sinLogic:0,modelos:['gemini-2.5-flash','gemini-2.0-flash']};
+function iaTexto(j){const c=j&&j.candidates&&j.candidates[0];const t=c&&c.content&&(c.content.parts||[]).map(x=>x.text||'').join('');if(!t)throw new Error(c&&c.finishReason==='SAFETY'?'La IA no quiso responder eso':'Respuesta vacía');return t}
+async function iaFetch(url,op,ms=45000){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);try{return await fetch(url,{...op,signal:ac.signal})}catch(e){throw new Error(e.name==='AbortError'?'La IA tardó demasiado':'Sin conexión')}finally{clearTimeout(t)}}
+async function iaGenerar({sys='',hist=null,parts=null}){
+  const contents=parts?[{role:'user',parts}]:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]}));
+  const body=JSON.stringify({...(sys?{systemInstruction:{parts:[{text:sys}]}}:{}),contents}),H={'Content-Type':'application/json'};let ult='';
+  const key=localStorage.getItem('gemKey');
+  if(key){const r=await iaFetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:H,body});const j=await r.json().catch(()=>({}));if(r.ok)return iaTexto(j);ult='Gemini (tu key): '+(j.error&&j.error.message||r.status)}
+  if(Date.now()>IA.sinLogic){for(const m of IA.modelos){try{const r=await iaFetch(`https://firebasevertexai.googleapis.com/v1beta/projects/${FB.proj}/models/${m}:generateContent`,{method:'POST',headers:{...H,'x-goog-api-key':FB.key},body});const j=await r.json().catch(()=>({}));
+      if(r.ok)return iaTexto(j);ult='Gemini '+r.status;if(r.status===403||r.status===401){IA.sinLogic=Date.now()+6e5;break}if(r.status===404)continue;if(r.status!==429&&r.status<500)break}catch(e){ult=e.message;if(/conexión/.test(e.message))throw e}}}
+  // Respaldo gratuito: mensajes más cortos y un reintento
+  const conv=pp=>pp.map(x=>x.inline_data?{type:'image_url',image_url:{url:'data:'+x.inline_data.mime_type+';base64,'+x.inline_data.data}}:{type:'text',text:x.text});
+  for(const corto of [false,true]){const sy=sys?sys.slice(0,corto?2500:7000):'',hh=parts?[{role:'user',content:parts.length===1&&parts[0].text!=null?parts[0].text.slice(0,corto?3000:12000):conv(parts)}]:hist.slice(corto?-4:-10).map(m=>({role:m.role,content:String(m.content).slice(0,corto?1500:4000)}));
+    try{const r=await iaFetch('https://text.pollinations.ai/openai',{method:'POST',headers:H,body:JSON.stringify({model:'openai',messages:[...(sy?[{role:'system',content:sy}]:[]),...hh],private:true})},40000);
+      if(r.ok){const j=await r.json();const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(t)return t}ult='Servicio gratuito ocupado ('+r.status+')'}catch(e){ult=e.message;if(/conexión/.test(e.message))throw e}}
+  throw new Error(ult||'La IA no respondió')}
 async function llamarIA(){
-  const ultQ=(chat.filter(m=>m.role==='user').slice(-1)[0]||{}).content||'',sys=SYS+(typeof KB_REGLAS!=='undefined'?'\n\n'+KB_REGLAS+contextoConocimiento(ultQ):'')+contexto(),hist=chat.filter(m=>!m.content.startsWith('⚠️')).slice(-12).map(m=>({role:m.role,content:m.content})),key=localStorage.getItem('gemKey');
-  if(key){
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]}))})});
-    const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
-    return j.candidates[0].content.parts.map(p=>p.text).join('');
-  }
-  const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({model:'openai',messages:[{role:'system',content:sys},...hist],private:true})});
-  if(!r.ok)throw new Error('Servicio gratuito ocupado ('+r.status+')');
-  const j=await r.json();return j.choices[0].message.content;
-}
+  const ultQ=(chat.filter(m=>m.role==='user').slice(-1)[0]||{}).content||'',sys=SYS+(typeof KB_REGLAS!=='undefined'?'\n\n'+KB_REGLAS+contextoConocimiento(ultQ):'')+contexto(),hist=chat.filter(m=>!m.content.startsWith('⚠️')).slice(-12).map(m=>({role:m.role,content:m.content}));
+  return iaGenerar({sys,hist})}
 // ===== Cardio =====
 const ACTS=[['Caminadora','🚶'],['Correr','🏃'],['Bicicleta','🚴'],['Elíptica','⚙️'],['Escaladora','🪜'],['Remo','🚣'],['Cuerda','🪢'],['Natación','🏊'],['HIIT','🔥'],['Otro','❤️']];
 let C={act:'Caminadora',min:20,km:'',int:'Media'};
@@ -761,20 +771,20 @@ function vNutricion(){
   const pz=db.pesos.slice(-8);
   return `<div class="row" style="align-items:center;margin-bottom:14px"><div class="grow" style="min-width:0"><div class="mut" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} 👋 · ${(OBJ[db.perfil.obj]||OBJ.mant).e} ${(OBJ[db.perfil.obj]||OBJ.mant).n}</div><h1 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nombreUsr())}</h1></div>${db.sesion?`<button class="sesAj" onclick="go('ajustes',{volver:S.view})" aria-label="Ajustes"><svg class="ic" style="width:21px;height:21px"><use href="#i-ajustes"/></svg></button>`:''}<button class="flama ${rachaNut()?'on':''}" onclick="go('logros',{volverL:S.view})"><span><svg class="ic" style="width:18px;height:18px;color:#ff8a3d"><use href="#i-flama"/></svg></span><b>${rachaNut()}</b></button><button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()" aria-label="Menú">${avatar(46)}</button></div>
   ${tarjetaAyunoMini()}${tarjetaEntrenoHoy()}${calendarioNut()}
-  <div class="card" style="padding:14px 16px"><div class="row" style="gap:16px;align-items:center">
+  <div class="card" style="padding:14px 0 8px"><div class="carr" id="carrNut" onscroll="carrPunto(this)"><div class="slide"><div class="row" style="gap:16px;align-items:center">
    <div style="position:relative;width:108px;height:108px;flex:none"><svg width="108" height="108" viewBox="0 0 108 108"><circle cx="54" cy="54" r="${R}" fill="none" stroke="var(--card2)" stroke-width="10"/>
     <circle cx="54" cy="54" r="${R}" fill="none" stroke="${rest<0?'var(--warn)':'url(#rg)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-pct)}" transform="rotate(-90 54 54)" style="transition:stroke-dashoffset .5s"/>
     <defs><linearGradient id="rg"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="var(--acc2)"/></linearGradient></defs></svg>
     <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div style="font-size:22px;font-weight:800;line-height:1">${Math.abs(Math.round(rest))}</div><div class="mut" style="font-size:10px">${rest<0?'de más':'restantes'}</div></div></div></div>
    <div class="grow" style="min-width:0"><div class="row" style="font-size:12px;margin-bottom:5px"><span class="grow mut">🔥 <b style="color:var(--txt)">${Math.round(t.kcal)}</b> / ${m.kcal} kcal</span></div>
-    ${bar('Proteína',t.p,m.p,'#ff7a9a')}${bar('Carbos',t.c,m.c,'#ffc542')}${bar('Grasa',t.g,m.g,'#22d3a6')}<div style="cursor:pointer" onclick="aviso('Cuenta todo el azúcar, también el natural de la fruta y la leche. La OMS recomienda que el azúcar añadido (refrescos, dulces, miel, jugos) sea menos del 10 % de tus calorías; la referencia de esta barra es ese 10 %.',6500)">${bar('🍬 Azúcares',t.az||0,m.az,'#c58cff')}</div></div></div></div>
+    ${bar('Proteína',t.p,m.p,'#ff7a9a')}${bar('Carbos',t.c,m.c,'#ffc542')}${bar('Grasa',t.g,m.g,'#22d3a6')}<div style="cursor:pointer" onclick="aviso('Cuenta todo el azúcar, también el natural de la fruta y la leche. La OMS recomienda que el azúcar añadido (refrescos, dulces, miel, jugos) sea menos del 10 % de tus calorías; la referencia de esta barra es ese 10 %.',6500)">${bar('🍬 Azúcares',t.az||0,m.az,'#c58cff')}</div></div></div></div><div class="slide">${slideMicros()}</div></div><div class="puntos" role="tablist"><i class="${S.nutSlide?'':'on'}" onclick="carrIr(0)"></i><i class="${S.nutSlide?'on':''}" onclick="carrIr(1)"></i></div></div>${S.nutSlide?`<img src="data:," style="display:none" onerror="const c=document.getElementById('carrNut');if(c)c.scrollLeft=c.clientWidth">`:''}
   ${tarjetaAlertaProt()}${tarjetaAlertaMicro()}
   ${COMIDAS.map(([cm,e])=>{const it=hoyC.filter(c=>c.comida===cm),kc=it.reduce((a,c)=>a+c.kcal,0);
     const mk=Math.round(m.kcal*reparto()[cm]/100);return `<div class="card"><div class="row"><div class="grow" style="min-width:0"><h2 style="white-space:nowrap;display:flex;align-items:center;gap:6px;margin:0">${e}<span style="overflow:hidden;text-overflow:ellipsis">${cm}</span></h2><span class="mut" style="font-size:12.5px"><b style="color:${kc>mk*1.15?'var(--warn)':'var(--txt)'}">${Math.round(kc)}</b> / ${mk} kcal</span></div>${!it.length&&db.comidas.some(c=>c.comida===cm&&c.fecha===(()=>{const d=new Date();d.setDate(d.getDate()-1);return fstr(d)})())?`<button class="icon" style="width:auto;height:34px;padding:0 10px;font-size:12px" onclick="copiarAyer('${cm}')">↺ Ayer</button>`:''}<button class="icon" style="width:34px;height:34px;background:var(--acc)" onclick="abrirAli('${cm}')">＋</button></div>
     <div class="bar" style="height:5px;margin:8px 0 2px"><div style="width:${Math.min(100,kc/Math.max(1,mk)*100)}%;background:${kc>mk*1.15?'var(--warn)':'var(--acc)'}"></div></div>
     ${it.map(c=>`<div class="set"><div class="grow"><b>${esc(c.n)}</b><div class="mut">${esc(c.cant)} · ${Math.round(c.kcal)} kcal · P ${Math.round(c.p)} g</div></div><button class="x" onclick="db.comidas.splice(${c.k},1);save();render()">✕</button></div>`).join('')}</div>`}).join('')}
   <div style="text-align:right;margin:-4px 4px 10px"><button class="x" style="font-size:12px" onclick="editarReparto()">⚙️ Reparto por comida</button></div>
-  ${tarjetaMicros()}${tarjetaAgua()}<!--PESO-->
+  ${tarjetaAgua()}<!--PESO-->
   <div class="card"><div class="row"><h2 class="grow">⚖️ Peso corporal</h2><b>${db.perfil.peso} kg</b></div>
    <div class="row" style="margin-top:10px"><input id="pesoHoy" type="number" inputmode="decimal" step="0.1" placeholder="Peso de hoy (kg)"><button class="icon" style="background:var(--acc)" onclick="const v=+$('#pesoHoy').value;if(v>0){regPeso(v);render()}">✓</button></div>
    ${pz.length>1?`<div class="mut" style="margin-top:10px">${pz.map(x=>`${fmtF(x.fecha)}: <b style="color:var(--txt)">${x.kg}</b>`).join(' · ')}</div><div class="mut" style="margin-top:6px">Cambio: ${(pz[pz.length-1].kg-pz[0].kg>0?'+':'')+Math.round((pz[pz.length-1].kg-pz[0].kg)*10)/10} kg</div>`:'<div class="mut" style="margin-top:8px">Pésate 1 vez por semana en ayunas para ver tu tendencia</div>'}${graficaPeso()}</div>
@@ -932,11 +942,7 @@ async function procesarTabla(file){
 }
 async function interpretarIA(texto){
   const prompt=`Este es el texto (OCR, puede tener errores) de una tabla nutrimental de un producto:\n"""\n${texto.slice(0,3000)}\n"""\nDevuelve SOLO un JSON con los valores POR CADA 100 g (o 100 ml). Si la tabla solo trae valores por porción, conviértelos a 100 g usando el tamaño de porción. Usa la energía en kcal (no kJ). Carbohidratos = hidratos de carbono disponibles/totales. Azúcares = azúcares totales (no añadidos). Formato exacto: {"nombre":string|null,"porcion_g":number|null,"kcal":number|null,"proteina":number|null,"carbos":number|null,"grasa":number|null,"azucares":number|null}`;
-  const key=localStorage.getItem('gemKey');let out;
-  if(key){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}]})});
-    const j=await r.json();out=j.candidates[0].content.parts.map(p=>p.text).join('')}
-  else{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'user',content:prompt}],private:true})});
-    const j=await r.json();out=j.choices[0].message.content}
+  const out=await iaGenerar({parts:[{text:prompt}]});
   const o=JSON.parse(out.slice(out.indexOf('{'),out.lastIndexOf('}')+1));
   if(o.kcal==null)return null;
   return {n:o.nombre,pg:o.porcion_g,kcal:+o.kcal,p:+o.proteina,c:+o.carbos,g:+o.grasa,az:o.azucares==null?null:+o.azucares};
@@ -1163,9 +1169,7 @@ function itemDe(nombre,gr,est){const a=buscarAli(nombre);if(a){const f=gr/100;re
   if(est)return {n:nombre,gr,kcal:+est.kcal||0,p:+est.p||0,c:+est.c||0,g:+est.g||0,az:+est.az||0,base:'ia',on:true};return null}
 async function interpretarComidaIA(t){
   const prompt=`El usuario dijo lo que comió: "${t}". Devuelve SOLO un JSON array. Cada elemento: {"buscar":"nombre corto y genérico del alimento en español de México (ej. 'huevo entero','tortilla de maíz','arroz blanco cocido')","gramos":número estimado de gramos totales consumidos,"kcal":número,"p":proteína g,"c":carbohidratos g,"g":grasa g,"az":azúcares g} con los valores para ESA cantidad. Usa porciones típicas mexicanas si no dice cantidad.`;
-  const key=localStorage.getItem('gemKey');let out;
-  if(key){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}]})});out=(await r.json()).candidates[0].content.parts.map(p=>p.text).join('')}
-  else{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'user',content:prompt}],private:true})});out=(await r.json()).choices[0].message.content}
+  const out=await iaGenerar({parts:[{text:prompt}]});
   const arr=JSON.parse(out.slice(out.indexOf('['),out.lastIndexOf(']')+1));
   return arr.slice(0,12).map(x=>itemDe(String(x.buscar||''),Math.max(1,Math.min(3000,Math.round(+x.gramos||100))),x)).filter(Boolean);
 }
@@ -1685,9 +1689,7 @@ function fotoPlato(){elegirFoto(true,async inp=>{const f=inp.files[0];if(!f)retu
   try{A.voz.items=await analizarPlato(b64)}catch(e){A.voz.items=[];A.voz.err=e.message||'No se pudo analizar'}pintarAli()})}
 async function analizarPlato(b64){const data=b64.slice(b64.indexOf(',')+1);
   const prompt=`Eres nutriólogo. Identifica cada alimento visible en la foto y estima la porción. Devuelve SOLO un JSON array: [{"buscar":"nombre genérico en español de México","gramos":número,"kcal":número,"p":proteína g,"c":carbohidratos g,"g":grasa g,"az":azúcares g}] con valores para esa porción. Considera aceite visible. Si no es comida, devuelve [].`;
-  const key=localStorage.getItem('gemKey');let out;
-  if(key){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data}}]}]})});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Gemini '+r.status);out=j.candidates[0].content.parts.map(p=>p.text).join('')}
-  else{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:b64}}]}],private:true})});if(!r.ok)throw new Error('El servicio gratuito no pudo ver la foto ('+r.status+'). Prueba con una key de Gemini en Ajustes.');out=(await r.json()).choices[0].message.content}
+  const out=await iaGenerar({parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data}}]});
   const arr=JSON.parse(out.slice(out.indexOf('['),out.lastIndexOf(']')+1));
   return arr.slice(0,10).map(x=>{const gr=Math.max(1,Math.min(2000,Math.round(+x.gramos||100)));return {n:String(x.buscar||'Alimento'),gr,kcal:+x.kcal||0,p:+x.p||0,c:+x.c||0,g:+x.g||0,az:+x.az||0,base:'ia',on:true}})}
 // ---- 10 · Macros por comida ----
@@ -2643,6 +2645,14 @@ function microsDia(f=hoy()){const tot={},cnt={};let kT=0,kC=0;
 function fmtMicro(v,u){return v>=100?Math.round(v).toLocaleString('es-MX'):v>=10?v.toFixed(0):v>=1?v.toFixed(1):v.toFixed(2)}
 function filaMicro([k,n,u,dv,grp,tipo],v){const pc=dv?v/dv:0,col=tipo==='max'?(pc>1?'var(--warn)':pc>.8?'var(--gold)':'var(--acc2)'):(pc>=1?'var(--acc2)':pc>=.5?'var(--gold)':'var(--mut)');
   return `<div style="margin-top:10px"><div class="row" style="font-size:13px;gap:6px"><span class="grow">${n}</span><b>${v==null?'—':fmtMicro(v,u)}</b><span class="mut">${u}${dv?` · ${tipo==='max'?'máx ':''}${fmtMicro(dv,u)}`:''}</span></div>${dv&&v!=null?`<div class="bar" style="height:5px;margin-top:4px"><div style="width:${Math.min(100,pc*100)}%;background:${col}"></div></div>`:''}</div>`}
+function slideMicros(){try{if(typeof MICROS==='undefined')return '';const D=microsDia();
+  const fila=([k,n,u,dv,g,tipo])=>{const v=D.kT&&D.tot[k]!=null?D.tot[k]:0,pc=dv?v/dv:0,col=tipo==='max'?(pc>1?'var(--warn)':pc>.8?'var(--gold)':'var(--acc2)'):(pc>=1?'var(--acc2)':pc>=.5?'var(--gold)':'#8fa3ff');
+    return `<div style="margin-bottom:5px"><div class="row" style="font-size:12px;gap:4px"><span class="grow mut">${n}${tipo==='max'?' <span style="font-size:10px">(máx.)</span>':''}</span><b>${v<10?Math.round(v*10)/10:Math.round(v).toLocaleString('es-MX')}</b><span class="mut">/ ${dv.toLocaleString('es-MX')} ${u}</span></div><div class="bar" style="height:5px;margin-top:3px"><div style="width:${Math.min(100,pc*100)}%;background:${col}"></div></div></div>`};
+  const def=MICRO_DEF().filter(x=>['fib','na','sat','col'].includes(x[0]));
+  return `<div class="row" style="font-size:12px;margin-bottom:5px"><span class="grow mut"><svg class="ic"><use href="#i-micro"/></svg> <b style="color:var(--txt)">Otros nutrientes</b>${D.kT&&D.cob<.95?` · datos del ${Math.round(D.cob*100)} %`:''}</span><button class="x" style="font-size:12px;color:var(--acc);flex:none;padding:0" onclick="verMicros()">Vitaminas y minerales ›</button></div>
+   ${def.map(fila).join('')}${D.kT?'':'<div class="mut" style="font-size:11px;margin-top:2px">Registra lo que comes para llenar estas barras.</div>'}`}catch(e){return ''}}
+function carrPunto(c){const i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));if(i!==(S.nutSlide||0)){S.nutSlide=i;if(i)hap('tick');c.parentElement.querySelectorAll('.puntos i').forEach((d,k)=>d.classList.toggle('on',k===i))}}
+function carrIr(i){const c=document.getElementById('carrNut');if(c)c.scrollTo({left:c.clientWidth*i,behavior:'smooth'})}
 function tarjetaMicros(){try{if(typeof MICROS==='undefined')return '';const D=microsDia();if(!D.kT)return `<div class="card" style="padding:14px 16px"><div class="row"><h2 class="grow" style="font-size:16px;white-space:nowrap"><svg class="ic"><use href="#i-micro"/></svg> Otros nutrientes</h2><button class="x" style="font-size:12px;color:var(--acc);white-space:nowrap;flex:none" onclick="verMicros()">Vitaminas ›</button></div><div class="mut" style="font-size:13px;margin-top:4px">Registra lo que comes y aquí verás tu fibra, sodio, vitaminas y minerales del día.</div></div>`;const def=MICRO_DEF().filter(x=>x[4]==='otros'&&x[0]!=='trans');
   return `<div class="card" style="padding:14px 16px"><div class="row"><h2 class="grow" style="font-size:16px;white-space:nowrap"><svg class="ic"><use href="#i-micro"/></svg> Otros nutrientes</h2><button class="x" style="font-size:12px;color:var(--acc);white-space:nowrap;flex:none" onclick="verMicros()">Vitaminas ›</button></div>
    ${def.map(d=>filaMicro(d,D.tot[d[0]]!=null?D.tot[d[0]]:(D.cob?0:null))).join('')}
