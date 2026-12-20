@@ -679,13 +679,18 @@ async function iaLeerSSE(r,onDelta){let txt='',buf='';const ev=l=>{if(!l.startsW
   if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){ev(buf.slice(0,i).trim());buf=buf.slice(i+1)}}ev(buf.trim())}
   else (await r.text()).split('\n').forEach(l=>ev(l.trim()));
   if(!txt)throw new Error('Respuesta vacía');return txt}
+// App Check (Play Integrity): token que prueba que la petición viene de Repzo instalada desde Play. Si falla, se sigue sin él.
+const ACK={t:'',exp:0,falla:0};
+async function appCheckToken(){try{if(ACK.t&&Date.now()<ACK.exp-6e4)return ACK.t;if(Date.now()<ACK.falla)return '';const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return '';
+  const P=(C.Plugins&&C.Plugins.AppCheck)||C.registerPlugin('AppCheck');const r=await Promise.race([P.token({apiKey:FB.key,appId:FB.android,proj:FB.proj}),new Promise((_,rj)=>setTimeout(()=>rj(new Error('tiempo')),8000))]);
+  ACK.t=r&&r.token||'';ACK.exp=+(r&&r.exp)||Date.now()+30*6e4;return ACK.t}catch(e){console.log('[AppCheck]',e&&e.message);ACK.falla=Date.now()+3e5;return ''}}
 async function iaGenerar({sys='',hist=null,parts=null,onDelta=null}){
   const contents=parts?[{role:'user',parts}]:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]}));
   const body=JSON.stringify({...(sys?{systemInstruction:{parts:[{text:sys}]}}:{}),contents}),H={'Content-Type':'application/json'};let ult='';
   const key=localStorage.getItem('gemKey');
   if(key){const r=await iaFetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:'+(onDelta?'streamGenerateContent?alt=sse&':'generateContent?')+'key='+encodeURIComponent(key),{method:'POST',headers:H,body},90000);
     if(r.ok){try{return onDelta?await iaLeerSSE(r,onDelta):iaTexto(await r.json())}catch(e){ult=e.message}}else{const j=await r.json().catch(()=>({}));ult='Gemini (tu key): '+(j.error&&j.error.message||r.status)}}
-  if(Date.now()>IA.sinLogic){for(const m of IA.modelos){try{const r=await iaFetch(`https://firebasevertexai.googleapis.com/v1beta/projects/${FB.proj}/models/${m}:`+(onDelta?'streamGenerateContent?alt=sse':'generateContent'),{method:'POST',headers:{...H,'x-goog-api-key':FB.key},body},onDelta?90000:45000);
+  if(Date.now()>IA.sinLogic){const ack=await appCheckToken();for(const m of IA.modelos){try{const r=await iaFetch(`https://firebasevertexai.googleapis.com/v1beta/projects/${FB.proj}/models/${m}:`+(onDelta?'streamGenerateContent?alt=sse':'generateContent'),{method:'POST',headers:{...H,'x-goog-api-key':FB.key,...(ack?{'X-Firebase-AppCheck':ack}:{})},body},onDelta?90000:45000);
       if(r.ok){try{return onDelta?await iaLeerSSE(r,onDelta):iaTexto(await r.json())}catch(e){ult=e.message;continue}}const j=await r.json().catch(()=>({}));ult='Gemini '+r.status;if(r.status===403||r.status===401){IA.sinLogic=Date.now()+6e5;break}if(r.status===404)continue;if(r.status!==429&&r.status<500)break}catch(e){ult=e.message;if(/conexión/.test(e.message))throw e}}}
   // Respaldo gratuito: mensajes más cortos y un reintento
   const conv=pp=>pp.map(x=>x.inline_data?{type:'image_url',image_url:{url:'data:'+x.inline_data.mime_type+';base64,'+x.inline_data.data}}:{type:'text',text:x.text});
@@ -1770,7 +1775,7 @@ revisarLogros();
 render();barraSesion();
 setTimeout(()=>buscarActualizacion(false),2500);
 // ===================== SOCIAL (Firebase por REST) =====================
-const FB={key:'AIzaSyAi8QuOZiDnqqCcNwDIbnIaJF1MBNtcUgM',proj:'entrenos-e6ea3'};
+const FB={key:'AIzaSyAi8QuOZiDnqqCcNwDIbnIaJF1MBNtcUgM',proj:'entrenos-e6ea3',android:'1:229497000798:android:fea510d340146f5b2875cf'};
 const FS_BASE=`https://firestore.googleapis.com/v1/projects/${FB.proj}/databases/(default)/documents`;
 const fbAuth=()=>{try{return JSON.parse(localStorage.getItem('fbAuth')||'null')}catch{return null}};
 async function fbFetch(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(errFB(j.error&&j.error.message));return j}
