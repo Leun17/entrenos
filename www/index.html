@@ -684,18 +684,19 @@ const ACK={t:'',exp:0,falla:0};
 async function appCheckToken(){try{if(ACK.t&&Date.now()<ACK.exp-6e4)return ACK.t;if(Date.now()<ACK.falla)return '';const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return '';
   const P=(C.Plugins&&C.Plugins.AppCheck)||C.registerPlugin('AppCheck');const r=await Promise.race([P.token({apiKey:FB.key,appId:FB.android,proj:FB.proj}),new Promise((_,rj)=>setTimeout(()=>rj(new Error('tiempo')),8000))]);
   ACK.t=r&&r.token||'';ACK.exp=+(r&&r.exp)||Date.now()+30*6e4;return ACK.t}catch(e){console.log('[AppCheck]',e&&e.message);ACK.falla=Date.now()+3e5;return ''}}
-async function iaGenerar({sys='',hist=null,parts=null,onDelta=null}){
+async function iaGenerar({sys='',hist=null,parts=null,onDelta=null,cfg=null,ms=0}){
   const contents=parts?[{role:'user',parts}]:hist.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.content}]}));
-  const body=JSON.stringify({...(sys?{systemInstruction:{parts:[{text:sys}]}}:{}),contents}),H={'Content-Type':'application/json'};let ult='';
+  // cfg: generationConfig de Gemini (objeto o función por modelo), p. ej. respuesta JSON con esquema fijo
+  const cuerpo=m=>{const g=typeof cfg==='function'?cfg(m):cfg;return JSON.stringify({...(sys?{systemInstruction:{parts:[{text:sys}]}}:{}),contents,...(g?{generationConfig:g}:{})})},H={'Content-Type':'application/json'};let ult='';const body=cuerpo('gemini-flash-latest');
   const key=localStorage.getItem('gemKey');
-  if(key){const r=await iaFetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:'+(onDelta?'streamGenerateContent?alt=sse&':'generateContent?')+'key='+encodeURIComponent(key),{method:'POST',headers:H,body},90000);
+  if(key){const r=await iaFetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:'+(onDelta?'streamGenerateContent?alt=sse&':'generateContent?')+'key='+encodeURIComponent(key),{method:'POST',headers:H,body},ms||90000);
     if(r.ok){try{return onDelta?await iaLeerSSE(r,onDelta):iaTexto(await r.json())}catch(e){ult=e.message}}else{const j=await r.json().catch(()=>({}));ult='Gemini (tu key): '+(j.error&&j.error.message||r.status)}}
-  if(Date.now()>IA.sinLogic){const ack=await appCheckToken();for(const m of IA.modelos){try{const r=await iaFetch(`https://firebasevertexai.googleapis.com/v1beta/projects/${FB.proj}/models/${m}:`+(onDelta?'streamGenerateContent?alt=sse':'generateContent'),{method:'POST',headers:{...H,'x-goog-api-key':FB.key,...(ack?{'X-Firebase-AppCheck':ack}:{})},body},onDelta?90000:45000);
+  if(Date.now()>IA.sinLogic){const ack=await appCheckToken();for(const m of IA.modelos){try{const r=await iaFetch(`https://firebasevertexai.googleapis.com/v1beta/projects/${FB.proj}/models/${m}:`+(onDelta?'streamGenerateContent?alt=sse':'generateContent'),{method:'POST',headers:{...H,'x-goog-api-key':FB.key,...(ack?{'X-Firebase-AppCheck':ack}:{})},body:cuerpo(m)},ms||(onDelta?90000:45000));
       if(r.ok){try{return onDelta?await iaLeerSSE(r,onDelta):iaTexto(await r.json())}catch(e){ult=e.message;continue}}const j=await r.json().catch(()=>({}));ult='Gemini '+r.status;if(r.status===403||r.status===401){IA.sinLogic=Date.now()+6e5;break}if(r.status===404)continue;if(r.status!==429&&r.status<500)break}catch(e){ult=e.message;if(/conexión/.test(e.message))throw e}}}
   // Respaldo gratuito: mensajes más cortos y un reintento
   const conv=pp=>pp.map(x=>x.inline_data?{type:'image_url',image_url:{url:'data:'+x.inline_data.mime_type+';base64,'+x.inline_data.data}}:{type:'text',text:x.text});
   for(const corto of [false,true]){const sy=sys?sys.slice(0,corto?2500:7000):'',hh=parts?[{role:'user',content:parts.length===1&&parts[0].text!=null?parts[0].text.slice(0,corto?3000:12000):conv(parts)}]:hist.slice(corto?-4:-10).map(m=>({role:m.role,content:String(m.content).slice(0,corto?1500:4000)}));
-    try{const r=await iaFetch('https://text.pollinations.ai/openai',{method:'POST',headers:H,body:JSON.stringify({model:'openai',messages:[...(sy?[{role:'system',content:sy}]:[]),...hh],private:true})},40000);
+    try{const r=await iaFetch('https://text.pollinations.ai/openai',{method:'POST',headers:H,body:JSON.stringify({model:'openai',messages:[...(sy?[{role:'system',content:sy}]:[]),...hh],private:true})},ms||40000);
       if(r.ok){const j=await r.json();const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(t)return t}ult='Servicio gratuito ocupado ('+r.status+')'}catch(e){ult=e.message;if(/conexión/.test(e.message))throw e}}
   throw new Error(ult||'La IA no respondió')}
 async function llamarIA(){
@@ -948,8 +949,8 @@ function usarReceta(){const r=A.recSel,t=totRec(r),f=A.cant/(r.porciones||1),rid
 // ===== Lectura de tabla nutrimental (OCR) =====
 function leerTabla(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');
   inp.onchange=()=>{const f=inp.files[0];if(f)procesarTabla(f)};inp.click()}
-function aBase64(file,max=1600){return new Promise((ok,err)=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');
-  cv.width=img.width*sc;cv.height=img.height*sc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(img.src);ok(cv.toDataURL('image/jpeg',0.9))};img.onerror=err;img.src=URL.createObjectURL(file)})}
+function aBase64(file,max=1600,q=0.9){return new Promise((ok,err)=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');
+  cv.width=img.width*sc;cv.height=img.height*sc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(img.src);ok(cv.toDataURL('image/jpeg',q))};img.onerror=err;img.src=URL.createObjectURL(file)})}
 async function procesarTabla(file){
   const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform())){alert('Leer la tabla solo funciona en la app instalada.');return}
   A.manual.ocr='📖 Leyendo la etiqueta…';pintarAli();
@@ -1196,28 +1197,69 @@ async function dictarComida(){try{const t=await escuchar(A.rec?'Di los ingredien
   if(ia&&ia.length&&!v.tocado)v.items=ia;else if(!v.items)v.items=loc;pintarAli()}catch(e){aviso(e.message||'No se pudo usar el micrófono')}}
 function buscarAli(q){const sing=w=>w.length>4&&/es$/.test(w)&&!/(ces|ses)$/.test(w)?w.slice(0,-2):w.length>3&&/s$/.test(w)?w.slice(0,-1):w;const ws=norm(q).split(/\s+/).filter(w=>w.length>2).map(sing);if(!ws.length)return null;const todos=[...ALI_MIOS(),...ALI_COM(),...ALI];
   for(let k=ws.length;k>=1;k--){const r=todos.filter(a=>ws.slice(0,k).every(w=>a.k.includes(w))).sort((a,b)=>(a.i<1183?0:1)-(b.i<1183?0:1)||a.n.length-b.n.length)[0];if(r)return r}try{return buscarAlimentos(todos,q)[0]||null}catch(e){return null}}
-function itemDe(nombre,gr,est){const a=buscarAli(nombre);if(a){const f=gr/100;return {n:a.n,gr,kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f,az:a.az!=null?a.az*f:(+(est&&est.az)||0),base:'db',on:true}}
-  if(est)return {n:nombre,gr,kcal:+est.kcal||0,p:+est.p||0,c:+est.c||0,g:+est.g||0,az:+est.az||0,base:'ia',on:true};return null}
+// Las calorías siempre salen de la base de datos; si el alimento no está, se pide al usuario que lo elija (nunca se inventan)
+// Busca el alimento de la base que mejor corresponde al nombre que dio la IA. Si casi nada coincide, devuelve null (no adivina).
+// Nombres que la IA suele dar y que en la base tienen otro nombre
+function aliasIA(q){const n=norm(q).trim();const M={'carne asada':'bistec de res cocido','arrachera':'bistec de res cocido','bistec asado':'bistec de res cocido','huevo estrellado':'huevo entero','huevo frito':'huevo entero','cafe americano':'cafe negro','espagueti':'pasta cocida','espagueti con salsa':'pasta cocida','spaghetti':'pasta cocida','refresco':'refresco de cola','coca cola':'refresco de cola'};return M[n]||q}
+function aliIA(q){q=aliasIA(q);const todos=[...ALI_MIOS(),...ALI_COM(),...ALI],ws=norm(q).split(/\s+/).filter(Boolean),cand=new Set();const b0=buscarAli(q);if(b0)cand.add(b0);
+  const add=t=>{try{buscarAlimentos(todos,t).slice(0,30).forEach(a=>cand.add(a))}catch(e){}};add(q);if(ws.length>1&&ws.length<7)ws.forEach((w,i)=>add(ws.filter((_,k)=>k!==i).join(' ')));
+  // La primera palabra es el alimento principal ("pastel" de chocolate, "scone" de arándanos): si no aparece, no es ese alimento
+  const nq=norm(q),cabeza=ws.find(w=>w.length>2&&!/^(con|del|las|los|una|uno)$/.test(w))||'',cab=cabeza.replace(/(es|s)$/,'').slice(0,Math.max(3,cabeza.length-2)),tiene=a=>norm(a.n+' '+(a.k||'')).includes(cab);
+  const cocinable=/pollo|res|cerdo|carne|pescado|huevo|bistec|pechuga|arroz|frijol|pasta|avena|camar|salm|atun|pavo|chuleta|costilla|lenteja|garbanzo|papa/.test(nq),crudo=/crud/.test(nq);let mejor=null,ms=-9;
+  for(const a of cand){const na=norm(a.n),cv=coincidencia(q,a);const sc=cv+(tiene(a)?0:-1)+(na.startsWith(cab)?.1:0)-(cocinable&&!crudo&&/crud/.test(na)?.3:0)-(/enlatad|deshidratad|seco|mezcla seca|congelad/.test(na)&&!/enlatad|deshidratad|seco|congelad|polvo/.test(nq)?.2:0)+(a.i<1183?.05:0)-a.n.length/1000;if(sc>ms){ms=sc;mejor=a}}
+  return mejor&&tiene(mejor)&&coincidencia(q,mejor)>=.5?mejor:null}
+function itemDe(nombre,gr){const a=aliIA(nombre),ex={ia:nombre};if(a){const r=itemConBase(a,gr,ex);if(coincidencia(aliasIA(nombre),a)<1)r.dudoso=true;return r}
+  return {...ex,n:nombre,gr:Math.max(1,Math.round(gr)),kcal:0,p:0,c:0,g:0,az:0,base:'nd',on:false}}
 async function interpretarComidaIA(t){
-  const prompt=`El usuario dijo lo que comió: "${t}". Devuelve SOLO un JSON array. Cada elemento: {"buscar":"nombre corto y genérico del alimento en español de México (ej. 'huevo entero','tortilla de maíz','arroz blanco cocido')","gramos":número estimado de gramos totales consumidos,"kcal":número,"p":proteína g,"c":carbohidratos g,"g":grasa g,"az":azúcares g} con los valores para ESA cantidad. Usa porciones típicas mexicanas si no dice cantidad.`;
-  const out=await iaGenerar({parts:[{text:prompt}]});
-  const arr=JSON.parse(out.slice(out.indexOf('['),out.lastIndexOf(']')+1));
-  return arr.slice(0,12).map(x=>itemDe(String(x.buscar||''),Math.max(1,Math.min(3000,Math.round(+x.gramos||100))),x)).filter(Boolean);
+  const prompt=`El usuario dijo lo que comió: "${t}". Separa cada alimento o bebida y estima los gramos (o ml) totales consumidos. Usa nombres cortos y genéricos en español de México (ej. "huevo entero", "tortilla de maíz", "arroz blanco cocido"). Usa porciones típicas mexicanas si no dice cantidad. No calcules calorías.`;
+  const cfg=m=>({responseMimeType:'application/json',responseSchema:ESQ_PLATO,temperature:.2,maxOutputTokens:1200,...(/lite/.test(m)?{}:{thinkingConfig:{thinkingBudget:0}})});
+  const lista=validarPlato(await iaGenerar({parts:[{text:prompt}],cfg,ms:15000}));
+  return lista.slice(0,12).map(x=>itemDe(x.alimento,x.gramos));
 }
 function interpretarComidaLocal(t){return norm(t).replace(/^(desayune|comi|cene|me comi|tome|almorce)\s+/,'').split(/,|\by\b|\bcon\b|\bmas\b/).map(x=>x.trim()).filter(Boolean).map(parte=>{
   const n=numeros(parte)[0]||1,nombre=parte.replace(/\b(\d+(\.\d+)?|un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|medio|media|de|del|la|el|los|las|piezas?|tazas?|vasos?|rebanadas?)\b/g,' ').trim();
-  const a=buscarAli(nombre);return a?{n:a.n,gr:Math.round(n*a.pg),kcal:a.kcal*n*a.pg/100,p:a.p*n*a.pg/100,c:a.c*n*a.pg/100,g:a.g*n*a.pg/100,az:(a.az||0)*n*a.pg/100,base:'db',on:true}:null}).filter(Boolean)}
-function agregarVoz(){const sel=A.voz.items.filter(x=>x.on);if(A.rec){sel.forEach(x=>A.rec.ings.push({n:x.n,gr:Math.round(x.gr),kcal:x.kcal,p:x.p,c:x.c,g:x.g,az:x.az||0}));A.voz=null;SFX.ok();pintarAli();return}
+  const a=buscarAli(nombre);return a?itemConBase(a,n*(a.pg||100),{ia:nombre}):null}).filter(Boolean)}
+function agregarVoz(){const sel=A.voz.items.filter(x=>x.on&&x.base!=='nd');if(A.rec){sel.forEach(x=>A.rec.ings.push({n:x.n,gr:Math.round(x.gr),kcal:x.kcal,p:x.p,c:x.c,g:x.g,az:x.az||0}));A.voz=null;SFX.ok();pintarAli();return}
   sel.forEach(x=>db.comidas.push({fecha:hoy(),comida:A.comida,n:x.n,cant:Math.round(x.gr)+' g',kcal:x.kcal,p:x.p,c:x.c,g:x.g,az:x.az||0}));save();vib(30);SFX.ok();cerrar();render();setTimeout(revisarRacha,350)}
+// ---- Revisión editable (foto y voz): cambiar alimento, ajustar gramos, quitar y añadir lo que falte ----
+function vozGrSet(i,val){const it=A.voz&&A.voz.items[i];if(!it)return;const g=Math.round(+val);if(g>0&&g<=3000){it.gr=g;if(it.b)recalcItem(it);A.voz.tocado=true}pintarAli()}
+function vozGr(i,d){const it=A.voz.items[i],st=it.gr<50?5:it.gr<200?10:25;vozGrSet(i,Math.max(st,Math.round(it.gr/st)*st+d*st))}
+function vozQuitar(i){A.voz.items.splice(i,1);A.voz.tocado=true;pintarAli()}
+function vozCambiar(i){A.voz.pick=i;A.voz.q=i>=0?(A.voz.items[i].ia||A.voz.items[i].n):'';pintarAli();setTimeout(()=>{const e=document.getElementById('vozQ');if(e)e.focus()},50)}
+function vozBuscar(val){A.voz.q=val;clearTimeout(window._vq);window._vq=setTimeout(()=>{pintarAli();const e=document.getElementById('vozQ');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},250)}
+function vozElegir(k){const v=A.voz,a=(window._vozRes||[])[k];if(!a)return;
+  if(v.pick<0)v.items.push(itemConBase(a,a.pg||100,{extra:true}));
+  else{const it=v.items[v.pick];v.items[v.pick]=itemConBase(a,it.gr,{ia:it.ia,conf:it.conf})}
+  v.pick=null;v.q='';v.tocado=true;SFX.ok&&SFX.ok();pintarAli()}
+function vistaElegirAli(){const v=A.voz,q=v.q||'';const res=q.trim().length>1?buscarAlimentos([...ALI_MIOS(),...ALI_COM(),...ALI],q).slice(0,25):[];window._vozRes=res;
+  const it=v.pick>=0?v.items[v.pick]:null;
+  return `<button class="back" onclick="A.voz.pick=null;pintarAli()">‹ Volver</button><h2>${it?'Cambiar alimento':'Añadir lo que falta'}</h2>
+  ${it&&it.ia?`<div class="mut" style="font-size:13px;margin-bottom:8px">En la foto: “${esc(it.ia)}” · ${it.gr} g</div>`:'<div class="mut" style="font-size:13px;margin-bottom:8px">Aceite, salsas, bebidas o lo que no salió en la foto.</div>'}
+  <input id="vozQ" placeholder="Busca, ej. aceite, salsa verde, refresco" value="${esc(q)}" oninput="vozBuscar(this.value)" style="width:100%">
+  ${it?'':`<div class="chips" style="margin-top:10px">${['Aceite','Salsa','Refresco','Tortilla','Agua de sabor','Crema','Queso','Aguacate'].map(c=>`<button onclick="A.voz.q='${c}';pintarAli()">${c}</button>`).join('')}</div>`}
+  <div style="margin-top:10px">${res.length?res.map((a,k)=>`<div class="set" style="cursor:pointer" onclick="vozElegir(${k})"><div class="grow"><b>${esc(a.n)}</b><div class="mut">${a.marca?esc(a.marca)+' · ':''}${Math.round(a.kcal)} kcal por 100 g</div></div><span class="mut">›</span></div>`).join(''):q.trim().length>1?'<div class="mut" style="padding:14px 0">Sin resultados. Prueba con otra palabra.</div>':''}</div>`}
+const _bm='background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600';
 function vistaVoz(){const v=A.voz;
-  const fotoV=v.foto?`<img src="${v.foto}" style="width:100%;max-height:200px;object-fit:cover;border-radius:16px;margin:8px 0">`:'';const tit=v.foto?'<h2><svg class="ic"><use href="#i-bot"/></svg> Foto del plato</h2>':`<h2>🎙️ "${esc(v.texto)}"</h2>`;
-  if(!v.items)return `<button class="back" onclick="A.voz=null;pintarAli()">‹ Buscar</button>${tit}${fotoV}<div class="empty"><div>🤖</div>${v.foto?'Analizando tu plato…':'Calculando calorías…'}</div>`;
-  const sel=v.items.filter(x=>x.on),tot=sel.reduce((a,x)=>a+x.kcal,0);
-  return `<button class="back" onclick="A.voz=null;pintarAli()">‹ Buscar</button>${tit}${fotoV}${v.afinando&&!v.foto?'<div class="mut" style="font-size:12px;margin:4px 0">✨ Afinando cantidades con IA… ya puedes agregar</div>':''}${v.err?`<div style="color:var(--warn);font-size:13px;margin:6px 0">⚠️ ${esc(v.err)}</div>`:''}${v.foto&&v.items.length?'<div class="mut" style="font-size:12px">Estimación de la IA (±20–30%). Revisa y quita lo que no sea.</div>':''}
-  ${v.items.length?v.items.map((x,i)=>`<div class="set" style="opacity:${x.on?1:.4}"><div class="grow"><b>${esc(x.n)}</b><div class="mut">${x.gr} g · ${Math.round(x.kcal)} kcal · P ${Math.round(x.p)} g${x.az?' · 🍬 '+Math.round(x.az)+' g':''}${x.base==='ia'?' · estimado':''}</div></div>
-    <button class="x" onclick="A.voz.tocado=true;A.voz.items[${i}].on=!A.voz.items[${i}].on;pintarAli()">${x.on?'✓':'○'}</button></div>`).join(''):'<div class="mut" style="padding:14px 0">No reconocí alimentos. Intenta de nuevo o búscalos a mano.</div>'}
-  <div class="row" style="margin-top:14px"><button class="btn ghost" style="width:auto;flex:0 0 auto;padding:12px 16px" onclick="${v.foto?'fotoPlato()':'dictarComida()'}">${v.foto?'📸 Otra foto':'🎙️ Otra vez'}</button>
-  <button class="btn green" ${sel.length?'':'disabled style="opacity:.5"'} onclick="agregarVoz()">✓ ${A.rec?'Agregar a la receta':'Agregar '+Math.round(tot)+' kcal'}</button></div>`}
+  const fotoV=v.foto?`<img src="${v.foto}" style="width:100%;max-height:200px;object-fit:cover;border-radius:16px;margin:8px 0">`:'';const tit=v.esFoto||v.foto?'<h2><svg class="ic"><use href="#i-bot"/></svg> Foto del plato</h2>':`<h2>🎙️ "${esc(v.texto)}"</h2>`;
+  const atras='<button class="back" onclick="A.voz=null;pintarAli()">‹ Buscar</button>';
+  if(!v.items)return `${atras}${tit}${fotoV}<div class="empty"><div>🤖</div>${v.foto?'Identificando alimentos…':'Calculando calorías…'}</div>`;
+  if(v.pick!=null)return vistaElegirAli();
+  const sel=v.items.filter(x=>x.on&&x.base!=='nd'),tot=sel.reduce((a,x)=>a+x.kcal,0),nd=v.items.filter(x=>x.base==='nd').length,R=Math.round;
+  const ico={nada:'🍽️',red:'📶',limite:'⏳',imagen:'🖼️'}[v.errTipo]||'⚠️';
+  const err=v.err?`<div class="card" style="margin:8px 0;padding:14px"><b>${ico} ${esc(v.err)}</b>${v.errTipo==='nada'?'<div class="mut" style="font-size:13px;margin-top:4px">Si sí hay comida, toma la foto más de cerca y con buena luz.</div>':''}
+    ${v.items.length?'':`<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${v.esFoto&&v.errTipo!=='limite'?`<button class="btn ghost" style="width:auto;flex:1" onclick="fotoPlato()">📸 Otra foto</button>`:''}${!v.esFoto?`<button class="btn ghost" style="width:auto;flex:1" onclick="dictarComida()">🎙️ Otra vez</button>`:''}<button class="btn" style="width:auto;flex:1" onclick="A.voz=null;pintarAli()">🔎 Buscar a mano</button><button class="btn ghost" style="width:auto;flex:1" onclick="A.voz=null;A.manual={n:'',kcal:'',p:'',c:'',g:'',az:'',pg:''};pintarAli()">✍️ Escribir datos</button></div>`}</div>`:'';
+  const nota=v.items.length?`<div class="mut" style="font-size:12px;margin:6px 0">📏 Es una estimación: la IA reconoce los alimentos y calcula la porción a ojo; las calorías salen de la base de datos de alimentos de Repzo. Ajusta los gramos si hace falta.</div>`:'';
+  const filas=v.items.map((x,i)=>{const malos=x.b&&!macrosCuadran(x.b);return `<div class="set" style="align-items:flex-start;opacity:${x.on||x.base==='nd'?1:.45}"><div class="grow"><b>${esc(x.n)}</b>
+    ${x.ia&&norm(x.ia)!==norm(x.n)?`<div class="mut" style="font-size:11px">${v.esFoto?'En la foto':'Dijiste'}: ${esc(x.ia)}</div>`:''}
+    ${x.base==='nd'?`<div style="color:var(--warn);font-size:12px;margin-top:2px">No está en la base de datos. Toca “Elegir” para escoger el alimento.</div>`:`<div class="mut">${R(x.kcal)} kcal · P ${R(x.p)} · C ${R(x.c)} · G ${R(x.g)} g${x.az?' · 🍬 '+R(x.az)+' g':''}</div>`}
+    ${x.dudoso&&x.base!=='nd'?'<div style="color:var(--warn);font-size:11px">¿Es correcto? Si no, toca “Cambiar”.</div>':''}${x.conf!=null&&x.conf<.5?'<div style="color:var(--warn);font-size:11px">La IA no está segura de este.</div>':''}${malos?'<div class="mut" style="font-size:11px">ⓘ Sus calorías no cuadran con 4/4/9 (alcohol o fibra).</div>':''}
+    <div class="row" style="gap:6px;margin-top:8px;align-items:center"><button style="${_bm}" onclick="vozGr(${i},-1)" aria-label="Menos">−</button><input type="number" inputmode="numeric" value="${x.gr}" style="width:70px;text-align:center;padding:6px" onchange="vozGrSet(${i},this.value)" aria-label="Gramos"><span class="mut">g</span><button style="${_bm}" onclick="vozGr(${i},1)" aria-label="Más">+</button><button style="${_bm};margin-left:auto" onclick="vozCambiar(${i})">${x.base==='nd'?'Elegir':'Cambiar'}</button></div></div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-left:8px">${x.base==='nd'?'':`<button class="x" onclick="A.voz.tocado=true;A.voz.items[${i}].on=!A.voz.items[${i}].on;pintarAli()" aria-label="Incluir">${x.on?'✓':'○'}</button>`}<button class="x" onclick="vozQuitar(${i})" aria-label="Quitar">✕</button></div></div>`}).join('');
+  return `${atras}${tit}${fotoV}${v.afinando&&!v.esFoto?'<div class="mut" style="font-size:12px;margin:4px 0">✨ Afinando cantidades con IA… ya puedes agregar</div>':''}${err}${v.aviso?`<div style="color:var(--warn);font-size:13px;margin:6px 0">⚠️ ${esc(v.aviso)}</div>`:''}${nota}
+  ${filas}${v.items.length||!v.err?`<button style="${_bm};width:100%;margin-top:10px;padding:10px" onclick="vozCambiar(-1)">＋ Añadir algo que falta (aceite, salsa, bebida…)</button>`:''}
+  ${nd?`<div class="mut" style="font-size:12px;margin-top:8px">${nd} ${nd===1?'alimento':'alimentos'} sin elegir no se ${nd===1?'suma':'suman'}.</div>`:''}
+  ${v.items.length||!v.err?`<div class="row" style="margin-top:14px"><button class="btn ghost" style="width:auto;flex:0 0 auto;padding:12px 16px" onclick="${v.esFoto?'fotoPlato()':'dictarComida()'}">${v.esFoto?'📸 Otra foto':'🎙️ Otra vez'}</button>
+  <button class="btn green" ${sel.length?'':'disabled style="opacity:.5"'} onclick="agregarVoz()">✓ ${A.rec?'Agregar a la receta':'Agregar '+R(tot)+' kcal'}</button></div>`:''}`}
 // ===== Racha de gym y logros =====
 const metaDias=()=>Math.max(1,Math.min(7,(db.perfil&&db.perfil.dias)||3));
 let _ds={k:null,m:null};function diasSemana(w){const k=db.registros.length+':'+db.cardio.length;if(_ds.k!==k){_ds.k=k;_ds.m={};for(const r of db.registros){const s=semanaDe(r.fecha);(_ds.m[s]=_ds.m[s]||new Set()).add(r.fecha)}for(const c of db.cardio){const s=semanaDe(c.fecha);(_ds.m[s]=_ds.m[s]||new Set()).add(c.fecha)}}return _ds.m[w]?_ds.m[w].size:0}
@@ -1716,13 +1758,56 @@ function tarjetaEstancado(e){const s=estancado(e);if(!s)return '';const top=Math
    <button class="pill" style="margin-top:10px;width:100%" onclick="S.peso=aU(${redondear(top*.85)});render()">Usar peso de descarga</button></div>`}
 function estancadosGlobal(){const ejs=[...new Set(db.registros.map(r=>r.ej))];return ejs.filter(e=>estancado(e))}
 // ---- 8 · Foto del plato con IA ----
-function fotoPlato(){elegirFoto(true,async inp=>{const f=inp.files[0];if(!f)return;const b64=await aBase64(f,1024);A.voz={texto:'📸 Foto del plato',foto:b64,items:null};pintarAli();
-  try{A.voz.items=await analizarPlato(b64)}catch(e){A.voz.items=[];A.voz.err=e.message||'No se pudo analizar'}pintarAli()})}
+// ===== Foto del plato =====
+// La IA SOLO identifica alimentos y porciones (JSON con esquema fijo). Calorías y macros salen de la base de datos.
+var FOTO_LIM=20,FOTO_CACHE=new Map();
+var ESQ_PLATO={type:'OBJECT',properties:{alimentos:{type:'ARRAY',items:{type:'OBJECT',properties:{alimento:{type:'STRING'},cantidad:{type:'NUMBER'},unidad:{type:'STRING',enum:['g','ml','pieza']},gramos:{type:'NUMBER'},confianza:{type:'NUMBER'}},required:['alimento','cantidad','unidad','gramos','confianza']}}},required:['alimentos']};
+function fotoUso(){try{const u=JSON.parse(localStorage.getItem('repzoFotoUso')||'{}');return u.f===hoy()?+u.n||0:0}catch(e){return 0}}
+function fotoContar(){try{localStorage.setItem('repzoFotoUso',JSON.stringify({f:hoy(),n:fotoUso()+1}))}catch(e){}}
+// Registro local de fallos de la IA: solo tipo, motivo técnico y tiempo (sin fotos ni datos personales)
+function iaFallo(tipo,motivo,ms){try{const L=JSON.parse(localStorage.getItem('repzoFallosIA')||'[]');L.push({t:new Date().toISOString().slice(0,16),tipo,motivo:String(motivo||'').slice(0,120),ms:Math.round(ms||0)});localStorage.setItem('repzoFallosIA',JSON.stringify(L.slice(-30)))}catch(e){}console.log('[IA fallo]',tipo,motivo)}
+function hashTxt(t){let h=5381;for(let i=0;i<t.length;i+=3)h=(h*33^t.charCodeAt(i))|0;return h+':'+t.length}
+// Valida la respuesta: {alimentos:[{alimento,cantidad,unidad,gramos,confianza}]}. Lanza 'formato' si no sirve.
+function validarPlato(txt){let arr;try{let t=String(txt||'').replace(/```(json)?/gi,'').trim();const i=t.search(/[\[{]/);if(i<0)throw 0;t=t.slice(i);
+    let j;try{j=JSON.parse(t)}catch(e){j=JSON.parse(t.slice(0,Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'))+1))}
+    arr=Array.isArray(j)?j:j&&Array.isArray(j.alimentos)?j.alimentos:null}catch(e){arr=null}
+  if(!arr){const e=new Error('formato');e.tipo='formato';throw e}
+  const ok=arr.map(x=>{if(!x||typeof x!=='object')return null;const n=String(x.alimento||x.buscar||'').trim().slice(0,60),gr=+x.gramos,ca=+x.cantidad;let cf=+x.confianza;if(cf>1)cf/=100;
+    if(!n||!isFinite(gr)||gr<=0||gr>3000)return null;
+    return {alimento:n,gramos:Math.round(gr),cantidad:isFinite(ca)&&ca>0?ca:Math.round(gr),unidad:['g','ml','pieza'].includes(x.unidad)?x.unidad:'g',confianza:isFinite(cf)?Math.max(0,Math.min(1,cf)):.5}}).filter(Boolean);
+  if(arr.length&&!ok.length){const e=new Error('formato');e.tipo='formato';throw e}return ok.slice(0,10)}
+function porCien(a){return {n:a.n,kcal:+a.kcal||0,p:+a.p||0,c:+a.c||0,g:+a.g||0,az:a.az!=null?+a.az:null}}
+function recalcItem(it){const f=it.gr/100,b=it.b;Object.assign(it,{n:b.n,kcal:b.kcal*f,p:b.p*f,c:b.c*f,g:b.g*f,az:(b.az||0)*f});return it}
+function itemConBase(a,gr,extra){return recalcItem({...(extra||{}),b:porCien(a),gr:Math.max(1,Math.round(gr)),on:true,base:'db'})}
+// ¿Cuadran las calorías con los macros (4/4/9)? Tolerancia 25 % (fibra, alcohol y redondeos).
+function macrosCuadran(b){const e=4*b.p+4*b.c+9*b.g;return (b.kcal<20&&e<20)||Math.abs(e-b.kcal)<=Math.max(25,b.kcal*.25)}
+// Qué tanto del nombre que dio la IA aparece en el alimento elegido (1 = todas las palabras)
+function coincidencia(q,a){const sing=w=>w.length>4&&/es$/.test(w)&&!/(ces|ses)$/.test(w)?w.slice(0,-2):w.length>3&&/s$/.test(w)?w.slice(0,-1):w;
+  const ws=norm(q).split(/\s+/).filter(w=>w.length>2&&!/^(con|del|las|los|una|uno|para|sin)$/.test(w)).map(sing).map(w=>w.length>4?w.slice(0,-1):w);if(!ws.length)return 0;const k=norm(a.n)+' '+(a.k||'');return ws.filter(w=>k.includes(w)).length/ws.length}
+function itemFoto(x){return {...itemDe(x.alimento,x.gramos),conf:x.confianza}}
 async function analizarPlato(b64){const data=b64.slice(b64.indexOf(',')+1);
-  const prompt=`Eres nutriólogo. Identifica cada alimento visible en la foto y estima la porción. Devuelve SOLO un JSON array: [{"buscar":"nombre genérico en español de México","gramos":número,"kcal":número,"p":proteína g,"c":carbohidratos g,"g":grasa g,"az":azúcares g}] con valores para esa porción. Considera aceite visible. Si no es comida, devuelve [].`;
-  const out=await iaGenerar({parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data}}]});
-  const arr=JSON.parse(out.slice(out.indexOf('['),out.lastIndexOf(']')+1));
-  return arr.slice(0,10).map(x=>{const gr=Math.max(1,Math.min(2000,Math.round(+x.gramos||100)));return {n:String(x.buscar||'Alimento'),gr,kcal:+x.kcal||0,p:+x.p||0,c:+x.c||0,g:+x.g||0,az:+x.az||0,base:'ia',on:true}})}
+  const prompt='Identifica cada alimento o bebida visible en la foto y estima la porción servida. Usa nombres genéricos en español de México (ej. "tortilla de maíz", "arroz blanco cocido", "café americano"). Incluye aceite, salsas o bebidas solo si se ven. No calcules calorías. Si no hay comida, devuelve alimentos vacío.';
+  const cfg=m=>({responseMimeType:'application/json',responseSchema:ESQ_PLATO,temperature:.2,maxOutputTokens:1200,...(/lite/.test(m)?{}:{thinkingConfig:{thinkingBudget:0}})});
+  for(let k=0;k<2;k++){const out=await iaGenerar({parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data}}],cfg,ms:25000});
+    try{return validarPlato(out)}catch(e){iaFallo('foto','respuesta con formato inválido (intento '+(k+1)+')')}}
+  const e=new Error('La IA respondió algo que no entendí. Intenta con otra foto o regístralo a mano.');e.tipo='formato';throw e}
+function fotoPlato(){elegirFoto(true,async inp=>{const f=inp.files[0];if(!f)return;const base={texto:'📸 Foto del plato',esFoto:true,foto:''};
+  if(navigator.onLine===false){A.voz={...base,items:[],errTipo:'red',err:'Sin conexión a internet. Puedes registrar tu comida a mano.'};iaFallo('foto','sin conexión');pintarAli();return}
+  const t0=performance.now();let b64;
+  try{b64=await aBase64(f,768,.8)}catch(e){iaFallo('foto','no se pudo abrir la imagen ('+(f.type||'sin tipo')+')');
+    A.voz={...base,items:[],errTipo:'imagen',err:/hei[cf]/i.test((f.type||'')+(f.name||''))?'No pude abrir la foto (formato HEIC). Cambia la cámara a JPG o manda una captura de pantalla.':'No pude abrir esa imagen. Prueba con otra foto.'};pintarAli();return}
+  const h=hashTxt(b64),guardada=FOTO_CACHE.get(h);
+  if(!guardada&&fotoUso()>=FOTO_LIM){A.voz={...base,foto:b64,items:[],errTipo:'limite',err:`Llegaste al límite de ${FOTO_LIM} fotos por hoy. Mañana se reinicia; mientras, búscalo a mano.`};pintarAli();return}
+  const v={...base,foto:b64,items:null};A.voz=v;pintarAli();const t1=performance.now();
+  try{let lista=guardada;if(!lista){fotoContar();lista=await analizarPlato(b64);FOTO_CACHE.set(h,lista)}
+    const t2=performance.now();if(A.voz!==v)return;v.items=lista.map(itemFoto);
+    v.ms={imagen:Math.round(t1-t0),ia:Math.round(t2-t1),base:Math.round(performance.now()-t2)};console.log('[foto] tiempos ms',JSON.stringify(v.ms));
+    if(!lista.length){v.errTipo='nada';v.err='No encontré comida en la foto.';iaFallo('foto','sin comida detectada',t2-t1)}
+    else if(lista.every(x=>x.confianza<.5))v.aviso='La foto se ve poco clara: revisa bien cada alimento.'}
+  catch(e){if(A.voz!==v)return;v.items=[];const m=e.message||'',red=/conexi|tardó|fetch|network/i.test(m);
+    v.errTipo=e.tipo||(red?'red':'ia');v.err=red?(/tardó/.test(m)?'La IA tardó demasiado en responder. Revisa tu internet e intenta otra vez.':'Error de conexión: revisa tu internet.'):e.tipo==='formato'?m:'No se pudo analizar la foto ('+m+').';
+    iaFallo('foto',m,performance.now()-t1)}
+  pintarAli()})}
 // ---- 10 · Macros por comida ----
 const REPARTO_DEF={Desayuno:25,Comida:35,Cena:30,Snacks:10};
 const reparto=()=>({...REPARTO_DEF,...(db.reparto||{})});
