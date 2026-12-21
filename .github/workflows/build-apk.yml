@@ -51,7 +51,7 @@ jobs:
               implementation "com.google.firebase:firebase-appcheck-playintegrity"
           }
           EOG
-          npx capacitor-assets generate --android --iconBackgroundColor '#0b0d12' --splashBackgroundColor '#0b0d12'
+          npx capacitor-assets generate --android --iconBackgroundColor '#0b0d12' --splashBackgroundColor '#000000'
           npx cap sync android
       - name: Compilar APK
         working-directory: android
