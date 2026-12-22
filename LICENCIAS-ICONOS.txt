@@ -1,2 +1,5 @@
 
 www/iconos-linea.js también usa iconos de Lucide (misma licencia de arriba). Los iconos de comida de www/comida-iconos.js son dibujos propios de Repzo.
+
+Las fotos de www/recetas-img son de Pexels (https://www.pexels.com/license/): uso libre, también comercial, sin atribución obligatoria.
+El nombre de cada archivo es el número de la foto: https://www.pexels.com/photo/NÚMERO/

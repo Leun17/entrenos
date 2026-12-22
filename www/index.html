@@ -316,7 +316,7 @@ html[data-tema=claro] .tabs button.on:not(.centro){color:var(--acc)}
 <script src="cuerpo.js"></script>
 <script src="ejercicios-svg.js"></script>
 <script src="alimentos.js"></script><script src="micros.js"></script><script src="platillos.js"></script><script src="mexicanos.js"></script>
-<script src="recetario.js"></script><script src="comida-iconos.js"></script><script src="iconos-linea.js"></script>
+<script src="recetario.js"></script><script src="recetas-fotos.js"></script><script src="comida-iconos.js"></script><script src="iconos-linea.js"></script>
 <script src="conocimiento.js"></script>
 <script>
 const KEY='entrenos-v2';
@@ -903,7 +903,8 @@ function pintarAli(){
     <div class="mut" style="text-align:center;margin:-4px 0 12px">${Math.round(gr)} g · grasa ${Math.round(a.g*f*10)/10} g · <span style="color:inherit">🍬 azúcar ${a.az==null?'sin dato':Math.round(a.az*f*10)/10+' g'}</span></div>${(()=>{try{const M=typeof MICROS!=='undefined'&&MICROS[a.n];if(!M)return '';const v=i=>M[i]==null?null:M[i]*f;const fb=v(1),na=v(5);if(fb==null&&na==null)return '';return `<div class="mut" style="text-align:center;margin:-6px 0 12px;font-size:13px">${fb!=null?`🌾 fibra ${Math.round(fb*10)/10} g`:''}${fb!=null&&na!=null?' · ':''}${na!=null?`<span style="color:${na>600?'var(--warn)':'inherit'}">🧂 sodio ${Math.round(na)} mg</span>`:''}</div>`}catch(e){return ''}})()}
     <button class="btn green" onclick="guardarAli()">✓ Agregar a ${A.buscIng?'la receta':A.comida}</button>${a.com?`<div class="mut" style="font-size:12px;text-align:center;margin-top:10px">👥 Agregado por la comunidad · <button style="background:none;color:var(--warn);font-size:12px;text-decoration:underline" onclick="reportarAlimento('${a.com}')">Reportar datos incorrectos</button></div>`:''}`;
   }
-  const sh=$('#modal .sheet');if(sh&&$('#modal .modal').dataset.ali){sh.innerHTML=h}
+  const sh=$('#modal .sheet');const vk=A.recSel||A.sel||null,cambia=vk!==(A._vk||null);if(cambia&&vk&&!A._vk&&sh)A._sc=sh.scrollTop;A._vk=vk;/* al abrir un detalle se empieza arriba; al volver, la lista sigue donde estaba */
+  if(sh&&$('#modal .modal').dataset.ali){sh.innerHTML=h;if(cambia)sh.scrollTop=vk?0:A._sc||0}
   else $('#modal').innerHTML=`<div class="modal" data-ali="1" onclick="if(event.target===this)cerrar()"><div class="sheet">${h}</div></div>`;
 }
 function guardarAli(){const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;if(!gr)return;if(a.off&&!db.misAli.some(x=>x.n===a.n)){const {off,k,i,...x}=a;db.misAli.push(x)}
@@ -996,7 +997,7 @@ function guardarReceta(){const r=A.rec;if(!r.n.trim()){alert('Ponle nombre a la 
   A.rec=null;A.verRec=false;A.tab='recetas';A.rf='mias';vib(30);SFX.ok();pintarAli()}
 function usarReceta(){const r=A.recSel,t=totRec(r),f=A.cant/(r.porciones||1),rid=String(r.id),fav=(db.favRec||[]).includes(rid);
   return `<div class="row"><button class="back grow" style="text-align:left" onclick="A.recSel=null;pintarAli()">‹ Recetas</button><button class="x" style="font-size:22px" onclick="togFav('favRec','${rid}');pintarAli()">${fav?'❤️':'🤍'}</button></div>
-  ${r.foto?`<img src="${fotoOK(r.foto)}" style="width:100%;height:180px;object-fit:cover;border-radius:18px;margin:6px 0 10px">`:`<div class="recemo" style="height:120px;margin:6px 0 10px">${icoComida(r.n,84)}</div>`}<h2>${esc(r.n)}</h2>
+  ${recImg(r)?`<div style="position:relative;margin:6px 0 10px"><img src="${recImg(r)}" alt="" style="display:block;width:100%;height:200px;object-fit:cover;border-radius:18px">${r.foto?'':'<span style="position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:3px 8px;border-radius:8px">Foto ilustrativa · Pexels</span>'}</div>`:`<div class="recemo" style="height:120px;margin:6px 0 10px">${icoComida(r.n,84)}</div>`}<h2>${esc(r.n)}</h2>
   ${r.cat?`<div class="mut" style="font-size:13px">⏱ ${r.min} min · ${r.porciones} porci${r.porciones==1?'ón':'ones'}</div>`:`<div class="mut">${r.ings.map(x=>esc(x.n.split(',')[0])).join(' · ')}</div>`}
   <div class="stepper" style="margin-top:12px"><div class="lbl">Porciones</div><input class="val" type="number" inputmode="decimal" value="${A.cant}" onchange="A.cant=Math.max(0,+this.value);pintarAli()">
    <div class="ctr"><button onclick="A.cant=Math.max(0.5,A.cant-0.5);pintarAli()">−</button><button onclick="A.cant+=0.5;pintarAli()">+</button></div></div>
@@ -2122,6 +2123,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&['duelo','competir'].i
 
 // ===== Agregar alimentos: Buscar / Recetario =====
 const esMX=n=>typeof MX_COMP!=='undefined'&&Object.prototype.hasOwnProperty.call(MX_COMP,n);
+const recImg=r=>r.foto&&fotoOK(r.foto)?fotoOK(r.foto):r.cat&&typeof RECETA_FOTO!=='undefined'&&RECETA_FOTO[r.n]?'recetas-img/'+RECETA_FOTO[r.n]+'.webp':'';
 const ICO_ALI=n=>icoComida(n,36);
 function togFav(k,v){const l=db[k]=db[k]||[];const i=l.indexOf(v);if(i>=0)l.splice(i,1);else{l.unshift(v);vib(15)}save()}
 function barraAli(){const b=(id,ic,t,fn)=>`<button class="${A.tab===id?'on':''}" onclick="${fn}"><i>${ic}</i>${t}</button>`;
@@ -2199,7 +2201,7 @@ function vistaRecetario(){const o=objetivoComida(A.comida),ws=norm(A.rq).split(/
    ${(S.antojo&&S.antojo.length)||S.antojoTx?`<div class="row" style="margin-top:8px;font-size:13px"><span class="mut grow">Buscando: ${esc([...(S.antojo||[]).map(k=>(ANTOJOS.find(a=>a[0]===k)||['',''])[1]),S.antojoTx].filter(Boolean).join(', '))}</span><button style="background:none;color:var(--accL);font-size:13px" onclick="S.antojo=[];S.antojoTx='';A.rq='';pintarAli()">Quitar</button></div>`:''}
    ${amplio?`<div class="mut" style="font-size:13px;margin-top:8px">No hubo opciones de ${A.comida.toLowerCase()} con eso; te muestro de todas las comidas.</div>`:''}
    ${o?`<div class="mut" style="font-size:13px;margin:10px 0 2px">${o.lleno?`Tu meta de ${A.comida.toLowerCase()} es`:`Para ${A.comida.toLowerCase()} te quedan`} <b style="color:var(--txt)">${Math.round(o.kcal)} kcal</b> y <b style="color:var(--txt)">${Math.round(o.p)} g</b> de proteína</div>`:'<div class="mut" style="font-size:13px;margin-top:10px">Completa tu perfil para ver qué receta te queda mejor.</div>'}
-   ${it.map(({r,pp,fit},i)=>`<div class="reccard" onclick="A.recSel=REC_RES[${i}];A.cant=1;pintarAli()">${r.foto&&fotoOK(r.foto)?`<img src="${fotoOK(r.foto)}" style="width:60px;height:60px;border-radius:14px;object-fit:cover;flex:none">`:`<div class="recemo" style="width:60px;height:60px;flex:none">${icoComida(r.n,42)}</div>`}
+   ${it.map(({r,pp,fit},i)=>`<div class="reccard" onclick="A.recSel=REC_RES[${i}];A.cant=1;pintarAli()">${recImg(r)?`<img src="${recImg(r)}" alt="" loading="lazy" style="width:76px;height:76px;border-radius:14px;object-fit:cover;flex:none">`:`<div class="recemo" style="width:76px;height:76px;flex:none">${icoComida(r.n,50)}</div>`}
      <div class="grow" style="min-width:0"><b style="display:block;font-size:16px;line-height:1.25">${esc(r.n)}${(db.favRec||[]).includes(String(r.id))?' ❤️':''}</b><div class="mut" style="font-size:13px;margin-top:4px"><b style="color:var(--txt)">${Math.round(pp.kcal)} kcal</b> · ${Math.round(pp.p)} g proteína${r.min?` · ${r.min} min`:''}${r.mia?' · tuya':''}</div>${fit>=75?'<div style="font-size:12px;font-weight:700;color:var(--accL);margin-top:3px">Ideal para ti</div>':''}</div></div>`).join('')||'<div class="empty"><div>🍲</div>No hay recetas con ese filtro</div>'}
    ${!db.prefsHecho?`<button class="pill" style="width:100%;margin-top:14px" onclick="cerrar();go('prefs',{volverPrefs:'nutricion'})">¿Hay algo que no comas? Personaliza tus recetas</button>`:''}`}
 function guardarCopiaReceta(){const r=A.recSel;const c={id:Date.now(),n:r.n,foto:'',porciones:r.porciones,ings:r.ings.map(x=>({...x}))};db.recetas.unshift(c);save();SFX.ok();aviso('✓ Copiada a tus recetas');A.recSel=null;A.rec=JSON.parse(JSON.stringify(c));A.recNueva=false;pintarAli()}
@@ -2315,7 +2317,7 @@ function vPlan(){const P=db.plan,m=db.perfil?metas():null;
   const dias=P.dias.filter(d=>d.f>=hoy());
   return cab+`<div class="row" style="gap:8px;margin-bottom:12px"><button class="pill" onclick="generarPlan()">🔄 Generar otro</button><button class="pill" onclick="planASuper()">🛒 Lista del súper</button></div>
   ${dias.map(d=>{let tk=0,tp=0;const filas=COMIDAS.map(([cm,e])=>{const it=d.c[cm],r=it&&recetaPorId(it.id);if(!r)return '';const t=totRec(r),f=it.porc/(r.porciones||1);tk+=t.kcal*f;tp+=t.p*f;
-      return `<div class="alirow" onclick="verRecetaPlan('${d.f}','${cm}')"><span class="ico">${icoComida(r.n,36)}</span><div class="grow" style="min-width:0"><div class="mut" style="font-size:11px">${e} ${cm}</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.n)}</div></div><div class="der">${it.porc!=1?it.porc+' porc.':''}<div class="mut">${Math.round(t.kcal*f)} kcal</div></div></div>`}).join('');
+      return `<div class="alirow" onclick="verRecetaPlan('${d.f}','${cm}')"><span class="ico">${recImg(r)?`<img src="${recImg(r)}" alt="" loading="lazy" style="display:block;width:40px;height:40px;border-radius:10px;object-fit:cover">`:icoComida(r.n,36)}</span><div class="grow" style="min-width:0"><div class="mut" style="font-size:11px">${e} ${cm}</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.n)}</div></div><div class="der">${it.porc!=1?it.porc+' porc.':''}<div class="mut">${Math.round(t.kcal*f)} kcal</div></div></div>`}).join('');
     const fe=new Date(d.f+'T12:00');
     return `<div class="card"><div class="row"><b class="grow">${d.f===hoy()?'Hoy':(x=>x[0].toUpperCase()+x.slice(1))(fe.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'short'}))}</b><span class="mut" style="font-size:12px">${Math.round(tk)} kcal · ${Math.round(tp)} g prot</span></div>${filas}</div>`}).join('')}
   <div class="mut" style="font-size:11px;text-align:center">Las porciones se ajustan en pasos de ½. Toca una comida para ver la receta y agregarla.</div>`}
