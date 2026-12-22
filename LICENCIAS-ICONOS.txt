@@ -1,0 +1,2 @@
+
+www/iconos-linea.js también usa iconos de Lucide (misma licencia de arriba). Los iconos de comida de www/comida-iconos.js son dibujos propios de Repzo.
