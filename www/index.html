@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#000000">
 <title>Repzo</title>
 <style>
-:root{--bg:#000000;--card:#161618;--card2:#232326;--line:#2c2c30;--txt:#ffffff;--mut:#a3a3ad;--acc:#8b5cf6;--accL:#a78bfa;--acc2:#22c55e;--water:#4cc3ff;--nav:#161618;--strong:#ddd0ff;--warn:#ff5c7a;--gold:#ffc542}
+:root{--bg:#000000;--card:#1c1c21;--card2:#2b2b32;--line:#3a3a43;--txt:#ffffff;--mut:#aeaeb8;--acc:#8b5cf6;--accL:#a78bfa;--acc2:#22c55e;--water:#4cc3ff;--nav:#1c1c21;--strong:#ddd0ff;--warn:#ff5c7a;--gold:#ffc542}
 html[data-tema=claro]{--bg:#f3f4f8;--card:#ffffff;--card2:#eef0f5;--line:#e1e4ec;--txt:#171a23;--mut:#6b7385;--acc:#6a4cf5;--accL:#8b72ff;--acc2:#10b48a;--water:#1fa2e8;--nav:#ffffffee;--strong:#5b3fe0}
-html[data-tema=rosa]{--bg:#000000;--card:#161618;--card2:#232326;--line:#2c2c30;--txt:#ffffff;--mut:#a3a3ad;--acc:#e8407a;--accL:#f0739e;--acc2:#22c55e;--water:#4cc3ff;--nav:#161618;--strong:#f8c2d5}
-html[data-tema=bosque]{--bg:#000000;--card:#161618;--card2:#232326;--line:#2c2c30;--txt:#ffffff;--mut:#a3a3ad;--acc:#22c55e;--accL:#4ade80;--acc2:#ffc542;--water:#4cc3ff;--nav:#161618;--strong:#bbf7d0}
-html[data-tema=atardecer]{--bg:#000000;--card:#161618;--card2:#232326;--line:#2c2c30;--txt:#ffffff;--mut:#a3a3ad;--acc:#ff7a1a;--accL:#ff9d55;--acc2:#22c55e;--water:#4cc3ff;--nav:#161618;--strong:#ffd2b0}
-html[data-tema=oceano]{--bg:#000000;--card:#161618;--card2:#232326;--line:#2c2c30;--txt:#ffffff;--mut:#a3a3ad;--acc:#2d8ceb;--accL:#5eaaf2;--acc2:#22c55e;--water:#4cc3ff;--nav:#161618;--strong:#bcdcfb}
-html[data-tema=rojo]{--bg:#000000;--card:#161618;--card2:#232326;--line:#2c2c30;--txt:#ffffff;--mut:#a3a3ad;--acc:#ef4b3a;--accL:#f47a6d;--acc2:#22c55e;--water:#4cc3ff;--nav:#161618;--strong:#fbc4bd}
-html[data-tema=turquesa]{--bg:#000000;--card:#161618;--card2:#232326;--line:#2c2c30;--txt:#ffffff;--mut:#a3a3ad;--acc:#14b8a6;--accL:#2dd4bf;--acc2:#ffc542;--water:#4cc3ff;--nav:#161618;--strong:#b2f1e8}
+html[data-tema=rosa]{--bg:#000000;--card:#1c1c21;--card2:#2b2b32;--line:#3a3a43;--txt:#ffffff;--mut:#aeaeb8;--acc:#e8407a;--accL:#f0739e;--acc2:#22c55e;--water:#4cc3ff;--nav:#1c1c21;--strong:#f8c2d5}
+html[data-tema=bosque]{--bg:#000000;--card:#1c1c21;--card2:#2b2b32;--line:#3a3a43;--txt:#ffffff;--mut:#aeaeb8;--acc:#22c55e;--accL:#4ade80;--acc2:#ffc542;--water:#4cc3ff;--nav:#1c1c21;--strong:#bbf7d0}
+html[data-tema=atardecer]{--bg:#000000;--card:#1c1c21;--card2:#2b2b32;--line:#3a3a43;--txt:#ffffff;--mut:#aeaeb8;--acc:#ff7a1a;--accL:#ff9d55;--acc2:#22c55e;--water:#4cc3ff;--nav:#1c1c21;--strong:#ffd2b0}
+html[data-tema=oceano]{--bg:#000000;--card:#1c1c21;--card2:#2b2b32;--line:#3a3a43;--txt:#ffffff;--mut:#aeaeb8;--acc:#2d8ceb;--accL:#5eaaf2;--acc2:#22c55e;--water:#4cc3ff;--nav:#1c1c21;--strong:#bcdcfb}
+html[data-tema=rojo]{--bg:#000000;--card:#1c1c21;--card2:#2b2b32;--line:#3a3a43;--txt:#ffffff;--mut:#aeaeb8;--acc:#ef4b3a;--accL:#f47a6d;--acc2:#22c55e;--water:#4cc3ff;--nav:#1c1c21;--strong:#fbc4bd}
+html[data-tema=turquesa]{--bg:#000000;--card:#1c1c21;--card2:#2b2b32;--line:#3a3a43;--txt:#ffffff;--mut:#aeaeb8;--acc:#14b8a6;--accL:#2dd4bf;--acc2:#ffc542;--water:#4cc3ff;--nav:#1c1c21;--strong:#b2f1e8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 html{background:var(--bg)}html,body{margin:0;color:var(--txt);overscroll-behavior:none}
 body{padding:calc(env(safe-area-inset-top) + 16px) 16px 110px}
@@ -1119,7 +1119,7 @@ document.addEventListener('visibilitychange',async()=>{if(document.visibilitySta
 try{db=limpiarDB(db);localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
 leerWidget().then(ch=>{if(ch)render();syncWidget()});
 // ===== Temas =====
-const TEMAS=[['oscuro','Morado','#000000','#232326','#8b5cf6','#22c55e'],['oceano','Azul','#000000','#232326','#2d8ceb','#22c55e'],['claro','Claro','#f3f4f8','#ffffff','#6a4cf5','#10b48a'],['rosa','Rosa','#000000','#232326','#e8407a','#22c55e'],['bosque','Verde','#000000','#232326','#22c55e','#ffc542'],['rojo','Rojo','#000000','#232326','#ef4b3a','#22c55e'],['atardecer','Naranja','#000000','#232326','#ff7a1a','#22c55e'],['turquesa','Turquesa','#000000','#232326','#14b8a6','#ffc542']];
+const TEMAS=[['oscuro','Morado','#000000','#2b2b32','#8b5cf6','#22c55e'],['oceano','Azul','#000000','#2b2b32','#2d8ceb','#22c55e'],['claro','Claro','#f3f4f8','#ffffff','#6a4cf5','#10b48a'],['rosa','Rosa','#000000','#2b2b32','#e8407a','#22c55e'],['bosque','Verde','#000000','#2b2b32','#22c55e','#ffc542'],['rojo','Rojo','#000000','#2b2b32','#ef4b3a','#22c55e'],['atardecer','Naranja','#000000','#2b2b32','#ff7a1a','#22c55e'],['turquesa','Turquesa','#000000','#2b2b32','#14b8a6','#ffc542']];
 const TEMAS_GRATIS=['oscuro','oceano','claro'];
 const TEMA_BASE='oscuro';
 setTimeout(()=>{if(MONETIZAR&&!esPro()&&!TEMAS_GRATIS.includes(localStorage.getItem('tema')||TEMA_BASE)){localStorage.setItem('tema',TEMA_BASE);document.documentElement.dataset.tema=TEMA_BASE}},0);
