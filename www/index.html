@@ -49,7 +49,8 @@ input:focus{border-color:var(--acc)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center}
 .stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
-html,body{overflow-x:clip;max-width:100%}#app{overflow-x:clip;margin:0 -16px;padding:0 16px}/* el recorte va en la orilla de la pantalla, no pegado a la foto de perfil */
+html,body{overflow-x:clip;max-width:100%}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable],#chat .msg{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}/* solo se selecciona texto al escribir y en el Coach */
+#app{overflow-x:clip;margin:0 -16px;padding:0 16px}/* el recorte va en la orilla de la pantalla, no pegado a la foto de perfil */
 .carr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.carr::-webkit-scrollbar{display:none}.carr>.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;padding:0 16px;box-sizing:border-box}
 .puntos{display:flex;justify-content:center;gap:6px;margin-top:8px}.puntos i{width:6px;height:6px;border-radius:9px;background:var(--line);transition:width .25s,background .25s;cursor:pointer}.puntos i.on{width:16px;background:var(--acc)}
 .stats4{grid-template-columns:repeat(4,1fr);gap:8px}.stats4 .stat{padding:12px 4px;min-width:0}.stats4 .stat b{font-size:20px}.stats4 .stat span{font-size:11px;display:block;line-height:1.2}
