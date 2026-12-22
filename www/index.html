@@ -321,6 +321,8 @@ html[data-tema=claro] .tabs button.on:not(.centro){color:var(--acc)}
 <script>
 const KEY='entrenos-v2';
 const MONETIZAR=false,ADS_ACTIVO=false;
+// Clave PÚBLICA de RevenueCat para Android (goog_…). Vacía = compras apagadas. La clave secreta (sk_…) nunca va aquí.
+const RC_CLAVE='';
 const esPro=()=>!MONETIZAR||!!db.pro;
 const LIM_GRATIS={coach:5,recetas:20};
 const RUT_T={
@@ -2291,10 +2293,30 @@ function vPro(){const b=[['📅','Plan de comidas semanal','Tu semana armada con
   return `<button class="back" onclick="go(S.volverPro||'perfil')">‹ Volver</button>
   <div style="text-align:center;margin:6px 0 16px"><div style="font-size:64px;animation:pop .6s both">💎</div><h1 style="margin:4px 0">Repzo Pro</h1><div class="mut">${S.proMotivo?esc(S.proMotivo):'Lleva tu progreso al siguiente nivel'}</div></div>
   <div class="card">${b.map(([e,t,d])=>`<div class="row" style="gap:12px;padding:9px 0;border-bottom:1px solid var(--line)"><span style="font-size:26px">${e}</span><div class="grow"><b>${t}</b><div class="mut" style="font-size:12px">${d}</div></div><span style="color:var(--acc2)">✓</span></div>`).join('')}</div>
-  <div class="planes">${[['anio','$399','Anual','MXN al año','Ahorra 32%'],['mes','$49','Mensual','MXN al mes','']].map(([k,p,t,d,h])=>`<button class="plan ${(S.proPlan||'anio')===k?'on':''}" onclick="S.proPlan='${k}';render()"><span class="plan-t">${t}${h?`<em>${h}</em>`:''}</span><b>${p}</b><small>${d}</small></button>`).join('')}</div>
-  <button class="btn" onclick="comprarPro()">Probar 7 días gratis</button>
-  <div class="mut" style="text-align:center;font-size:11px;margin-top:10px">Cancela cuando quieras desde Google Play. ${MONETIZAR?'':'<br>💡 Por ahora todo Repzo es gratis mientras está en beta.'}</div><div style="height:90px"></div>`}
-function comprarPro(){if(!MONETIZAR){aviso('🎁 Durante la beta tienes todo Pro gratis');return}/* Google Play Billing: iniciar compra aquí */}
+  <div class="planes">${[['anio',precioPro('anio')||'$399','Anual',precioPro('anio')?'al año':'MXN al año',precioPro('anio')?'':'Ahorra 32%'],['mes',precioPro('mes')||'$49','Mensual',precioPro('mes')?'al mes':'MXN al mes','']].map(([k,p,t,d,h])=>`<button class="plan ${(S.proPlan||'anio')===k?'on':''}" onclick="S.proPlan='${k}';render()"><span class="plan-t">${t}${h?`<em>${h}</em>`:''}</span><b>${p}</b><small>${d}</small></button>`).join('')}</div>
+  ${esPro()&&MONETIZAR?'<div class="card" style="text-align:center"><b>✅ Ya tienes Repzo Pro</b></div>':`<button class="btn" ${PRO.ocupado?'disabled':''} onclick="comprarPro()">${PRO.ocupado?'Un momento…':textoPro().b}</button><div class="mut" style="text-align:center;font-size:13px;margin-top:10px">${textoPro().d}</div>`}
+  <div class="mut" style="text-align:center;font-size:11px;margin-top:10px">Cancela cuando quieras desde Google Play. ${MONETIZAR?`<div style="display:flex;gap:18px;justify-content:center;margin-top:10px"><button class="back" onclick="restaurarPro()">Restaurar compras</button><button class="back" onclick="window.open('https://play.google.com/store/account/subscriptions','_blank')">Administrar suscripción</button></div>`:'<br>💡 Por ahora todo Repzo es gratis mientras está en beta.'}</div><div style="height:90px"></div>`}
+// ---- Suscripción: Google Play a través de RevenueCat. Precio y prueba gratis salen SIEMPRE de Google Play, que solo ofrece la prueba a quien no la ha usado ----
+var PRO={pk:{},listo:false,ocupado:false,ini:null};
+const rcPlugin=()=>{try{return RC_CLAVE&&window.Capacitor&&Capacitor.isNativePlatform()&&Capacitor.Plugins.Purchases||null}catch(e){return null}};
+function proDe(ci){const si=!!(ci&&ci.entitlements&&ci.entitlements.active&&ci.entitlements.active.pro);if(si!==!!db.pro){db.pro=si;try{localStorage.setItem('repzoPro',si?'1':'')}catch(e){}save();render()}return si}
+function iniciarPro(){const P=rcPlugin();if(!MONETIZAR||!P)return Promise.resolve(false);if(PRO.ini)return PRO.ini;
+  if(localStorage.getItem('repzoPro')==='1')db.pro=true;/* sin internet se respeta lo último que confirmó Google */
+  return PRO.ini=(async()=>{await P.configure({apiKey:RC_CLAVE});await P.getCustomerInfo().then(r=>proDe(r.customerInfo)).catch(()=>{});
+    const of=await P.getOfferings();for(const k of (of&&of.current&&of.current.availablePackages)||[]){if(k.packageType==='ANNUAL')PRO.pk.anio=k;if(k.packageType==='MONTHLY')PRO.pk.mes=k}
+    PRO.listo=!!(PRO.pk.anio||PRO.pk.mes);if(S.view==='pro')render();return PRO.listo})().catch(()=>{PRO.ini=null;return false})}
+function precioPro(k){const p=PRO.pk[k];if(!p)return '';const o=p.product.defaultOption,f=o&&o.fullPricePhase;return (f&&f.price&&f.price.formatted)||p.product.priceString||''}
+function diasPrueba(k){const p=PRO.pk[k],o=p&&p.product.defaultOption,f=o&&o.freePhase,m=f&&f.billingPeriod&&/^P(\d+)([DWMY])$/.exec(f.billingPeriod.iso8601||'');return m?m[1]*({D:1,W:7,M:30,Y:365})[m[2]]:0}
+function textoPro(){const k=S.proPlan||'anio',cada=k==='mes'?'al mes':'al año';if(!MONETIZAR)return {b:'Probar 7 días gratis',d:`Después ${k==='mes'?'$49':'$399'} MXN ${cada}. Se renueva sola hasta que canceles.`};
+  const pr=precioPro(k),d=diasPrueba(k);if(!pr)return {b:'Suscribirme',d:'El precio final lo confirma Google Play antes de pagar.'};
+  return d?{b:`Probar ${d} días gratis`,d:`Gratis ${d} días, después ${esc(pr)} ${cada}. Se renueva sola; si cancelas antes de que termine la prueba, no pagas nada.`}:{b:'Suscribirme',d:`${esc(pr)} ${cada}. Se renueva sola hasta que canceles.`}}
+async function comprarPro(){if(!MONETIZAR){aviso('🎁 Durante la beta tienes todo Pro gratis');return}if(PRO.ocupado)return;const P=rcPlugin();if(!P){aviso('La suscripción se compra desde la app de Android instalada con Google Play');return}
+  PRO.ocupado=true;render();try{await iniciarPro();const k=PRO.pk[S.proPlan||'anio'];if(!k){aviso('No se pudo conectar con Google Play. Intenta de nuevo');return}
+    const r=await P.purchasePackage({aPackage:k});if(proDe(r.customerInfo))aviso('💎 ¡Listo! Ya tienes Repzo Pro');else aviso('⏳ Google está confirmando tu pago')}
+  catch(e){const c=String((e&&e.code)||'');if((e&&(e.userCancelled||(e.data&&e.data.userCancelled)))||c==='1'){}else if(c==='20')aviso('⏳ Tu pago está pendiente. Pro se activa cuando Google lo confirme');else if(c==='6')restaurarPro();else aviso('No se completó la compra. Revisa tu conexión e intenta de nuevo')}
+  finally{PRO.ocupado=false;if(S.view==='pro')render()}}
+async function restaurarPro(){const P=rcPlugin();if(!P){aviso('Las compras se restauran desde la app de Android');return}try{await iniciarPro();const r=await P.restorePurchases();aviso(proDe(r.customerInfo)?'💎 Repzo Pro restaurado':'No encontramos una suscripción activa en esta cuenta de Google')}catch(e){aviso('No se pudo conectar con Google Play. Intenta de nuevo')}}
+setTimeout(iniciarPro,1200);document.addEventListener('visibilitychange',()=>{const P=rcPlugin();if(MONETIZAR&&P&&PRO.ini&&!document.hidden&&!PRO.ocupado)P.getCustomerInfo().then(r=>proDe(r.customerInfo)).catch(()=>{})});
 function contarCoach(){if(esPro())return true;const h=hoy();db.coachUso=db.coachUso&&db.coachUso.f===h?db.coachUso:{f:h,n:0};if(db.coachUso.n>=LIM_GRATIS.coach){go('pro',{proMotivo:'Usaste tus '+LIM_GRATIS.coach+' preguntas de hoy al Coach',volverPro:'coach'});return false}db.coachUso.n++;save();return true}
 
 // ===== Plan de comidas semanal =====
