@@ -25,8 +25,8 @@ h2{font-size:17px;margin:0;font-weight:700}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 button{font:inherit;border:0;cursor:pointer;color:var(--txt);transition:transform .1s,opacity .2s}
 button:active{transform:scale(.96)}
-.btn{background:linear-gradient(135deg,var(--acc),var(--accL));padding:15px 18px;border-radius:16px;font-weight:700;font-size:16px;width:100%;box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 25%,transparent)}
-.btn.green{background:linear-gradient(135deg,color-mix(in srgb,var(--acc2) 80%,#000),var(--acc2));box-shadow:0 8px 24px color-mix(in srgb,var(--acc2) 25%,transparent)}
+.btn{background:var(--acc);padding:15px 18px;border-radius:16px;font-weight:700;font-size:16px;width:100%;box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 25%,transparent)}
+.btn.green{background:var(--acc2);box-shadow:0 8px 24px color-mix(in srgb,var(--acc2) 25%,transparent)}
 .btn.ghost{background:var(--card2);box-shadow:none;border:1px solid var(--line)}
 .icon{background:var(--card2);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:none}
 input{font:inherit;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;width:100%;outline:none}
@@ -59,11 +59,11 @@ html,body{overflow-x:clip;max-width:100%}#app{overflow-x:clip}
 .tabs button.on{background:var(--card2);color:var(--txt)}
 .tabs{overflow:visible}body.sinTabs .tabs{display:none}body.sinTabs{padding-bottom:0}
 .tabs button.centro{flex:0 0 72px;margin-top:-26px;padding:0;background:none!important;color:var(--mut)}
-.tabs button.centro i{width:62px;height:62px;margin:0 auto 3px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,var(--acc),var(--accL));box-shadow:0 8px 22px color-mix(in srgb,var(--acc) 45%,transparent);border:4px solid var(--bg)}
+.tabs button.centro i{width:62px;height:62px;margin:0 auto 3px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--acc);box-shadow:0 8px 22px color-mix(in srgb,var(--acc) 45%,transparent);border:4px solid var(--bg)}
 .tabs button.centro.on{color:var(--txt)}
 .topbtn{position:absolute;top:0;right:0;width:42px;height:42px;border-radius:14px;background:var(--card2);display:grid;place-items:center;font-size:19px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 110px);transform:translateX(-50%);background:var(--card2);color:var(--txt);border:1px solid var(--line);padding:10px 18px;border-radius:99px;font-size:14px;z-index:20;animation:in .2s;white-space:nowrap}
-.timer{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);background:linear-gradient(135deg,var(--acc),var(--accL));border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:6;box-shadow:0 10px 30px #0008}
+.timer{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);background:var(--acc);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:6;box-shadow:0 10px 30px #0008}
 .timer b{font-size:26px;font-variant-numeric:tabular-nums}.timer button{background:#ffffff26;border-radius:12px;padding:8px 12px;font-weight:700}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chips button{background:var(--card2);border-radius:99px;padding:8px 14px;font-size:14px}
@@ -120,7 +120,7 @@ html[data-tema=claro] .tabs button.on{color:var(--acc)}
 .medalla{width:58px;height:58px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--gold) 45%,var(--card2)),color-mix(in srgb,#ff8a3d 25%,var(--card2)));box-shadow:0 4px 14px color-mix(in srgb,var(--gold) 30%,transparent),inset 0 0 0 2px color-mix(in srgb,var(--gold) 60%,transparent)}
 .medalla.off{background:var(--card2);box-shadow:inset 0 0 0 2px var(--line);font-size:20px;opacity:.6}
 .medalla.grande{width:110px;height:110px;font-size:56px;margin:18px auto 14px;animation:late 1.2s ease-in-out infinite}
-.avatar{border-radius:50%;object-fit:cover;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 0 2px var(--bg),0 0 0 4px color-mix(in srgb,var(--acc) 60%,transparent);flex:none}
+.avatar{border-radius:50%;object-fit:cover;display:grid;place-items:center;font-weight:800;color:#fff;background:color-mix(in srgb,var(--acc) 30%,var(--card2));box-shadow:0 0 0 2px var(--bg),0 0 0 4px color-mix(in srgb,var(--acc) 60%,transparent);flex:none}
 .sesAj{width:38px;height:38px;flex:none;border-radius:99px;background:var(--card2);display:grid;place-items:center;font-size:17px;margin-right:8px;animation:sesAjIn .3s ease both}@keyframes sesAjIn{from{opacity:0;transform:translateX(12px) scale(.8)}to{opacity:1;transform:none}}
 .flama{display:flex;align-items:center;gap:4px;background:var(--card2);border-radius:99px;padding:7px 12px;opacity:.6}.flama span{font-size:20px;filter:grayscale(1)}.flama b{font-size:18px}
 .flama.on{opacity:1;background:color-mix(in srgb,#ff8a3d 18%,var(--card2))}.flama.on span{filter:none}
@@ -131,7 +131,7 @@ html[data-tema=claro] .tabs button.on{color:var(--acc)}
 .tabs-in{display:flex;background:var(--card2);border-radius:14px;padding:4px;margin-bottom:12px}.tabs-in b{flex:1;text-align:center;padding:9px;border-radius:11px;font-size:14px;color:var(--mut);font-weight:600;cursor:pointer}.tabs-in b.on{background:var(--acc);color:#fff}
 .ley{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mut)}.ley i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .mus{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}.dot{width:12px;height:12px;border-radius:50%;flex:none}
-#barraSes{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:8;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--acc),var(--accL));color:#fff;border-radius:18px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px #0008}
+#barraSes{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:8;display:flex;align-items:center;gap:12px;background:var(--acc);color:#fff;border-radius:18px;padding:10px 12px 10px 16px;box-shadow:0 10px 30px #0008}
 #barraSes button{background:#ffffff2e;color:#fff;border-radius:12px;padding:8px 12px;font-weight:700}
 body:has(#barraSes){padding-top:calc(env(safe-area-inset-top) + 80px)}
 .pulso{width:10px;height:10px;border-radius:50%;background:#fff;animation:late 1.2s infinite;flex:none}
@@ -241,6 +241,53 @@ button:active,.chips button:active,.pill:active,.herram:active{transform:scale(.
 @keyframes fadeIn{from{background:#0000}}@keyframes fadeOut{to{background:#0000}}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}@keyframes sheetDown{to{transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== Sistema visual: superficies sin borde, un solo acento, barra fija ===== */
+:root{--on:#fff}
+html[data-tema=bosque],html[data-tema=turquesa],html[data-tema=atardecer]{--on:#0a0a0b}
+body{font-variant-numeric:tabular-nums;padding-bottom:104px}
+h1{font-size:30px;letter-spacing:-.025em;line-height:1.12}h2{letter-spacing:-.01em}
+.card{border:0!important;border-radius:18px!important;margin-bottom:10px}
+html[data-tema=claro] .card{box-shadow:none!important}
+.stat{border:0!important}
+.stats:has(>.stat){gap:8px}
+.btn{border-radius:14px;color:var(--on);letter-spacing:-.005em}
+.btn.green{color:#06140b}
+.btn.ghost,.pill{background:var(--card2)!important;border:0!important}.btn.ghost{color:var(--txt)}
+.chips button.on,.tabs-in b.on{color:var(--on)}
+.icon[style*="var(--acc)"]{color:var(--on)}
+.tabs-in b.on{background:var(--line);color:var(--txt)}
+input:not([type=checkbox]):not([type=range]),textarea{border-color:transparent}input:focus{border-color:var(--acc)}
+input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px}
+/* filas dentro de una tarjeta: líneas finas, no cajas dentro de cajas */
+.card .ex{background:none;border-radius:0;margin-top:0;padding:13px 0;border-bottom:1px solid var(--line)}
+.card .ex:last-of-type{border-bottom:0}
+.rutimg,.icoej{border:0;box-shadow:none}.icoej{background:var(--card2)}
+/* barra inferior fija al borde */
+.tabs{left:0;right:0;bottom:0;border:0;border-top:1px solid var(--line)!important;border-radius:0;padding:4px 8px calc(env(safe-area-inset-bottom) + 6px)}
+.tabs button{padding:8px 0 4px}.tabs button.on:not(.centro){color:var(--accL)}
+html[data-tema=claro] .tabs button.on:not(.centro){color:var(--acc)}
+.tabind{display:none}.tabs::after{content:"";position:absolute;left:0;right:0;top:100%;height:40px;background:var(--card)}
+.tabs button.centro{margin-top:-14px}
+.tabs button.centro i{width:54px;height:54px;border:0;color:var(--on);box-shadow:none!important;margin-bottom:2px}
+.composer,.composer2{bottom:calc(env(safe-area-inset-bottom) + 84px)}
+.alibar button.on{background:none;color:var(--accL)}
+/* avatar, racha y coach sin halo */
+.avatar{box-shadow:none;color:var(--txt)}
+.flama.on,.racha.on{box-shadow:none}
+.coach-bg{display:none}.coach-ico{box-shadow:none}
+.coach-pill{border:0;border-radius:14px;width:100%;font-size:15px}
+/* interruptor */
+.sw{flex:none;width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;transition:background-color .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:var(--acc)}.sw.on::after{transform:translateX(20px)}
+/* planes Pro */
+.planes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.plan{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:16px;border-radius:18px;background:var(--card);color:var(--txt);box-shadow:inset 0 0 0 1px var(--line)}
+.plan.on{box-shadow:inset 0 0 0 2px var(--acc)}
+.plan-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;font-weight:600;min-height:24px}
+.plan em{font-style:normal;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;background:var(--acc2);color:#06140b}
+.plan b{font-size:28px;letter-spacing:-.02em}.plan small{color:var(--mut);font-size:13px}
+@media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
 </style>
 </head>
 <body>
@@ -354,19 +401,19 @@ function vInicio(){
   const dias=new Set(db.registros.map(r=>r.fecha));
   const semana=[...dias].filter(f=>(Date.now()-new Date(f))/864e5<7).length;
   const h=new Date().getHours();
-  let o=`<div class="row" style="align-items:center;margin-bottom:16px"><div class="grow" style="min-width:0"><div class="mut" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} 👋 · ¿Qué toca hoy?</div><h1 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nombreUsr())}</h1></div>
+  let o=`<div class="row" style="align-items:center;margin-bottom:16px"><div class="grow" style="min-width:0"><div class="mut" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} · ¿Qué toca hoy?</div><h1 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nombreUsr())}</h1></div>
    ${db.sesion?`<button class="sesAj" onclick="go('ajustes',{volver:S.view})" aria-label="Ajustes"><svg class="ic" style="width:21px;height:21px"><use href="#i-ajustes"/></svg></button>`:''}<button class="flama ${rachaNut()?'on':''}" onclick="go('logros',{volverL:S.view})"><span><svg class="ic" style="width:18px;height:18px;color:#ff8a3d"><use href="#i-flama"/></svg></span><b>${rachaNut()}</b></button>
    <button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()" aria-label="Menú">${avatar(46)}</button></div>
 `;
   const primPlan=!db.planElegido&&!db.registros.length;
-  o+=(primPlan?tarjetaPlanes(true):'')+tarjetaResumenGym(semana,dias.size)+tarjetaEstancadoHome()+tarjetaMapaMini()+`<div class="card rut" onclick="go('progreso')"><div class="em" style="background:linear-gradient(135deg,#5b8cff33,#46e3b722)">📈</div><div class="grow"><h2>Progreso</h2><div class="mut">Gráficas, récords y peso</div></div><span class="mut" style="font-size:22px">›</span></div>`;
+  o+=(primPlan?tarjetaPlanes(true):'')+tarjetaResumenGym(semana,dias.size)+tarjetaEstancadoHome()+tarjetaMapaMini()+`<div class="card rut" onclick="go('progreso')"><div class="em" style="background:var(--card2)">📈</div><div class="grow"><h2>Progreso</h2><div class="mut">Gráficas, récords y peso</div></div><span class="mut" style="font-size:22px">›</span></div>`;
   if(!primPlan)db.rutinas.forEach(r=>{
     const n=r.ejercicios.filter(hechoHoy).length;
     o+=`<div class="card rut" onclick="go('rutina',{rut:${r.id},edit:false})">${imgRutina(r)}
-    <div class="grow"><h2>${esc(r.nombre)}</h2><div class="mut">${r.ejercicios.length} ejercicios${n?` · <span style="color:var(--acc2)">${n} hechos hoy</span>`:''}</div></div><span class="mut" style="font-size:22px">›</span></div>`;
+    <div class="grow"><h2>${esc(r.nombre)}</h2><div class="mut">${r.ejercicios.length} ejercicios${n?` · <span style="color:var(--acc2)">${n} ${n===1?'hecho':'hechos'} hoy</span>`:''}</div></div><span class="mut" style="font-size:22px">›</span></div>`;
   });
   const cMin=db.cardio.filter(c=>(Date.now()-new Date(c.fecha))/864e5<7).reduce((a,c)=>a+c.min,0),cHoy=db.cardio.some(c=>c.fecha===hoy());
-  if(!primPlan)o+=`<div class="card rut" onclick="go('cardio')"><div class="em" style="background:linear-gradient(135deg,#ff5c7a33,#ffc54222)">🏃</div>
+  if(!primPlan)o+=`<div class="card rut" onclick="go('cardio')"><div class="em" style="background:var(--card2)">🏃</div>
     <div class="grow"><h2>Cardio</h2><div class="mut">${cMin} min esta semana${cHoy?' · <span style="color:var(--acc2)">hecho hoy</span>':''}</div></div><span class="mut" style="font-size:22px">›</span></div>`;
   o+=`<div class="row" style="gap:8px"><button class="btn ghost" onclick="nuevaRutina()">＋ Nueva rutina</button><button class="btn ghost" onclick="modal(tarjetaPlanes(false).replace('class=&quot;card&quot;',''))">📋 Plantillas</button></div>`;
   return o;
@@ -378,7 +425,7 @@ function vRutina(){
   let o=`<button class="back" onclick="go('inicio')">‹ Entrenos</button>
   <div class="row" style="gap:10px"><div class="grow" style="min-width:0"><h1 style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.emoji)} ${esc(r.nombre)}</h1></div><button class="pill" style="flex:0 0 auto;padding:8px 14px" onclick="S.edit=!S.edit;render()">${S.edit?'✓ Listo':'✏️ Editar'}</button></div>
   <div class="sub">${done}/${tot} ejercicios completados hoy</div>
-  <div style="height:8px;background:var(--card2);border-radius:9px;overflow:hidden;margin-bottom:14px"><div style="height:100%;width:${tot?done/tot*100:0}%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s"></div></div>`;
+  <div style="height:8px;background:var(--card2);border-radius:9px;overflow:hidden;margin-bottom:14px"><div style="height:100%;width:${tot?done/tot*100:0}%;background:var(--acc);transition:width .4s"></div></div>`;
   if(!S.edit)o+=db.sesion?(db.sesion.rut===r.id?`<button class="btn" style="margin-bottom:12px;background:var(--warn);box-shadow:none" onclick="terminarEntreno()">⏹ Terminar entreno</button>`:''):`<button class="btn green" style="margin-bottom:12px" onclick="empezarEntreno(${r.id})">▶ Empezar entreno</button>`;
   if(!S.edit)o+=avisoRutina(r);
   if(S.edit){
@@ -495,20 +542,20 @@ function vProgreso(){
 
 function vAjustes(){
   return `<button class="back" onclick="go(S.volver||'inicio')">‹ ${S.volver==='perfil'?'Perfil':S.volver==='nutricion'?'Hoy':'Entrenos'}</button><h1>Ajustes</h1><div class="sub">Tus datos se guardan solo en este celular</div>
-  ${tarjetaRespaldo()}${tarjetaTexto()}<div class="card"><h2><svg class="ic"><use href="#i-tema"/></svg> Tema</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">${TEMAS.map(([k,nm,bg,cd,ac,a2])=>`<button onclick="ponerTema('${k}')" style="background:${bg};border:2px solid ${(localStorage.getItem('tema')||'oscuro')===k?ac:'transparent'};border-radius:18px;padding:12px;text-align:left;position:relative">${!TEMAS_GRATIS.includes(k)?`<span style="position:absolute;top:8px;right:8px;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:linear-gradient(135deg,#7cc8ff,#b48cff);color:#0b0d12">💎 PRO</span>`:''}
-    <div style="background:${cd};border-radius:10px;padding:8px;display:flex;gap:6px;align-items:center"><span style="width:18px;height:18px;border-radius:50%;background:${ac}"></span><span style="width:18px;height:18px;border-radius:50%;background:${a2}"></span><span style="flex:1;height:6px;border-radius:4px;background:linear-gradient(90deg,${ac},${a2})"></span></div>
+  ${tarjetaRespaldo()}${tarjetaTexto()}<div class="card"><h2><svg class="ic"><use href="#i-tema"/></svg> Tema</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">${TEMAS.map(([k,nm,bg,cd,ac,a2])=>`<button onclick="ponerTema('${k}')" style="background:${bg};border:2px solid ${(localStorage.getItem('tema')||'oscuro')===k?ac:'transparent'};border-radius:18px;padding:12px;text-align:left;position:relative">${!TEMAS_GRATIS.includes(k)?`<span style="position:absolute;top:8px;right:8px;font-size:10px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--mut)">PRO</span>`:''}
+    <div style="background:${cd};border-radius:10px;padding:8px;display:flex;gap:6px;align-items:center"><span style="width:18px;height:18px;border-radius:50%;background:${ac}"></span><span style="width:18px;height:18px;border-radius:50%;background:${a2}"></span><span style="flex:1;height:6px;border-radius:4px;background:${ac}"></span></div>
     <div style="color:${k==='claro'?'#171a23':'#eef1f7'};font-weight:700;font-size:14px;margin-top:8px">${nm}</div></button>`).join('')}</div></div>
   ${tarjetaDescansoAjustes()}
   <div class="card"><div class="row"><div class="grow"><h2><svg class="ic"><use href="#i-lock"/></svg> Descanso en pantalla de bloqueo</h2><div class="mut">Notificación con temporizador que puedes iniciar sin desbloquear. Suena una alarma al terminar.</div></div>
-  <button class="icon" style="width:54px;background:${db.notifDescanso!==false?'var(--acc2)':'var(--card2)'}" onclick="db.notifDescanso=db.notifDescanso===false;save();if(db.notifDescanso===false){RT&&RT.hide()}else{activarNotif()}render()">${db.notifDescanso!==false?'ON':'OFF'}</button></div>
+  <button class="sw ${db.notifDescanso!==false?'on':''}" role="switch" aria-checked="${!!(db.notifDescanso!==false)}" aria-label="Activar" onclick="db.notifDescanso=db.notifDescanso===false;save();if(db.notifDescanso===false){RT&&RT.hide()}else{activarNotif()}render()"></button></div>
   ${RT&&db.notifDescanso!==false?`<div id="rtEstado" class="mut" style="margin-top:10px">Revisando permisos…</div>`:''}</div>
   <div class="card"><div class="row"><div class="grow"><h2>⚖️ Unidades de peso</h2><div class="mut" style="font-size:12px">Para tus series y la calculadora de discos</div></div>
    <div class="chips" style="margin:0">${['kg','lb'].map(u=>`<button class="${UN()===u?'on':''}" onclick="localStorage.setItem('unidad','${u}');S.peso=null;render()">${u}</button>`).join('')}</div></div></div>
   ${tarjetaRecordatorios()}
   <div class="card"><div class="row"><div class="grow"><h2><svg class="ic"><use href="#i-sonido"/></svg> Sonidos</h2><div class="mut">Sonidos al tomar agua, guardar series, récords y fin del descanso</div></div>
-  <button class="icon" style="width:54px;background:${localStorage.getItem('sonidos')!=='off'?'var(--acc2)':'var(--card2)'}" onclick="localStorage.setItem('sonidos',localStorage.getItem('sonidos')==='off'?'on':'off');SFX.ok();render()">${localStorage.getItem('sonidos')!=='off'?'ON':'OFF'}</button></div></div>
+  <button class="sw ${localStorage.getItem('sonidos')!=='off'?'on':''}" role="switch" aria-checked="${!!(localStorage.getItem('sonidos')!=='off')}" aria-label="Activar" onclick="localStorage.setItem('sonidos',localStorage.getItem('sonidos')==='off'?'on':'off');SFX.ok();render()"></button></div></div>
   <div class="card"><div class="row"><div class="grow"><h2><svg class="ic"><use href="#i-crea"/></svg> Registrar creatina</h2><div class="mut">Muestra el recordatorio diario en Nutrición y en el widget</div></div>
-  <button class="icon" style="width:54px;background:${db.creaOn?'var(--acc2)':'var(--card2)'}" onclick="db.creaOn=!db.creaOn;save();render()">${db.creaOn?'ON':'OFF'}</button></div></div>
+  <button class="sw ${db.creaOn?'on':''}" role="switch" aria-checked="${!!(db.creaOn)}" aria-label="Activar" onclick="db.creaOn=!db.creaOn;save();render()"></button></div></div>
   <div class="card"><h2><svg class="ic"><use href="#i-guardar"/></svg> Respaldo</h2><div class="mut" style="margin-bottom:12px">Guarda una copia por si cambias de celular</div>
   <button class="btn" onclick="exportar()">Exportar respaldo</button>
   <label class="btn ghost" style="display:block;text-align:center;margin-top:10px">Importar respaldo<input type="file" accept=".json,application/json" hidden onchange="importar(this)"></label></div>
@@ -655,7 +702,7 @@ function vCoach(){
   const vacio=!chat.length;
   return `<div class="coach-bg"></div>
   <div class="row" style="justify-content:center;position:relative"><button class="x" style="position:absolute;left:0;font-size:13px" onclick="localStorage.setItem('coachVoz',localStorage.getItem('coachVoz')==='on'?'off':'on');if(localStorage.getItem('coachVoz')!=='on')callar();render()">${localStorage.getItem('coachVoz')==='on'?'🔊 Voz':'🔇 Voz'}</button><h2 style="font-size:18px">Coach IA</h2>${chat.length?`<button class="x" style="position:absolute;right:0" onclick="chat=[];localStorage.setItem('chat','[]');render()">🗑</button>`:''}</div>
-  ${vacio?`<div class="coach-hero"><div class="coach-ico"><svg viewBox="0 0 48 48" width="46" height="46"><defs><linearGradient id="spk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--acc2)"/><stop offset="1" stop-color="var(--accL)"/></linearGradient></defs>
+  ${vacio?`<div class="coach-hero"><div class="coach-ico"><svg viewBox="0 0 48 48" width="46" height="46"><defs><linearGradient id="spk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accL)"/><stop offset="1" stop-color="var(--accL)"/></linearGradient></defs>
     <path d="M22 6 C23.5 16 26 18.5 36 20 C26 21.5 23.5 24 22 34 C20.5 24 18 21.5 8 20 C18 18.5 20.5 16 22 6Z" fill="url(#spk)"/><path d="M36 28 C36.7 32 37.8 33.2 42 34 C37.8 34.8 36.7 36 36 40 C35.3 36 34.2 34.8 30 34 C34.2 33.2 35.3 32 36 28Z" fill="var(--accL)"/><path d="M12 32 C12.5 35 13.2 35.6 16 36 C13.2 36.4 12.5 37 12 40 C11.5 37 10.8 36.4 8 36 C10.8 35.6 11.5 35 12 32Z" fill="var(--acc2)"/></svg></div>
     <h1 style="text-align:center;font-size:30px;line-height:1.15;margin:22px 0 26px">¿En qué te ayudo<br>hoy?</h1>
     <div style="display:flex;flex-direction:column;align-items:center;gap:12px">${sug.map(([e,t,q],k)=>`<button class="coach-pill" onclick="preguntar(SUG_Q[${k}])"><span>${e}</span>${t}</button>`).join('')}</div>
@@ -806,12 +853,12 @@ function vNutricion(){
   const bar=(l,v,mx,col)=>`<div style="margin-bottom:5px"><div class="row" style="font-size:12px;gap:4px"><span class="grow mut">${l}</span><b style="color:${false?'var(--warn)':'var(--txt)'}">${Math.round(v)}</b><span class="mut">/ ${mx} g</span></div><div class="bar" style="height:5px;margin-top:3px"><div style="width:${Math.min(100,v/Math.max(1,mx)*100)}%;background:${false?'var(--warn)':col}"></div></div></div>`;
   const hoyC=db.comidas.map((c,k)=>({...c,k})).filter(c=>c.fecha===hoy());
   const pz=db.pesos.slice(-8);
-  return `<div class="row" style="align-items:center;margin-bottom:14px"><div class="grow" style="min-width:0"><div class="mut" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} 👋 · ${(OBJ[db.perfil.obj]||OBJ.mant).e} ${(OBJ[db.perfil.obj]||OBJ.mant).n}</div><h1 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nombreUsr())}</h1></div>${db.sesion?`<button class="sesAj" onclick="go('ajustes',{volver:S.view})" aria-label="Ajustes"><svg class="ic" style="width:21px;height:21px"><use href="#i-ajustes"/></svg></button>`:''}<button class="flama ${rachaNut()?'on':''}" onclick="go('logros',{volverL:S.view})"><span><svg class="ic" style="width:18px;height:18px;color:#ff8a3d"><use href="#i-flama"/></svg></span><b>${rachaNut()}</b></button><button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()" aria-label="Menú">${avatar(46)}</button></div>
+  return `<div class="row" style="align-items:center;margin-bottom:14px"><div class="grow" style="min-width:0"><div class="mut" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'} · ${(OBJ[db.perfil.obj]||OBJ.mant).n}</div><h1 style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nombreUsr())}</h1></div>${db.sesion?`<button class="sesAj" onclick="go('ajustes',{volver:S.view})" aria-label="Ajustes"><svg class="ic" style="width:21px;height:21px"><use href="#i-ajustes"/></svg></button>`:''}<button class="flama ${rachaNut()?'on':''}" onclick="go('logros',{volverL:S.view})"><span><svg class="ic" style="width:18px;height:18px;color:#ff8a3d"><use href="#i-flama"/></svg></span><b>${rachaNut()}</b></button><button style="background:none;padding:0;margin-left:10px" onclick="abrirMenu()" aria-label="Menú">${avatar(46)}</button></div>
   ${tarjetaAyunoMini()}${tarjetaEntrenoHoy()}${calendarioNut()}
   <div class="card" style="padding:14px 0 8px"><div class="carr" id="carrNut" onscroll="carrPunto(this)"><div class="slide"><div class="row" style="gap:16px;align-items:center">
    <div style="position:relative;width:108px;height:108px;flex:none"><svg width="108" height="108" viewBox="0 0 108 108"><circle cx="54" cy="54" r="${R}" fill="none" stroke="var(--card2)" stroke-width="10"/>
     <circle cx="54" cy="54" r="${R}" fill="none" stroke="${rest<0?'var(--warn)':'url(#rg)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-pct)}" transform="rotate(-90 54 54)" style="transition:stroke-dashoffset .5s"/>
-    <defs><linearGradient id="rg"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="var(--acc2)"/></linearGradient></defs></svg>
+    <defs><linearGradient id="rg"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="var(--acc)"/></linearGradient></defs></svg>
     <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><div style="font-size:22px;font-weight:800;line-height:1">${Math.abs(Math.round(rest))}</div><div class="mut" style="font-size:10px">${rest<0?'de más':'restantes'}</div></div></div></div>
    <div class="grow" style="min-width:0"><div class="row" style="font-size:12px;margin-bottom:5px"><span class="grow mut">🔥 <b style="color:var(--txt)">${Math.round(t.kcal)}</b> / ${m.kcal} kcal</span></div>
     ${bar('Proteína',t.p,m.p,'#ff7a9a')}${bar('Carbos',t.c,m.c,'#ffc542')}${bar('Grasa',t.g,m.g,'#22d3a6')}<div style="cursor:pointer" onclick="aviso('Cuenta todo el azúcar, también el natural de la fruta y la leche. La OMS recomienda que el azúcar añadido (refrescos, dulces, miel, jugos) sea menos del 10 % de tus calorías; la referencia de esta barra es ese 10 %.',6500)">${bar('🍬 Azúcares',t.az||0,m.az,'#c58cff')}</div></div></div></div><div class="slide">${slideMicros()}</div></div><div class="puntos" role="tablist"><i class="${S.nutSlide?'':'on'}" onclick="carrIr(0)"></i><i class="${S.nutSlide?'on':''}" onclick="carrIr(1)"></i></div></div>${S.nutSlide?`<img src="data:," style="display:none" onerror="const c=document.getElementById('carrNut');if(c)c.scrollLeft=c.clientWidth">`:''}
@@ -1052,7 +1099,7 @@ function tarjetaAgua(){const a=db.agua[hoy()]||0,m=metaAgua(),c=!!db.crea[hoy()]
    <div class="grow"><h2><svg class="ic"><use href="#i-agua"/></svg> Agua</h2><div style="font-size:28px;font-weight:800;margin-top:4px"><span id="agL">${L}</span> <span class="mut" style="font-size:15px;font-weight:600">/ ${m*0.25} L</span></div>
     <div class="mut" id="agCnt">${a} de ${m} vasos${a>=m?' · <b style="color:var(--acc2)">¡Meta cumplida! 🎉</b>':''}</div>${m>(db.perfil&&db.perfil.sexo==='Mujer'?8:10)?'<div class="mut" style="font-size:11px;margin-top:2px">🏋️ +2 vasos porque hoy entrenaste</div>':''}</div></div>
   <div id="agVasos" style="display:flex;gap:4px;margin:14px 0 12px;align-items:center">${vasosHTML(a,m)}</div>
-  <div class="row"><button class="btn ghost" style="padding:10px;flex:0 0 76px" onclick="aguaSet((db.agua[hoy()]||0)-1)">−</button><button class="btn" style="padding:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--water) 75%,#000),var(--water));box-shadow:0 8px 20px color-mix(in srgb,var(--water) 30%,transparent)" onclick="aguaSet((db.agua[hoy()]||0)+1)">＋ Vaso de 250 ml</button></div>
+  <div class="row"><button class="btn ghost" style="padding:10px;flex:0 0 76px" onclick="aguaSet((db.agua[hoy()]||0)-1)">−</button><button class="btn" style="padding:10px;background:var(--water);box-shadow:0 8px 20px color-mix(in srgb,var(--water) 30%,transparent)" onclick="aguaSet((db.agua[hoy()]||0)+1)">＋ Vaso de 250 ml</button></div>
   ${db.creaOn?`<div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><div class="grow"><h2><svg class="ic"><use href="#i-crea"/></svg> Creatina</h2><div class="mut">${c?'Tomada hoy ✓':'Pendiente hoy (3–5 g)'}${r>1?` · 🔥 ${r} días seguidos`:''}</div></div>
    <button class="icon" style="width:auto;padding:0 16px;background:${c?'var(--acc2)':'var(--acc)'};color:${c?'#000':'#fff'};font-weight:700" onclick="if(db.crea[hoy()]){delete db.crea[hoy()];SFX.quitar()}else{db.crea[hoy()]=true;SFX.pastilla()}save();vib(30);render()">${c?'✓ Tomada':'Marcar'}</button></div>`:''}</div>`;
 }
@@ -1086,7 +1133,7 @@ function descansoPara(e){const v=db.descansoEj&&db.descansoEj[e];if(v!=null)retu
 function fmtSeg(x){x=Math.round(+x||0);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
 function cambiarDescansoMeta(g,d){const I=DESC_INFO()[g];db.descansoObj=db.descansoObj||{};db.descansoObj[g]=Math.max(I.min,Math.min(I.max,descansoMeta(g)+d));save();RT&&RT.config({secs:descansoMeta()}).catch(()=>{});render()}
 function tarjetaDescansoAjustes(){const D=DESC_INFO(),g=metaEnt(),I=D[g],on=!!db.descanso,nEj=Object.keys(db.descansoEj||{}).length;
-  return `<div class="card"><div class="row"><div class="grow"><h2><svg class="ic"><use href="#i-timer"/></svg> Descanso entre series</h2><div class="mut">Según tu objetivo de entrenamiento</div></div><button class="icon" style="width:54px;background:${on?'var(--acc2)':'var(--card2)'}" onclick="db.descanso=db.descanso?0:1;save();render()">${on?'ON':'OFF'}</button></div>
+  return `<div class="card"><div class="row"><div class="grow"><h2><svg class="ic"><use href="#i-timer"/></svg> Descanso entre series</h2><div class="mut">Según tu objetivo de entrenamiento</div></div><button class="sw ${on?'on':''}" role="switch" aria-checked="${!!(on)}" aria-label="Activar" onclick="db.descanso=db.descanso?0:1;save();render()"></button></div>
   ${on?`<div class="mut" style="font-size:12px;margin:12px 0 6px">Tu objetivo en el gym</div><div class="chips" style="margin:0">${Object.entries(D).map(([k,x])=>`<button class="${g===k?'on':''}" onclick="db.metaEntreno='${k}';save();RT&&RT.config({secs:descansoMeta()}).catch(()=>{});render()">${x.e} ${x.n}</button>`).join('')}</div>
   <div class="row" style="gap:10px;margin-top:14px;align-items:center"><button class="icon" onclick="cambiarDescansoMeta('${g}',-15)">−</button><div class="grow" style="text-align:center"><b style="font-size:28px">${fmtSeg(descansoMeta())}</b><div class="mut" style="font-size:12px">${db.descansoPorTipo!==false?'Ejercicios compuestos · ':''}${I.nota}</div></div><button class="icon" onclick="cambiarDescansoMeta('${g}',15)">+</button></div>
   <label class="row" style="gap:10px;margin-top:14px;font-size:14px"><input type="checkbox" style="width:22px;height:22px;flex:none" ${db.descansoPorTipo!==false?'checked':''} onchange="db.descansoPorTipo=this.checked;save();render()"> Ajustar según el ejercicio: los aislados (curl, extensiones, elevaciones) descansan menos que los compuestos (sentadilla, press, remo)</label>
@@ -1457,7 +1504,7 @@ async function reprogramar(){if(!LN)return;try{
   if(ns.length){await LN.createChannel({id:'recordatorios',name:'Recordatorios',importance:4,visibility:1,vibration:true});const p=await LN.requestPermissions();if(p.display!=='granted'){aviso('⚠️ Activa las notificaciones para los recordatorios');return}await LN.schedule({notifications:ns})}
 }catch(e){aviso('No se pudieron programar: '+(e.message||e))}}
 function setRec(k,campo,v){db.recordatorios=db.recordatorios||{};db.recordatorios[k]={...recCfg()[k],[campo]:v};save();reprogramar();render()}
-function tarjetaRecordatorios(){const c=recCfg(),sw=(k)=>`<button class="icon" style="width:54px;background:${c[k].on?'var(--acc2)':'var(--card2)'}" onclick="setRec('${k}','on',${!c[k].on})">${c[k].on?'ON':'OFF'}</button>`,
+function tarjetaRecordatorios(){const c=recCfg(),sw=(k)=>`<button class="sw ${c[k].on?'on':''}" role="switch" aria-checked="${!!(c[k].on)}" aria-label="Activar" onclick="setRec('${k}','on',${!c[k].on})"></button>`,
   hora=(k,campo,v)=>`<input type="time" value="${v}" style="width:auto;padding:8px 10px" onchange="setRec('${k}','${campo}',this.value)">`,fila=(e,t,d,k,extra)=>`<div style="padding:12px 0;border-top:1px solid var(--line)"><div class="row"><div class="grow"><b>${e} ${t}</b><div class="mut" style="font-size:12px">${d}</div></div>${sw(k)}</div>${c[k].on&&extra?`<div style="margin-top:10px">${extra}</div>`:''}</div>`;
   return `<div class="card"><h2><svg class="ic"><use href="#i-bell"/></svg> Recordatorios</h2><div class="mut" style="font-size:13px;margin-bottom:6px">Notificaciones en tu celular, aunque la app esté cerrada</div>
   ${fila('💧','Tomar agua',`Cada ${c.agua.cada} h de ${c.agua.de}:00 a ${c.agua.a}:00`,'agua',`<div class="row" style="gap:8px;flex-wrap:wrap"><span class="mut">Cada</span>${[1,2,3].map(n=>`<button class="pill" style="flex:0 0 auto;padding:7px 12px;${c.agua.cada===n?'background:var(--acc)':''}" onclick="setRec('agua','cada',${n})">${n} h</button>`).join('')}<span class="mut">de</span><select style="background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:7px" onchange="setRec('agua','de',+this.value)">${[6,7,8,9,10].map(h=>`<option ${c.agua.de===h?'selected':''}>${h}</option>`).join('')}</select><span class="mut">a</span><select style="background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:7px" onchange="setRec('agua','a',+this.value)">${[18,19,20,21,22].map(h=>`<option ${c.agua.a===h?'selected':''}>${h}</option>`).join('')}</select></div>`)}
@@ -1722,7 +1769,7 @@ function gastoReal(){const fin=new Date(),ini=new Date();ini.setDate(ini.getDate
   const kc=dias.reduce((a,f)=>a+totCache(f).kcal,0)/dias.length,dp=(ps[ps.length-1].kg-ps[0].kg)/span;return {ok:true,tdee:Math.round(kc-dp*7700),kc:Math.round(kc),dp:Math.round(dp*70)/10}}
 function tarjetaAdaptativa(){if(!db.perfil)return '';const on=!!db.perfil.adapt,g=gastoReal();
   return `<div class="card"><div class="row"><div class="grow"><h2><svg class="ic"><use href="#i-barras"/></svg> Meta que se ajusta sola</h2><div class="mut" style="font-size:12px">Como MacroFactor: aprende tu gasto real con lo que comes y cómo cambia tu peso</div></div>
-   <button class="icon" style="width:54px;background:${on?'var(--acc2)':'var(--card2)'}" onclick="db.perfil.adapt=!db.perfil.adapt;P&&(P.adapt=db.perfil.adapt);save();render()">${on?'ON':'OFF'}</button></div>
+   <button class="sw ${on?'on':''}" role="switch" aria-checked="${!!(on)}" aria-label="Activar" onclick="db.perfil.adapt=!db.perfil.adapt;P&&(P.adapt=db.perfil.adapt);save();render()"></button></div>
    <div class="mut" style="font-size:13px;margin-top:10px">${g.ok?`Gasto real estimado: <b style="color:var(--txt)">${g.tdee} kcal</b> (comes ${g.kc} kcal y tu peso cambia ${g.dp>0?'+':''}${g.dp} kg/semana)`:`Necesito más datos: ${g.dias}/14 días con comida registrada y 2 pesajes separados por 10+ días (tienes ${g.pesos}).`}</div></div>`}
 let _gr={k:null,v:null};function gastoRealC(){const k=db.comidas.length+':'+db.pesos.length+':'+hoy();if(_gr.k!==k){_gr.k=k;_gr.v=gastoReal()}return _gr.v}
 // ---- resumen semanal ----
@@ -1831,7 +1878,7 @@ function tarjetaMetaPeso(){const m=metaPeso(),pf=db.perfil;if(!pf)return '';
    <button class="btn green" style="margin-top:12px" onclick="const k=+document.getElementById('mpKg').value,f=document.getElementById('mpF').value;if(!(k>30&&k<300)||!f||f<=hoy()){aviso('Pon un peso y una fecha futura');return}db.metaPeso={kg:k,fecha:f,desde:db.perfil.peso,inicio:hoy()};S.editMeta=false;save();render()">Guardar meta</button><button class="btn ghost" style="margin-top:8px" onclick="S.editMeta=false;render()">Cancelar</button></div>`;
   const col={realista:'var(--acc2)',retador:'var(--gold)','muy agresivo':'var(--warn)'}[m.nivel],ini=m.desde||pf.peso,av=ini===m.kg?100:Math.max(0,Math.min(100,(ini-pf.peso)/(ini-m.kg)*100));
   return `<div class="card"><div class="row"><h2 class="grow"><svg class="ic"><use href="#i-meta"/></svg> ${m.kg} kg para el ${fmtF(m.fecha)}</h2><button class="x" onclick="S.editMeta=true;render()">✏️</button></div>
-   <div class="bar" style="height:10px;margin:12px 0 6px"><div style="width:${av}%;background:linear-gradient(90deg,var(--acc),var(--acc2))"></div></div><div class="row mut" style="font-size:12px"><span class="grow">${ini} kg</span><span>${Math.round(av)}% · ahora ${pf.peso} kg</span></div>
+   <div class="bar" style="height:10px;margin:12px 0 6px"><div style="width:${av}%;background:var(--acc)"></div></div><div class="row mut" style="font-size:12px"><span class="grow">${ini} kg</span><span>${Math.round(av)}% · ahora ${pf.peso} kg</span></div>
    <div style="margin-top:10px;font-size:14px">${Math.abs(m.dif)<.1?'🎉 ¡Llegaste a tu meta!':`Necesitas <b>${m.dif>0?'+':''}${m.porSem.toFixed(2)} kg/semana</b> durante ${Math.ceil(m.sem)} semanas · <b style="color:${col}">${m.nivel}</b>`}</div>
    ${m.nivel==='muy agresivo'&&Math.abs(m.dif)>=.1?`<div class="mut" style="font-size:12px;margin-top:4px">💡 Más de ${m.dif<0?'1%':'0.5%'} de tu peso por semana suele costar músculo${m.dif<0?'':' y ganar grasa'}. Considera mover la fecha.</div>`:''}
    ${(m.dif<0&&!['def','defi','reco'].includes(pf.obj))||(m.dif>0&&pf.obj!=='vol')?`<div style="font-size:12px;margin-top:6px;color:var(--gold)">⚠️ Tu objetivo actual (${(OBJ[pf.obj]||OBJ.mant).n}) no va con esta meta. Cámbialo arriba.</div>`:''}</div>`}
@@ -2238,7 +2285,7 @@ function vPro(){const b=[['📅','Plan de comidas semanal','Tu semana armada con
   return `<button class="back" onclick="go(S.volverPro||'perfil')">‹ Volver</button>
   <div style="text-align:center;margin:6px 0 16px"><div style="font-size:64px;animation:pop .6s both">💎</div><h1 style="margin:4px 0">Repzo Pro</h1><div class="mut">${S.proMotivo?esc(S.proMotivo):'Lleva tu progreso al siguiente nivel'}</div></div>
   <div class="card">${b.map(([e,t,d])=>`<div class="row" style="gap:12px;padding:9px 0;border-bottom:1px solid var(--line)"><span style="font-size:26px">${e}</span><div class="grow"><b>${t}</b><div class="mut" style="font-size:12px">${d}</div></div><span style="color:var(--acc2)">✓</span></div>`).join('')}</div>
-  <div class="row" style="gap:10px;margin-bottom:12px">${[['mes','$49','al mes',''],['anio','$399','al año','Ahorra 32%']].map(([k,p,d,t])=>`<div class="card grow" style="margin:0;text-align:center;cursor:pointer;${(S.proPlan||'anio')===k?'border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)':''}" onclick="S.proPlan='${k}';render()">${t?`<div class="fit" style="background:var(--acc2);color:#04130c;display:inline-block;margin-bottom:4px">${t}</div>`:'<div style="height:22px"></div>'}<b style="font-size:26px">${p}</b><div class="mut" style="font-size:13px">MXN ${d}</div></div>`).join('')}</div>
+  <div class="planes">${[['anio','$399','Anual','MXN al año','Ahorra 32%'],['mes','$49','Mensual','MXN al mes','']].map(([k,p,t,d,h])=>`<button class="plan ${(S.proPlan||'anio')===k?'on':''}" onclick="S.proPlan='${k}';render()"><span class="plan-t">${t}${h?`<em>${h}</em>`:''}</span><b>${p}</b><small>${d}</small></button>`).join('')}</div>
   <button class="btn" onclick="comprarPro()">Probar 7 días gratis</button>
   <div class="mut" style="text-align:center;font-size:11px;margin-top:10px">Cancela cuando quieras desde Google Play. ${MONETIZAR?'':'<br>💡 Por ahora todo Repzo es gratis mientras está en beta.'}</div><div style="height:90px"></div>`}
 function comprarPro(){if(!MONETIZAR){aviso('🎁 Durante la beta tienes todo Pro gratis');return}/* Google Play Billing: iniciar compra aquí */}
@@ -3062,7 +3109,7 @@ function borrarRespaldoNube(){confirmar('¿Borrar tu respaldo de la nube?','Tus 
 function tarjetaRespaldo(){const a=fbAuth(),on=respaldoOn();
   if(!a)return `<div class="card"><h2><svg class="ic"><use href="#i-nube"/></svg> Respaldo en la nube</h2><div class="mut" style="font-size:13px;margin-top:4px">Crea una cuenta en Social para guardar tus entrenos y comidas en la nube y no perderlos si cambias de celular.</div></div>`;
   return `<div class="card"><div class="row"><div class="grow"><h2><svg class="ic"><use href="#i-nube"/></svg> Respaldo en la nube</h2><div class="mut" style="font-size:13px">Guarda tus entrenos, comidas y ajustes en tu cuenta. Solo tú puedes verlo. Tus fotos de progreso no se suben.</div></div>
-   <button class="icon" style="width:54px;background:${on?'var(--acc2)':'var(--card2)'}" onclick="db.respaldoNube=!respaldoOn();if(db.respaldoNube)db.cuentaUid=fbAuth().uid;save();if(respaldoOn())subirRespaldo(true);render()">${on?'ON':'OFF'}</button></div>
+   <button class="sw ${on?'on':''}" role="switch" aria-checked="${!!(on)}" aria-label="Activar" onclick="db.respaldoNube=!respaldoOn();if(db.respaldoNube)db.cuentaUid=fbAuth().uid;save();if(respaldoOn())subirRespaldo(true);render()"></button></div>
    ${on?`<div class="mut" style="font-size:12px;margin-top:8px">${db.respaldoT?`Último respaldo: ${new Date(db.respaldoT).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · se actualiza solo`:'Aún sin respaldo'}${_subiendoResp?' · subiendo…':''}</div>
    <div class="row" style="gap:8px;margin-top:10px"><button class="pill" onclick="subirRespaldo(true)">☁️ Respaldar ahora</button><button class="pill" onclick="restaurarRespaldo()">⬇️ Restaurar</button></div>
    <button style="background:none;color:var(--warn);font-size:12px;margin-top:10px" onclick="borrarRespaldoNube()">Borrar respaldo de la nube</button>`:''}</div>`}
