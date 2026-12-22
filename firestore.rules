@@ -208,6 +208,40 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
+    // Datos públicos de la app (reto de la semana y alimentos retirados): solo el admin escribe
+    match /publico/app {
+      allow get: if true;
+      allow write: if admin();
+    }
+
+    // Reto de la semana: quién se unió
+    match /retosem/{sem}/p/{uid} {
+      allow read: if logueado();
+      allow create, update: if soy(uid) && !baneado() && sem.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['creado']) && request.resource.data.creado == request.time;
+      allow delete: if soy(uid) || admin();
+    }
+
+    // Buzón de ideas y fallas: máximo 5 al día por persona; solo el admin y quien escribió los leen
+    match /buzon/{bid} {
+      allow create: if logueado() && !baneado() && request.resource.data.uid == request.auth.uid
+        && bid.matches(request.auth.uid + '_' + string(int(request.time.toMillis() / 86400000)) + '_[0-4]')
+        && request.resource.data.keys().hasOnly(['uid','tipo','texto','n','ver','creado'])
+        && request.resource.data.tipo in ['idea','falla']
+        && texto(request.resource.data.texto, 1000) && request.resource.data.texto.size() >= 5
+        && texto(request.resource.data.n, 30) && texto(request.resource.data.ver, 30)
+        && request.resource.data.creado == request.time;
+      allow read, delete: if admin() || (logueado() && resource.data.uid == request.auth.uid);
+    }
+
+    // Alimentos buscados que no existen: solo la palabra y cuántas veces, sin guardar quién
+    match /buscados/{palabra} {
+      allow create: if logueado() && !baneado() && palabra.size() <= 40 && palabra.matches('^[a-z]+(-[a-z]+){0,4}$')
+        && request.resource.data.keys().hasOnly(['v']) && request.resource.data.v == 1;
+      allow update: if logueado() && !baneado() && cambia(['v']) && request.resource.data.v == resource.data.v + 1;
+      allow read, delete: if admin();
+    }
+
     // Reportes (solo crear; el admin los lee)
     match /reportes/{rid} {
       allow create: if logueado() && request.resource.data.uid == request.auth.uid
