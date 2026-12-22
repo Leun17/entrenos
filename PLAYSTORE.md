@@ -70,6 +70,11 @@ Datos recopilados (todos **opcionales**, solo si el usuario usa la comunidad):
 
 Nota: el texto que se envía al Coach de IA y los códigos de barras que se consultan no se guardan ni se asocian a la persona.
 
+### Al publicar la versión con anuncios (AdMob)
+- Contenido de la app → Anuncios: **Sí, contiene anuncios**.
+- ID de publicidad: **Sí**, para publicidad.
+- Data safety: agregar ubicación aproximada (por la IP), interacciones con la app, diagnóstico e identificadores del dispositivo; se comparten con Google para publicidad, estadísticas y prevención de fraudes. Confirmar con la guía vigente de Google para AdMob antes de enviar.
+
 ## Imágenes que pide la tienda
 - Ícono 512×512 → `assets/icon-only.png` reducido
 - Imagen destacada 1024×500
