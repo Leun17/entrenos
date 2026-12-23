@@ -21,7 +21,7 @@ Solo cuando usas estas funciones:
   Tu correo **nunca** se muestra a otros usuarios. Puedes borrar tu cuenta y tus publicaciones desde la app (Perfil › Cuenta › Borrar mi cuenta).
 - **Respaldo en la nube (automático al iniciar sesión).** Si inicias sesión, tus rutinas, series, comidas, perfil y ajustes se guardan comprimidos en tu cuenta de Firebase para recuperarlos solos si cambias de celular o reinstalas la app. Solo tu cuenta puede leerlos. **No se suben tus fotos de progreso.** Puedes apagar el respaldo o borrarlo cuando quieras desde Ajustes, y se borra también al borrar tu cuenta.
 - **Ranking sin cuenta (opcional).** Si tocas "Aparecer en el ranking" sin crear cuenta, se crea una cuenta anónima en Firebase (sin correo ni nombre) y apareces como "Atleta #número". Solo se suben tus números de gimnasio del mes (días entrenados, series, récords, rachas y nivel); nada de tu peso, tu comida ni tus fotos. Puedes salir cuando quieras con "Salir" y se borra lo publicado.
-- **Coach con inteligencia artificial y análisis de comida.** Cuando preguntas algo al Coach, dictas lo que comiste o tomas foto de un plato, el texto o la imagen, junto con el resumen de tu día que necesita el Coach para responderte (por ejemplo, calorías y entrenos), se envía a **Google Gemini** a través de Firebase de Google para generar la respuesta. Si ese servicio no está disponible, se usa como respaldo **Pollinations.ai**, o Google Gemini con tu propia clave si la pusiste en Ajustes. No se envía tu nombre ni tu correo.
+- **Coach con inteligencia artificial y análisis de comida.** Cuando preguntas algo al Coach o tomas foto de un plato, el texto o la imagen, junto con el resumen de tu día que necesita el Coach para responderte (por ejemplo, calorías y entrenos), se envía a **Google Gemini** a través de Firebase de Google para generar la respuesta. Si ese servicio no está disponible, se usa como respaldo **Pollinations.ai**, o Google Gemini con tu propia clave si la pusiste en Ajustes. No se envía tu nombre ni tu correo.
 - **Verificación de la app (Firebase App Check y Play Integrity).** Para evitar que otras apps usen nuestros servicios, la app le pide a Google Play una confirmación de que es la app original instalada desde la tienda. Esa verificación no incluye tus datos de entreno ni de comida.
 - **Alimentos no encontrados.** Si inicias sesión y buscas un alimento que no existe en la app, guardamos la palabra que buscaste y cuántas veces se ha buscado, para saber qué agregar. No guardamos quién la buscó.
 - **Ideas y fallas.** Si nos escribes desde Ajustes, recibimos tu mensaje, tu nombre visible, el identificador de tu cuenta y la versión de la app. Se borra al resolverlo o al borrar tu cuenta.
@@ -29,7 +29,6 @@ Solo cuando usas estas funciones:
 
 ## 3. Permisos que pide la app
 - **Cámara:** para escanear códigos de barras, leer tablas nutrimentales y tomar fotos (de platos, de progreso o para publicar).
-- **Micrófono:** para dictar series, comidas y preguntas al Coach. El audio se convierte a texto en tu celular con el reconocimiento de voz de Google.
 - **Notificaciones y alarmas:** para el temporizador de descanso y los recordatorios.
 
 ## 4. Lo que no hacemos
