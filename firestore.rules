@@ -10,6 +10,8 @@ service cloud.firestore {
     // Cuenta suspendida por el administrador: ya no puede publicar, comentar, escribir ni aparecer en el ranking
     function baneado() { return logueado() && exists(/databases/$(database)/documents/baneados/$(request.auth.uid)); }
     function texto(t, max) { return t is string && t.size() <= max; }
+    // Sin links en lo que ven los demás (publicaciones, comentarios, nombres, grupos y alimentos)
+    function sinLinks(t) { return !t.lower().matches('(?s).*(https?://|www[.]|[a-z0-9-][.](com|net|org|mx|gg|ly|io|app|xyz|info|shop|store|online|site|link|vip)([^a-z]|$)|[.](me|es|co|us|to|be|tv|la|ar|cl|pe|ru)/[a-z0-9]).*'); }
     function cambia(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
 
     // Números de "Atleta #n" para quien compite sin cuenta: se crean una sola vez y nunca se reutilizan
@@ -23,7 +25,7 @@ service cloud.firestore {
     match /usuarios/{uid} {
       allow read: if logueado();
       allow create, update: if soy(uid) && !baneado()
-        && texto(request.resource.data.nombre, 30) && request.resource.data.nombre.size() >= 2
+        && texto(request.resource.data.nombre, 30) && request.resource.data.nombre.size() >= 2 && sinLinks(request.resource.data.nombre)
         && (!('foto' in request.resource.data) || texto(request.resource.data.foto, 40000))
         && request.resource.size() < 60000;
       allow delete: if soy(uid) || admin();
@@ -34,9 +36,9 @@ service cloud.firestore {
       allow read: if logueado();
       allow create: if logueado() && !baneado()
         && request.resource.data.uid == request.auth.uid
-        && texto(request.resource.data.texto, 600)
+        && texto(request.resource.data.texto, 600) && sinLinks(request.resource.data.texto) && sinLinks(request.resource.data.nombre)
         && (!('foto' in request.resource.data) || texto(request.resource.data.foto, 300000))
-        && (!('extra' in request.resource.data) || texto(request.resource.data.extra, 400))
+        && (!('extra' in request.resource.data) || (texto(request.resource.data.extra, 400) && sinLinks(request.resource.data.extra)))
         && request.resource.data.fuego == 0 && request.resource.data.ncom == 0 && request.resource.data.reportes == 0
         && request.resource.data.creado == request.time;
       // Contadores: solo +1/-1 y coherentes con el documento de reacción/comentario/reporte
@@ -61,6 +63,7 @@ service cloud.firestore {
         allow read: if logueado();
         allow create: if logueado() && !baneado() && request.resource.data.uid == request.auth.uid
           && texto(request.resource.data.texto, 300) && request.resource.data.texto.size() >= 1
+          && sinLinks(request.resource.data.texto) && sinLinks(request.resource.data.nombre)
           && request.resource.data.creado == request.time;
         allow delete: if soy(resource.data.uid) || admin();
       }
@@ -119,7 +122,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['n','dueno','miembros','t'])
         && request.resource.data.dueno == request.auth.uid
         && request.resource.data.miembros == [request.auth.uid]
-        && texto(request.resource.data.n, 30) && request.resource.data.n.size() >= 2
+        && texto(request.resource.data.n, 30) && request.resource.data.n.size() >= 2 && sinLinks(request.resource.data.n)
         && request.resource.data.t == request.time;
       allow update: if logueado() && (
         // unirse: agregarse solo a sí mismo
@@ -135,11 +138,11 @@ service cloud.firestore {
           && !(request.auth.uid in request.resource.data.miembros)) ||
         // último mensaje (vista previa)
         (cambia(['u','de','t']) && request.auth.uid in resource.data.miembros
-          && request.resource.data.de == request.auth.uid && texto(request.resource.data.u, 100)
+          && request.resource.data.de == request.auth.uid && texto(request.resource.data.u, 100) && sinLinks(request.resource.data.u)
           && request.resource.data.t == request.time) ||
         // el creador puede renombrar o sacar a alguien
         (request.auth.uid == resource.data.dueno && cambia(['n','miembros'])
-          && texto(request.resource.data.n, 30) && request.resource.data.n.size() >= 2
+          && texto(request.resource.data.n, 30) && request.resource.data.n.size() >= 2 && sinLinks(request.resource.data.n)
           && resource.data.miembros.hasAll(request.resource.data.miembros)
           && request.auth.uid in request.resource.data.miembros)
       );
@@ -149,7 +152,7 @@ service cloud.firestore {
         allow create: if logueado() && !baneado() && request.auth.uid in miembros(gid)
           && request.resource.data.keys().hasOnly(['de','x','t'])
           && request.resource.data.de == request.auth.uid
-          && texto(request.resource.data.x, 500) && request.resource.data.x.size() >= 1
+          && texto(request.resource.data.x, 500) && request.resource.data.x.size() >= 1 && sinLinks(request.resource.data.x)
           && request.resource.data.t == request.time;
         allow delete: if logueado() && resource.data.de == request.auth.uid;
       }
@@ -181,7 +184,7 @@ service cloud.firestore {
       allow create: if logueado() && !baneado() && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['n','marca','kcal','p','c','g','az','por','pg','codigo','uid','reportes','creado'])
         && texto(request.resource.data.n, 60) && request.resource.data.n.size() >= 2
-        && texto(request.resource.data.marca, 40) && texto(request.resource.data.por, 20) && texto(request.resource.data.codigo, 20)
+        && texto(request.resource.data.marca, 40) && sinLinks(request.resource.data.n) && sinLinks(request.resource.data.marca) && texto(request.resource.data.por, 20) && texto(request.resource.data.codigo, 20)
         && request.resource.data.kcal is number && request.resource.data.kcal >= 0 && request.resource.data.kcal <= 900
         && request.resource.data.p is number && request.resource.data.p >= 0 && request.resource.data.p <= 100
         && request.resource.data.c is number && request.resource.data.c >= 0 && request.resource.data.c <= 100

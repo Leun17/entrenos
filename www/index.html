@@ -1998,20 +1998,46 @@ function miniAvatar(){const f=db.usuario&&fotoOK(db.usuario.foto);if(!f)return '
 const SOC={posts:[],cursor:null,cargando:false,perfiles:{},misFuegos:{},err:null};
 async function cargarFeed(mas){if(SOC.cargando)return;SOC.cargando=true;SOC.err=null;if(!mas){SOC.cursor=null}render();
   try{const q={structuredQuery:{from:[{collectionId:'posts'}],orderBy:[{field:{fieldPath:'creado'},direction:'DESCENDING'}],limit:15}};if(mas&&SOC.cursor)q.structuredQuery.startAt={values:[{timestampValue:new Date(SOC.cursor).toISOString()}],before:false};
-    const res=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,q);const nuevos=res.filter(x=>x.document).map(x=>docObj(x.document));
+    const res=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,q);const nuevos=res.filter(x=>x.document).map(x=>{const p=docObj(x.document);return {...p,nombre:tapar(p.nombre),texto:tapar(p.texto),extra:p.extra?tapar(p.extra):p.extra}});
     SOC.posts=mas?SOC.posts.concat(nuevos):nuevos;SOC.cursor=nuevos.length?nuevos[nuevos.length-1].creado:SOC.cursor;SOC.fin=nuevos.length<15;SOC.t=Date.now();
     const uid=fbAuth().uid;await Promise.all(nuevos.map(async p=>{try{await fsReq('GET',`/posts/${p.id}/fuego/${uid}`);SOC.misFuegos[p.id]=true}catch{SOC.misFuegos[p.id]=false}}));
   }catch(e){SOC.err=msgErr(e)}SOC.cargando=false;if(S.view==='social')render()}
-async function publicar(texto,foto,extra){const a=fbAuth(),id=idNuevo();const d={uid:a.uid,nombre:nombreUsr(),avatar:miniAvatar()||'',texto:texto.slice(0,600),fuego:0,ncom:0,reportes:0};if(foto)d.foto=foto;if(extra)d.extra=extra.slice(0,400);
-  await commit([wSet('posts/'+id,d,{nuevo:true,creado:true})]);await cargarFeed()}
+// --- Filtros de Social: sin links, sin groserías y sin spam. Los links también los rechaza firestore.rules ---
+var RX_LINK=/https?:\/\/|www\.|[a-z0-9-]\.(com|net|org|mx|gg|ly|io|app|xyz|info|shop|store|online|site|link|vip)(?![a-z])|\.(me|es|co|us|to|be|tv|la|ar|cl|pe|ru)\/[a-z0-9]/;
+function hayLink(t){const x=String(t||'').toLowerCase();return RX_LINK.test(x)||/\b(punto|dot)\s+com\b|[([]\s*(\.|punto|dot)\s*[)\]]\s*(com|net|mx|org)\b|[a-z0-9-]\s*[.]\s*com(?![a-zñáéíóú])/.test(x)}
+/* palabras completas, para no confundir «computadora», «músculo» o «artículo» */
+var GROS=(()=>{const W=`put(a|o|as|os|ita|ito|itas|itos|on|ona|azo|iza|ear|ero|eria) hijueput[ao]s? hijodeputa hdp hdpm ptm ptmr pta ctm csm alv nmms ching[a-zñ]+ xing(a|ar|ada|on|ona) pinches? pinchi verg(a|as|on|ota|otas|azo|azos|uiza|uear) vrg vrga verguero pendej[a-z]* pndej[ao]s? pndj[ao]s? cabr(on|ona|ones|onas|onazo) cbr(on|n) encabronad[ao]s? mierd(a|as|ero|ita) mrda cag(a|ar|ada|adas|ado|ados|ue|on|ona|ones|aste|ando|arla) cul(o|os|ito|itos|ote|azo|on|ona|ones|onas|iad[ao]s?) culer[oa]s? qlo qlia[od]*s? mames mamadas mamon mamona mamones jot[oa]s maric(a|as|on|ones|ona|onada) joder jod(e|es|an|ido|ida|idos|idas|iendo|ete|anse) coñ(o|os|azo) carajo gilipollas? cojones cojonudo ojetes? huevon(a|es|as)? weboncito webon(a|es|as)? pelotud[ao]s? bolud[ao]s? malparid[ao]s? puñet(a|as|ero|eros|era) zorras? perrisima tetas tetona tetotas chichis chichona pajer[ao]s? pijas? follar follame cojer cojeme chupamela chupala mamamela mamala prostitut[ao]s? porno pornografia cachond[ao]s? idiotas? imbecil(es)? estupid[ao]s? fuck(s|ed|er|ers|ing|you)? fck motherfuck[a-z]* bullshit shit(s|ty)? bitch(es)? assholes? cunts? dicks? puss(y|ies) nigg(a|er|as|ers) fagg?ots? fag whores? sluts? bastards? porn milf`.split(/\s+/);
+  const rep=w=>w.replace(/\[[^\]]*\]|([a-zñ])(\1*)(\??)/g,(m,c,d,q)=>!c?m:q?(d?`${c}{${d.length},}`:'')+`${c}*`:d?`${c}{${d.length+1},}`:c+'+');return new RegExp('^(?:'+W.map(rep).join('|')+')$')})();
+var GROS_DENTRO=/pendej|mierda|hijueput|hijodeput|malparid|motherfuck|asshole|chingatu|chingasu|putamadre|putoel|putotodo/,GROS_FRASE=/\bhij[oa]s? de (perra|tu madre|su madre|la gran)\b|\b(malditas?|eres una|puras?) perras?\b|\bme la pelas?\b/gi;
+function planoGros(t){return String(t||'').toLowerCase().normalize('NFC').split('ñ').map(x=>x.normalize('NFD').replace(/[\u0300-\u036f\u200b-\u200f]/g,'')).join('ñ')}
+function esGros(tok){let w=planoGros(tok);if((w.match(/[a-zñ]/g)||[]).length<2)return false;w=w.replace(/^[^a-zñ0-9@$]+|[^a-zñ0-9@$*]+$/g,'');
+  if(/[*#]/.test(w)&&/^[a-zñ][a-zñ*#]+$/.test(w)&&w.length>3){const x=new RegExp('^'+w.replace(/[*#]+/g,m=>`[a-z]{${m.length}}`)+'$');if(['puta','puto','putas','putos','verga','vergas','mierda','pinche','pendejo','pendeja','pendejos','chinga','chingar','chingada','chingon','cabron','culo','culos','culero','coño','joder','fuck','shit','bitch'].some(z=>x.test(z)))return true}
+  const l=w.replace(/[@4]/g,'a').replace(/3/g,'e').replace(/[1!|]/g,'i').replace(/0/g,'o').replace(/[$5]/g,'s').replace(/7/g,'t').replace(/[^a-zñ]/g,'');
+  return [l,l.replace(/k/g,'c'),l.replace(/b/g,'v'),l.replace(/ph/g,'f')].some(x=>GROS.test(x)||GROS_DENTRO.test(x))}
+/* devuelve el texto con las groserías tapadas; sirve para lo que se publicó antes o desde versiones viejas */
+function tapar(t){t=String(t??'');if(!t)return t;const T=m=>m[0]+'•'.repeat(Math.max(2,m.length-1));
+  let o=t.replace(/[\p{L}\p{M}0-9@$*#!|._\-\u200b-\u200f]+/gu,m=>{if(esGros(m)){const q=m.match(/^(.*?)([.!|_-]*)$/);return T(q[1])+q[2]}return m.split(/([._-]+)/).map(x=>esGros(x)?T(x):x).join('')});
+  o=o.replace(/(?<![\p{L}])[\p{L}@$0-9](?:[\s.*_-]+[\p{L}@$0-9](?![\p{L}])){3,}/gu,m=>{const j=m.replace(/[\s.*_-]/g,'');return esGros(j)?T(j):m});
+  return o.replace(GROS_FRASE,T)}
+function revisarTexto(...ts){for(const t of ts){if(hayLink(t))return 'No se pueden poner links';if(tapar(t)!==String(t??''))return 'Sin groserías, por favor. Cambia esa palabra y vuelve a intentar'}return ''}
+const soloLetras=t=>planoGros(t).replace(/[^a-z0-9ñ]/g,'');
+/* máximo 5 publicaciones al día: el número va en el id, así también cuenta lo publicado desde otro celular */
+async function lugarPub(){const u=fbAuth().uid,d=Math.floor(Date.now()/864e5),L=await Promise.all([0,1,2,3,4].map(async i=>{const id=`${u}_${d}_${i}`;try{await fsReq('GET','/posts/'+id);return ''}catch(e){if(/not found|no existe|NOT_FOUND/i.test(e.message))return id;throw e}}));
+  const id=L.find(Boolean);if(!id)throw Error('Ya publicaste 5 veces hoy. Espera unas horas para volver a publicar');return id}
+async function publicar(texto,foto,extra){const mal=revisarTexto(texto);if(mal)throw Error(mal);const h=soloLetras(texto),U=(()=>{try{return JSON.parse(localStorage.getItem('pubsHoy')||'[]')}catch(e){return []}})().filter(x=>Date.now()-x.t<864e5);if(h&&U.some(x=>x.h===h))throw Error('Ya publicaste ese mismo texto hoy');
+  const a=fbAuth(),id=await lugarPub();const d={uid:a.uid,nombre:tapar(nombreUsr()),avatar:miniAvatar()||'',texto:texto.slice(0,600),fuego:0,ncom:0,reportes:0};if(foto)d.foto=foto;if(extra)d.extra=extra.slice(0,400);
+  await commit([wSet('posts/'+id,d,{nuevo:true,creado:true})]);if(h)localStorage.setItem('pubsHoy',JSON.stringify([...U,{h,t:Date.now()}].slice(-20)));await cargarFeed()}
 async function toggleFuego(pid){const uid=fbAuth().uid,ya=SOC.misFuegos[pid],p=SOC.posts.find(x=>x.id===pid);if(!p)return;SOC.misFuegos[pid]=!ya;p.fuego+=ya?-1:1;render();if(!ya){SFX.fuego();vib(20)}
   try{await commit([ya?wDel(`posts/${pid}/fuego/${uid}`):wSet(`posts/${pid}/fuego/${uid}`,{t:1},{nuevo:true}),wInc('posts/'+pid,'fuego',ya?-1:1)])}catch(e){SOC.misFuegos[pid]=ya;p.fuego+=ya?1:-1;render();aviso(msgErr(e))}}
-async function verComentarios(pid){SOC.pid=pid;SOC.coms=null;modalCom();try{const res=await fsReq('POST',`${FS_BASE}/posts/${pid}:runQuery`,{structuredQuery:{from:[{collectionId:'comentarios'}],orderBy:[{field:{fieldPath:'creado'},direction:'ASCENDING'}],limit:100}});SOC.coms=res.filter(x=>x.document).map(x=>docObj(x.document))}catch(e){SOC.coms=[];aviso(msgErr(e))}if(SOC.pid===pid)modalCom()}
+async function verComentarios(pid){SOC.pid=pid;SOC.coms=null;modalCom();try{const res=await fsReq('POST',`${FS_BASE}/posts/${pid}:runQuery`,{structuredQuery:{from:[{collectionId:'comentarios'}],orderBy:[{field:{fieldPath:'creado'},direction:'ASCENDING'}],limit:100}});SOC.coms=res.filter(x=>x.document).map(x=>{const c=docObj(x.document);return {...c,nombre:tapar(c.nombre),texto:tapar(c.texto)}})}catch(e){SOC.coms=[];aviso(msgErr(e))}if(SOC.pid===pid)modalCom()}
 function modalCom(){const p=SOC.posts.find(x=>x.id===SOC.pid),bl=db.bloqueados||[],uid=fbAuth().uid;
   modal(`<h2><svg class="ic"><use href="#i-msg"/></svg> Comentarios</h2><div style="max-height:50vh;overflow:auto;margin:10px 0">${SOC.coms==null?Array.from({length:3},()=>'<div class="set"><div class="grow"><div class="esq" style="height:11px;width:30%"></div><div class="esq" style="height:11px;width:80%;margin-top:7px"></div></div></div>').join(''):SOC.coms.filter(c=>!bl.includes(c.uid)).map(c=>`<div class="set"><div class="grow"><b style="font-size:14px">${esc(c.nombre||'')}</b> <span class="mut" style="font-size:11px">${hace(c.creado)}</span><div style="font-size:14px;white-space:pre-wrap">${esc(c.texto)}</div></div>${c.uid===uid?`<button class="x" onclick="borrarCom('${c.id}')">🗑</button>`:''}</div>`).join('')||'<div class="mut" style="padding:20px;text-align:center">Sé el primero en comentar 💪</div>'}</div>
    <div class="row"><input id="txCom" maxlength="300" placeholder="Escribe un comentario…" onkeydown="event.key==='Enter'&&enviarCom()"><button class="icon" style="background:var(--acc)" onclick="enviarCom()">➤</button></div>`)}
-async function enviarCom(){const t=document.getElementById('txCom').value.trim();if(!t)return;const pid=SOC.pid,id=idNuevo();
-  try{await commit([wSet(`posts/${pid}/comentarios/${id}`,{uid:fbAuth().uid,nombre:nombreUsr(),texto:t.slice(0,300)},{nuevo:true,creado:true}),wInc('posts/'+pid,'ncom',1)]);const p=SOC.posts.find(x=>x.id===pid);if(p)p.ncom++;SFX.enviar();verComentarios(pid)}catch(e){aviso(msgErr(e))}}
+var _ultCom=0;
+async function enviarCom(){const t=document.getElementById('txCom').value.trim();if(!t)return;const pid=SOC.pid,id=idNuevo(),yo=fbAuth().uid,mal=revisarTexto(t);if(mal){aviso(mal);return}
+  const falta=Math.ceil((_ultCom+1e4-Date.now())/1000);if(falta>0){aviso(`Espera ${falta} segundo${falta===1?'':'s'} para comentar otra vez`);return}
+  const h=soloLetras(t);if(h&&(SOC.coms||[]).some(c=>c.uid===yo&&soloLetras(c.texto)===h)){aviso('Ya comentaste eso aquí');return}
+  _ultCom=Date.now();try{await commit([wSet(`posts/${pid}/comentarios/${id}`,{uid:fbAuth().uid,nombre:tapar(nombreUsr()),texto:t.slice(0,300)},{nuevo:true,creado:true}),wInc('posts/'+pid,'ncom',1)]);const p=SOC.posts.find(x=>x.id===pid);if(p)p.ncom++;SFX.enviar();verComentarios(pid)}catch(e){_ultCom=0;aviso(msgErr(e))}}
 async function borrarCom(cid){try{await commit([wDel(`posts/${SOC.pid}/comentarios/${cid}`),wInc('posts/'+SOC.pid,'ncom',-1)]);const p=SOC.posts.find(x=>x.id===SOC.pid);if(p)p.ncom--;verComentarios(SOC.pid)}catch(e){aviso(msgErr(e))}}
 function menuPost(pid){const p=SOC.posts.find(x=>x.id===pid),mio=p.uid===fbAuth().uid;
   modal(`<h2>${esc(p.nombre||'Publicación')}</h2>${mio?`<button class="btn ghost" style="margin-top:12px;color:var(--warn)" onclick="borrarPost('${pid}')">🗑 Borrar mi publicación</button>`:`
@@ -2080,7 +2106,7 @@ function vSocialEntrar(bv){const m=S.socModo||'registro';
    ${m==='registro'?`<div class="mut" style="font-size:12px;margin:4px 0">Nombre visible</div><input id="soN" maxlength="30" value="${esc(db.usuario&&db.usuario.nombre||'')}" placeholder="Cómo te verán los demás">`:''}
    <div class="mut" style="font-size:12px;margin:10px 0 4px">Correo</div><input id="soE" type="email" autocomplete="email" placeholder="tu@correo.com" value="${esc(S.socEmail||'')}">
    <div class="mut" style="font-size:12px;margin:10px 0 4px">Contraseña</div><input id="soP" type="password" autocomplete="${m==='registro'?'new-password':'current-password'}" placeholder="Mínimo 6 caracteres">
-   ${m==='registro'?`<label class="row" style="gap:10px;margin-top:14px;font-size:13px;align-items:flex-start"><input id="soOK" type="checkbox" style="width:22px;height:22px;flex:none;margin-top:2px"><span>Tengo <b>13 años o más</b> y acepto las reglas: nada de desnudos, violencia, acoso, spam ni contenido peligroso. Las publicaciones reportadas se ocultan.</span></label>`:''}
+   ${m==='registro'?`<label class="row" style="gap:10px;margin-top:14px;font-size:13px;align-items:flex-start"><input id="soOK" type="checkbox" style="width:22px;height:22px;flex:none;margin-top:2px"><span>Tengo <b>13 años o más</b> y acepto las reglas: nada de desnudos, violencia, acoso, groserías, links, spam ni contenido peligroso. Las publicaciones reportadas se ocultan.</span></label>`:''}
    <button class="btn" style="margin-top:14px" onclick="enviarAuth('${m}',this)">${m==='registro'?'Crear cuenta':'Entrar'}</button>
    ${m==='entrar'?`<button style="background:none;color:var(--acc);font-size:13px;width:100%;margin-top:10px" onclick="const e=document.getElementById('soE').value.trim();if(!e){aviso('Escribe tu correo');return}avisoRecuperar(e)">¿Olvidaste tu contraseña?</button>`:''}</div>
   <div class="mut" style="font-size:11px;text-align:center">Tu correo no se muestra a nadie. Tus datos de entreno y comida siguen solo en tu celular; solo se sube lo que tú publicas.</div>`}
@@ -2090,7 +2116,7 @@ async function enviarAuth(m,btn){const e=document.getElementById('soE').value.tr
   if(!navigator.onLine){errorAuth('Sin internet','Conéctate a internet para crear tu cuenta o entrar.');return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)){errorAuth('Revisa tu correo','Escríbelo completo, por ejemplo: nombre@gmail.com');return}
   if(pw.length<6){errorAuth('Contraseña muy corta','Debe tener al menos 6 caracteres.');return}
-  if(m==='registro'){const n=document.getElementById('soN').value.trim();if(n.length<2){errorAuth('Falta tu nombre','Escribe cómo quieres que te vean los demás (2 letras o más).');return}if(!document.getElementById('soOK').checked){errorAuth('Falta aceptar las reglas','Marca la casilla de "Tengo 13 años o más y acepto las reglas" para continuar.');return}}
+  if(m==='registro'){const n=document.getElementById('soN').value.trim();if(n.length<2){errorAuth('Falta tu nombre','Escribe cómo quieres que te vean los demás (2 letras o más).');return}const mal=revisarTexto(n);if(mal){errorAuth('Cambia tu nombre',mal);return}if(!document.getElementById('soOK').checked){errorAuth('Falta aceptar las reglas','Marca la casilla de "Tengo 13 años o más y acepto las reglas" para continuar.');return}}
   if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent='Un momento…'}
   try{const conLimite=(pr)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r(new Error('El servidor tardó demasiado. Revisa tu internet e intenta de nuevo.')),20000))]);
     if(m==='registro'){const n=document.getElementById('soN').value.trim();await conLimite(registro(e,pw,n));db.usuario={...(db.usuario||{}),nombre:n};save()}else await conLimite(entrar(e,pw));trasEntrar()}
@@ -2105,7 +2131,7 @@ function pintarPub(){const P=S.pub,ex=resumenHoyTxt();
    <button class="btn green" style="margin-top:14px" onclick="enviarPub(this)">Publicar</button>`)}
 function fotoPub(inp){const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const W=720,sc=Math.min(1,W/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
   let q=.7,d=c.toDataURL('image/jpeg',q);while(d.length>280000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}S.pub.foto=d;pintarPub()};img.src=URL.createObjectURL(f)}
-async function enviarPub(b){const P=S.pub,t=(document.getElementById('pubTx').value||'').trim();if(!t&&!P.foto){aviso('Escribe algo o agrega una foto');return}b.disabled=true;b.textContent='Publicando…';
+async function enviarPub(b){const P=S.pub,t=(document.getElementById('pubTx').value||'').trim();if(!t&&!P.foto){aviso('Escribe algo o agrega una foto');return}const mal=revisarTexto(t);if(mal){aviso(mal);return}b.disabled=true;b.textContent='Publicando…';
   try{await publicar(t,P.foto,P.extra?resumenHoyTxt():'');cerrar();SFX.enviar();aviso('✓ Publicado')}catch(e){b.disabled=false;b.textContent='Publicar';aviso(msgErr(e))}}
 
 // --- Bienvenida / cuenta ---
@@ -2170,7 +2196,7 @@ async function syncDuelos(){const a=fbAuth();if(!a||_syncando||!navigator.onLine
   try{await subirMisStats();
     const q=await fsReq('GET',`/retos/${a.uid}/de?pageSize=50`).catch(()=>({}));const quit=db.compasQuitados||[];
     const buzon=new Set();for(const d of (q.documents||[])){const u=d.name.split('/').pop();buzon.add(u);if(quit.includes(u)||(db.bloqueados||[]).includes(u)||(db.compas||[]).some(c=>c.u===u))continue;
-      if(!yoAgregue(u)){if(!(db.solicitudes||[]).some(x=>x.u===u)){const n=String(deFS(d.fields&&d.fields.n)||'Alguien').slice(0,30);db.solicitudes=[...(db.solicitudes||[]),{u,n}];cambio=true;aviso('👋 '+n+' quiere ser tu compa');SFX.ok();vib(30)}continue}
+      if(!yoAgregue(u)){if(!(db.solicitudes||[]).some(x=>x.u===u)){const n=tapar(String(deFS(d.fields&&d.fields.n)||'Alguien').slice(0,30));db.solicitudes=[...(db.solicitudes||[]),{u,n}];cambio=true;aviso('👋 '+n+' quiere ser tu compa');SFX.ok();vib(30)}continue}
       try{const c=await statsDe(u);if(quit.includes(c.id)||c.id===db.miId)continue;db.compas=(db.compas||[]).filter(x=>x.id!==c.id);db.compas.push({...c,u});db.dueloCon=c.id;db.solicitudes=(db.solicitudes||[]).filter(x=>x.u!==u);cambio=true;aviso('⚔️ '+c.n+' aceptó: ya son compas');SFX.choque();vib([60,40,120])}catch(e){}}
     if((db.solicitudes||[]).some(x=>!buzon.has(x.u))){db.solicitudes=db.solicitudes.filter(x=>buzon.has(x.u));cambio=true}
     for(const c of (db.compas||[]).filter(c=>c.u)){try{const n=await statsDe(c.u);if(JSON.stringify(n)!==JSON.stringify(c)){try{detectarRecordsCompa(c,n)}catch(e){}Object.assign(c,n);cambio=true}}catch(e){}}
@@ -2294,10 +2320,10 @@ function usarPlan(id){const pl=PLANES.find(x=>x[0]===id),sinUso=!db.registros.le
 const _AC=(()=>{try{return JSON.parse(localStorage.getItem('aliCom')||'null')}catch{return null}})()||{t:0,items:{}};
 let _ACL=null;
 function ALI_COM(){if(_ACL)return _ACL;const mios=new Set(db.misAli.map(a=>a.codigo).filter(Boolean));
-  _ACL=Object.entries(_AC.items||{}).filter(([id,a])=>a&&typeof a==='object'&&typeof a.n==='string'&&a.n&&isFinite(+a.kcal)&&(+a.reportes||0)<3&&!(a.codigo&&mios.has(a.codigo))).map(([id,a])=>({n:a.n,marca:typeof a.marca==='string'&&a.marca?a.marca:'Comunidad 👥',kcal:+a.kcal||0,p:+a.p||0,c:+a.c||0,g:+a.g||0,az:a.az??null,por:a.por||'porción',pg:a.pg||100,codigo:a.codigo||'',com:id,vk:claveAli(id,a),k:norm(a.n+' '+(a.marca||'')),i:600}));return _ACL}
+  _ACL=Object.entries(_AC.items||{}).filter(([id,a])=>a&&typeof a==='object'&&typeof a.n==='string'&&a.n&&isFinite(+a.kcal)&&(+a.reportes||0)<3&&!(a.codigo&&mios.has(a.codigo))&&!revisarTexto(a.n,a.marca)).map(([id,a])=>({n:a.n,marca:typeof a.marca==='string'&&a.marca?a.marca:'Comunidad 👥',kcal:+a.kcal||0,p:+a.p||0,c:+a.c||0,g:+a.g||0,az:a.az??null,por:a.por||'porción',pg:a.pg||100,codigo:a.codigo||'',com:id,vk:claveAli(id,a),k:norm(a.n+' '+(a.marca||'')),i:600}));return _ACL}
 const idAlimento=a=>a.codigo?'cb'+String(a.codigo).replace(/\D/g,'').slice(0,20):'n'+norm(a.n+' '+(a.marca||'')).replace(/[^a-z0-9]+/g,'-').slice(0,60);
 function macrosCuadran(a){const calc=a.p*4+a.c*4+a.g*9;return a.kcal>=0&&a.kcal<=900&&a.p<=100&&a.c<=100&&a.g<=100&&a.p+a.c+a.g<=105&&(a.kcal<20?calc<40:Math.abs(calc-a.kcal)/a.kcal<0.35)}
-async function compartirAlimento(a){if(!macrosCuadran(a)){aviso('No lo compartí: las calorías no cuadran con proteína, carbos y grasa. Revisa la etiqueta 🙏');return}
+async function compartirAlimento(a){const mal=revisarTexto(a.n,a.marca);if(mal){aviso('Se guardó solo para ti. Para compartirlo: '+mal[0].toLowerCase()+mal.slice(1),5000);return}if(!macrosCuadran(a)){aviso('No lo compartí: las calorías no cuadran con proteína, carbos y grasa. Revisa la etiqueta 🙏');return}
   const d={n:a.n.slice(0,60),marca:(a.marca||'').slice(0,40),kcal:Math.round(a.kcal),p:+(+a.p).toFixed(1),c:+(+a.c).toFixed(1),g:+(+a.g).toFixed(1),az:a.az==null?-1:+(+a.az).toFixed(1),por:(a.por||'porción').slice(0,20),pg:Math.round(a.pg||100),codigo:String(a.codigo||'').slice(0,20),uid:fbAuth().uid,reportes:0};
   try{await commit([wSet('alimentos/'+idAlimento(a),d,{nuevo:true,creado:true})]);aviso('👥 ¡Gracias! Ya está disponible para todos')}catch(e){if(!/PERMISSION|permiso/i.test(e.message))aviso('No se pudo compartir: '+e.message)}}
 async function syncComunidad(){if(!navigator.onLine)return;try{let desde=_AC.t||0,n=0;
@@ -2343,7 +2369,7 @@ const puntosMes=o=>o.mes!==hoy().slice(0,7)?0:Math.round((o.dm||0)*100+(o.sm||0)
 async function cargarRanking(forzar){if(RK.cargando||(!forzar&&RK.lista&&Date.now()-RK.t<3e5))return;RK.cargando=true;
   try{await syncPerfilPublico().catch(()=>{});await subirMisStats(true).catch(()=>{});await subirStatsAnon(true).catch(()=>{});const res=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'stats'}],limit:1000}});
     const us=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'usuarios'}],limit:2000}}).catch(()=>[]);const perf={};(us||[]).filter(x=>x.document).forEach(x=>{const d=docObj(x.document);perf[d.id]=d});
-    const bl=db.bloqueados||[];RK.lista=res.filter(x=>x.document).map(x=>{const uid=x.document.name.split('/').pop();let o={};try{o=JSON.parse(deFS(x.document.fields.d))}catch{}const pu=perf[uid];let pp=null;try{pp=x.document.fields.p?deFS(x.document.fields.p):null}catch{}const vig=pp&&pp.y===new Date().getFullYear()&&pp.m===new Date().getMonth()+1;return pu?{uid,n:String(pu.nombre||o.n||'Atleta').slice(0,30),p:puntosDeStats(o,pp),dm:(vig?pp.dm:o.dm)||0,nv:pp&&pp.nv||1,pro:false,rt:vig?(+pp.rt||0):0}:null}).filter(x=>x&&!bl.includes(x.uid)).sort((a,b)=>b.p-a.p||b.dm-a.dm);
+    const bl=db.bloqueados||[];RK.lista=res.filter(x=>x.document).map(x=>{const uid=x.document.name.split('/').pop();let o={};try{o=JSON.parse(deFS(x.document.fields.d))}catch{}const pu=perf[uid];let pp=null;try{pp=x.document.fields.p?deFS(x.document.fields.p):null}catch{}const vig=pp&&pp.y===new Date().getFullYear()&&pp.m===new Date().getMonth()+1;return pu?{uid,n:tapar(String(pu.nombre||o.n||'Atleta').slice(0,30)),p:puntosDeStats(o,pp),dm:(vig?pp.dm:o.dm)||0,nv:pp&&pp.nv||1,pro:false,rt:vig?(+pp.rt||0):0}:null}).filter(x=>x&&!bl.includes(x.uid)).sort((a,b)=>b.p-a.p||b.dm-a.dm);
     RK.fotos={};Object.values(perf).forEach(d=>{RK.fotos[d.id]=d.foto&&fotoOK(d.foto)?d.foto:''});RK.t=Date.now()}
   catch(e){RK.err=e.message}RK.cargando=false;if(S.view==='social')render();fotosRanking()}
 async function fotosRanking(){for(const x of filasRanking().filter(x=>!(x.uid in RK.fotos)).slice(0,12)){RK.fotos[x.uid]='';try{const d=docObj(await fsReq('GET','/usuarios/'+x.uid));RK.fotos[x.uid]=d.foto&&fotoOK(d.foto)?d.foto:''}catch{}}if(S.view==='social')render()}
@@ -2636,7 +2662,7 @@ function tarjetaConsejo(){const o=db.onb;if(!o)return '';const C=[];
 const ENFRIA_NOMBRE=14;
 function diasParaNombre(){if(!db.nombreCambio||!(db.usuario&&db.usuario.nombre))return 0;return Math.max(0,Math.ceil((db.nombreCambio+ENFRIA_NOMBRE*864e5-Date.now())/864e5))}
 function cambiarNombre(inp){const v=inp.value.trim().slice(0,30),ant=(db.usuario&&db.usuario.nombre)||'';if(v===ant)return;
-  if(v.length<2){aviso('El nombre debe tener al menos 2 letras');inp.value=ant;return}
+  if(v.length<2){aviso('El nombre debe tener al menos 2 letras');inp.value=ant;return}const mal=revisarTexto(v);if(mal){aviso(mal);inp.value=ant;return}
   const d=diasParaNombre();if(d>0){aviso(`Podrás cambiar tu nombre en ${d} día${d==1?'':'s'}`);inp.value=ant;return}
   const primero=!ant;db.usuario={...(db.usuario||{}),nombre:v};if(!primero)db.nombreCambio=Date.now();save();pintarTabAvatar();
   aviso(primero?'✓ Nombre guardado':`✓ Nombre guardado. Podrás volver a cambiarlo en ${ENFRIA_NOMBRE} días`);syncPerfilPublico(true);render()}
@@ -2789,7 +2815,7 @@ async function abrirPerfil(u){const a=fbAuth()||fbAnon();if(!a||!u)return;if(u==
       fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'posts'}],where:{fieldFilter:{field:{fieldPath:'uid'},op:'EQUAL',value:{stringValue:u}}},limit:30}}).catch(()=>[])]);
     const perf=us?docObj(us):{},sd=st?docObj(st):{};let o={};try{o=JSON.parse(sd.d||'{}')}catch(e){}
     const posts=(po||[]).filter(x=>x.document).map(x=>docObj(x.document)).filter(p=>!(p.reportes>=3)).sort((x,y)=>(y.creado||0)-(x.creado||0));
-    PP[u]={anon:!!perf.anon,nombre:String(perf.nombre||o.n||'Atleta').slice(0,30),foto:perf.foto&&fotoOK(perf.foto)?perf.foto:'',o,p:sd.p||null,meAgrego:me,posts,existe:!!us}}
+    PP[u]={anon:!!perf.anon,nombre:(esAdmin()?String:tapar)(String(perf.nombre||o.n||'Atleta').slice(0,30)),foto:perf.foto&&fotoOK(perf.foto)?perf.foto:'',o,p:sd.p||null,meAgrego:me,posts:esAdmin()||!Array.isArray(posts)?posts:posts.map(q=>({...q,texto:tapar(q.texto),extra:q.extra?tapar(q.extra):q.extra})),existe:!!us}}
   catch(e){PP[u]={err:msgErr(e)||'No se pudo cargar'}}
   if(S.view==='perfilPub'&&S.perfilU===u)render()}
 // ===== Administración: suspender cuentas y quitarlas de Social y del ranking =====
@@ -3161,11 +3187,11 @@ const codigoGrupo=()=>Array.from({length:8},()=>GR_ABC[Math.floor(Math.random()*
 const transf=(campo,op,vals)=>({fieldPath:campo,[op]:{values:vals.map(v=>({stringValue:v}))}});
 async function cargarGrupos(forzar){const a=fbAuth();if(!a||GR.cargando||(!forzar&&GR.lista&&Date.now()-GR.t<30000))return;GR.cargando=true;
   try{const r=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'grupos'}],where:{fieldFilter:{field:{fieldPath:'miembros'},op:'ARRAY_CONTAINS',value:{stringValue:a.uid}}},limit:50}});
-    GR.lista=(r||[]).filter(x=>x.document).map(x=>({id:x.document.name.split('/').pop(),...docObj(x.document)})).sort((x,y)=>(y.t||0)-(x.t||0));GR.t=Date.now();GR.err=null}
+    GR.lista=(r||[]).filter(x=>x.document).map(x=>{const g=docObj(x.document);return {id:x.document.name.split('/').pop(),...g,n:tapar(g.n),u:tapar(g.u)}}).sort((x,y)=>(y.t||0)-(x.t||0));GR.t=Date.now();GR.err=null}
   catch(e){GR.err=e.message}GR.cargando=false;if(['grupos','social'].includes(S.view))render();else pintarBadgeSocial()}
 function gruposSinLeer(){const me=fbAuth()&&fbAuth().uid,L=db.grupoLeido||{};return (GR.lista||[]).filter(g=>g.de&&g.de!==me&&(g.t||0)>(L[g.id]||0)).length}
 function pedirCrearGrupo(){modal(`<h2>＋ Nuevo grupo</h2><div class="mut" style="font-size:13px;margin:6px 0 12px">Hasta 30 personas. Te daremos un código para que se unan.</div><input id="grN" maxlength="30" placeholder="Ej. Los del gym de la mañana"><button class="btn" style="margin-top:12px" onclick="crearGrupo(this)">Crear</button>`);setTimeout(()=>{const i=document.getElementById('grN');i&&i.focus()},50)}
-async function crearGrupo(b){const n=(document.getElementById('grN')||{}).value?.trim()||'';if(n.length<2){aviso('Ponle un nombre de 2 letras o más');return}const a=fbAuth();if(!a)return;b.disabled=true;b.textContent='Creando…';
+async function crearGrupo(b){const n=(document.getElementById('grN')||{}).value?.trim()||'';if(n.length<2){aviso('Ponle un nombre de 2 letras o más');return}const mal=revisarTexto(n);if(mal){aviso(mal);return}const a=fbAuth();if(!a)return;b.disabled=true;b.textContent='Creando…';
   for(let i=0;i<5;i++){const gid=codigoGrupo();try{await commit([{update:{name:DOC('grupos/'+gid),fields:{n:aFS(n.slice(0,30)),dueno:aFS(a.uid),miembros:aFS([a.uid])}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]);
       GR.lista=null;cerrar();SFX.choque();aviso('✅ Grupo creado');abrirGrupo(gid,true);return}catch(e){if(!/exist|ALREADY|FAILED_PRECONDITION/i.test(e.message)){b.disabled=false;b.textContent='Crear';aviso('⚠️ '+msgErr(e));return}}}
   b.disabled=false;b.textContent='Crear';aviso('No se pudo crear, intenta otra vez')}
@@ -3180,11 +3206,11 @@ async function unirseGrupo(cod,b){const a=fbAuth();if(!a)return;const gid=String
 function abrirGrupo(gid,nuevo){S.grupo=gid;S.grTab=nuevo?'miembros':'chat';GR.det[gid]=GR.det[gid]||{};go('grupo');cargarGrupo(gid)}
 async function cargarGrupo(gid){const D=GR.det[gid]=GR.det[gid]||{};
   try{const g=docObj(await fsReq('GET','/grupos/'+gid));D.g={id:gid,...g};D.err=null;
-    await Promise.all((g.miembros||[]).filter(u=>!GR.perf[u]).map(async u=>{try{const p=docObj(await fsReq('GET','/usuarios/'+u));GR.perf[u]={nombre:String(p.nombre||'Atleta').slice(0,30),foto:p.foto&&fotoOK(p.foto)?p.foto:'',anon:!!p.anon}}catch(e){GR.perf[u]={nombre:'Atleta',foto:''}}}))}
+    await Promise.all((g.miembros||[]).filter(u=>!GR.perf[u]).map(async u=>{try{const p=docObj(await fsReq('GET','/usuarios/'+u));GR.perf[u]={nombre:tapar(String(p.nombre||'Atleta').slice(0,30)),foto:p.foto&&fotoOK(p.foto)?p.foto:'',anon:!!p.anon}}catch(e){GR.perf[u]={nombre:'Atleta',foto:''}}}))}
   catch(e){D.err=/NOT_FOUND|permiso|PERMISSION/i.test(e.message)?'Ya no eres parte de este grupo, o se borró.':e.message}
   if(S.view==='grupo'&&S.grupo===gid){render();if(S.grTab==='chat')cargarMsgsGrupo(gid,true);if(S.grTab==='ranking')cargarRankGrupo(gid)}}
 async function cargarMsgsGrupo(gid,scroll){const D=GR.det[gid]||(GR.det[gid]={});clearTimeout(GR.poll);
-  try{const j=await fsReq('GET',`/grupos/${gid}/m?orderBy=t&pageSize=200`);const ms=(j.documents||[]).map(d=>({id:d.name.split('/').pop(),...docObj(d)}));const cambio=!D.msgs||ms.length!==D.msgs.length;D.msgs=ms;
+  try{const j=await fsReq('GET',`/grupos/${gid}/m?orderBy=t&pageSize=200`);const ms=(j.documents||[]).map(d=>({id:d.name.split('/').pop(),...docObj(d)}));const cambio=!D.msgs||ms.length!==D.msgs.length;D.msgs=ms.map(m=>({...m,x:tapar(m.x)}));
     if(ms.length){db.grupoLeido=db.grupoLeido||{};db.grupoLeido[gid]=Math.max(db.grupoLeido[gid]||0,...ms.map(m=>m.t||0),(D.g&&D.g.t)||0);save()}
     if(S.view==='grupo'&&S.grupo===gid&&S.grTab==='chat'&&cambio){render();if(scroll!==false)setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),30)}}
   catch(e){D.msgs=D.msgs||[]}
@@ -3216,7 +3242,7 @@ function vGrupo(){const a=fbAuth();if(!a)return vSocialEntrar();const gid=S.grup
      <button class="btn ghost" style="color:var(--warn)" onclick="${soyDueno?'borrarGrupo()':'salirGrupo()'}">${soyDueno?'🗑️ Borrar grupo':'🚪 Salir del grupo'}</button><div style="height:80px"></div>`}
   return back+`<h1 style="margin:0">👥 ${esc(g.n)}</h1><div class="mut" style="font-size:13px">${(g.miembros||[]).length} miembro${(g.miembros||[]).length>1?'s':''}</div>${tabs}${cuerpo}`}
 let _ultGr=0;
-async function enviarGrupo(b){const a=fbAuth(),gid=S.grupo,el=document.getElementById('grTx'),x=(el&&el.value||'').trim();if(!a||!gid||!x)return;if(Date.now()-_ultGr<800)return;_ultGr=Date.now();
+async function enviarGrupo(b){const a=fbAuth(),gid=S.grupo,el=document.getElementById('grTx'),x=(el&&el.value||'').trim();if(!a||!gid||!x)return;if(Date.now()-_ultGr<800)return;{const mal=revisarTexto(x);if(mal){aviso(mal);return}const h=soloLetras(x);if(h&&((GR.det[gid]||{}).msgs||[]).slice(-2).filter(m=>m.de===a.uid&&soloLetras(m.x)===h).length>1){aviso('Ya mandaste ese mensaje');return}}_ultGr=Date.now();
   if(!navigator.onLine){aviso('Sin internet');return}const D=GR.det[gid],mid=idNuevo();if(b)b.disabled=true;
   D.msgs=[...(D.msgs||[]),{id:mid,de:a.uid,x,t:Date.now()}];el.value='';render();window.scrollTo(0,document.body.scrollHeight);
   try{await commit([{update:{name:DOC(`grupos/${gid}/m/${mid}`),fields:{de:aFS(a.uid),x:aFS(x)}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}},
