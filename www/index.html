@@ -890,7 +890,7 @@ function pintarAli(){
   else if(!A.sel){h=vistaBuscarAli()+(A.buscIng?'':barraAli())
   }else{
     const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;
-    h=`<div class="row"><button class="back grow" style="text-align:left" onclick="A.sel=null;pintarAli()">‹ Buscar</button>${A.buscIng?'':`<button class="x" style="font-size:22px" onclick="togFav('favAli',A.sel.n);pintarAli()">${(db.favAli||[]).includes(a.n)?'❤️':'🤍'}</button>`}</div><div class="row" style="gap:14px;align-items:center;justify-content:flex-start;margin-bottom:6px"><div class="recemo" style="width:68px;height:68px;flex:none">${icoComida(a.off&&a.marca?a.n+' '+a.marca:a.n,50)}</div><h2 class="grow" style="margin:0;overflow-wrap:anywhere">${esc(a.n)}${palomita(vkDe(a),23)}</h2></div>${a.marca?`<div class="mut">${esc(a.marca)}</div>`:''}${verificado(vkDe(a))?'<div class="mut" style="font-size:13px;margin-top:4px">Datos verificados por Repzo</div>':''}${esMX(a.n)?`<details class="mut" style="font-size:12px;margin-top:4px"><summary>Valor estimado con una receta casera típica</summary><div style="margin-top:4px">${MX_COMP[a.n].map(([q,g])=>esc(q)+' '+g+' g').join(' · ')}</div></details>`:''}${a.off?`<div class="mut" style="font-size:11px;margin-top:4px">Datos de Open Food Facts (ODbL), capturados por la comunidad de la etiqueta.</div>`:''}${/\((McDonald's|Domino's|Pizza Hut|Little Caesars)\)/.test(a.n)?`<div class="mut" style="font-size:12px;margin-top:4px">🍔 Valores aproximados publicados por la cadena en EUA; en México pueden variar.</div>`:''}
+    h=`<div class="row"><button class="back grow" style="text-align:left" onclick="A.sel=null;pintarAli()">‹ Buscar</button>${A.buscIng?'':`<button class="x" style="font-size:22px" onclick="togFav('favAli',A.sel.n);pintarAli()">${(db.favAli||[]).includes(a.n)?'❤️':'🤍'}</button>`}</div><div class="row" style="gap:14px;align-items:center;justify-content:flex-start;margin-bottom:6px"><div class="recemo" style="width:68px;height:68px;flex:none">${icoComida(a.off&&a.marca?a.n+' '+a.marca:a.n,50)}</div><h2 class="grow" style="margin:0;overflow-wrap:anywhere">${esc(a.n)}${palomitaAli(a,23)}</h2></div>${a.marca?`<div class="mut">${esc(a.marca)}</div>`:''}${verificado(vkDe(a))?'<div class="mut" style="font-size:13px;margin-top:4px">Datos verificados por Repzo</div>':etiquetaOK(a)?'<div class="mut" style="font-size:13px;margin-top:4px">Etiqueta comprobada</div>':''}${esMX(a.n)?`<details class="mut" style="font-size:12px;margin-top:4px"><summary>Valor estimado con una receta casera típica</summary><div style="margin-top:4px">${MX_COMP[a.n].map(([q,g])=>esc(q)+' '+g+' g').join(' · ')}</div></details>`:''}${a.off?`<div class="mut" style="font-size:11px;margin-top:4px">Datos de Open Food Facts (ODbL), capturados por la comunidad de la etiqueta.</div>`:''}${/\((McDonald's|Domino's|Pizza Hut|Little Caesars)\)/.test(a.n)?`<div class="mut" style="font-size:12px;margin-top:4px">🍔 Valores aproximados publicados por la cadena en EUA; en México pueden variar.</div>`:''}
     <div class="chips"><button class="${A.modo==='por'?'on':''}" onclick="A.modo='por';A.cant=1;pintarAli()">Por ${esc(a.por)}</button><button class="${A.modo==='g'?'on':''}" onclick="A.modo='g';A.cant=100;pintarAli()">En gramos</button></div>
     <div class="stepper" style="margin-top:12px"><div class="lbl">${A.modo==='por'?esc(a.por)+'s':'Gramos'}</div><input class="val" type="number" inputmode="decimal" value="${A.cant}" onchange="A.cant=Math.max(0,+this.value);pintarAli()">
     <div class="ctr"><button onclick="A.cant=Math.max(0,Math.round((A.cant-${A.modo==='por'?0.5:10})*10)/10);pintarAli()">−</button><button onclick="A.cant=Math.round((A.cant+${A.modo==='por'?0.5:10})*10)/10;pintarAli()">+</button></div></div>
@@ -920,11 +920,11 @@ async function escanear(){
 }
 async function buscarCodigo(code){
   const mio=db.misAli.find(a=>a.codigo===code);
-  if(mio){A.sel={...mio};A.modo='por';A.cant=1;A.manual=null;pintarAli();return}
+  if(mio){A.sel={...mio};A.modo='por';A.cant=1;A.manual=null;pintarAli();if(!mio.chk)revisarEtiqueta(mio);return}
   A.cargando=code;pintarAli();
   const com=await comunidadPorCodigo(code);if(com){A.cargando=null;A.sel={...com};A.modo='por';A.cant=1;vib(40);pintarAli();return}
   try{
-    const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_es,brands,nutriments,serving_quantity,serving_size,quantity`);
+    const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_es,brands,nutriments,serving_quantity,serving_size,quantity,data_quality_errors_tags`);
     const j=await r.json();A.cargando=null;
     const pr=j.product,nu=pr&&pr.nutriments||{};
     const nombre=pr?(pr.product_name_es||pr.product_name||'').trim():'';
@@ -933,7 +933,7 @@ async function buscarCodigo(code){
       aviso:pr?'Encontré el producto pero sin datos nutricionales. Cópialos de la etiqueta (por 100 g).':'Este producto aún no está en la base. Captúralo una vez con la etiqueta y la próxima vez que lo escanees aparecerá solo.'};pintarAli();return}
     const pg=+pr.serving_quantity||0;
     const a={n:nombre||('Producto '+code),marca:pr.brands?pr.brands.split(',')[0].trim():'',kcal:Math.round(kcal),p:+(nu.proteins_100g||0).toFixed(1),c:+(nu.carbohydrates_100g||0).toFixed(1),g:+(nu.fat_100g||0).toFixed(1),az:nu.sugars_100g!=null?+(+nu.sugars_100g).toFixed(1):null,
-      por:pg?'porción':'paquete',pg:pg||(parseFloat(pr.quantity)||100),codigo:code};
+      por:pg?'porción':'paquete',pg:pg||(parseFloat(pr.quantity)||100),codigo:code};const ck=chkOFF(pr,a);if(ck)a.chk=ck;
     db.misAli=db.misAli.filter(x=>x.codigo!==code);db.misAli.push(a);save();
     A.sel={...a};A.modo='por';A.cant=1;vib(40);pintarAli();
   }catch(e){A.cargando=null;alert('Sin conexión a internet. Intenta de nuevo o captúralo manual.');pintarAli()}
@@ -1058,7 +1058,7 @@ function limpiarDB(d){
   o.comidas=arr(d.comidas).filter(c=>c&&fec(c.fecha)).map(c=>({fecha:c.fecha,comida:COMIDAS.map(x=>x[0]).includes(c.comida)?c.comida:'Snacks',n:str(c.n),cant:str(c.cant,60),kcal:num(c.kcal,0,2e4),p:num(c.p,0,2e3),c:num(c.c,0,2e3),g:num(c.g,0,2e3),az:num(c.az,0,2e3)}));
   o.bienvenida=!!d.bienvenida;o.resumenVisto=fec(d.resumenVisto)||undefined;if(d.insignias&&typeof d.insignias==='object'){o.insignias={};for(const [k,v] of Object.entries(d.insignias))if(/^\d{4}-\d{2}$/.test(k)&&v&&typeof v==='object')o.insignias[k]={id:str(v.id,20),t:str(v.t,80)}}o.favComidas=arr(d.favComidas).filter(f=>f&&typeof f.n==='string'&&Array.isArray(f.items)).slice(0,20).map(f=>({id:str(f.id,20),n:str(f.n,40),items:f.items.filter(c=>c&&typeof c.n==='string').slice(0,30).map(c=>({comida:'Comida',n:str(c.n),cant:str(c.cant,60),kcal:num(c.kcal,0,2e4),p:num(c.p,0,2e3),c:num(c.c,0,2e3),g:num(c.g,0,2e3),az:num(c.az,0,2e3)}))}));o.nombreCambio=num(d.nombreCambio,0,9e15)||0;o.onbHecho=!!d.onbHecho;if(d.onb&&typeof d.onb==='object'){const L=x=>arr(x).filter(v=>typeof v==='string'&&v.length<20).slice(0,10),T=x=>typeof x==='string'?x.slice(0,20):undefined;o.onb={como:L(d.onb.como),habitos:T(d.onb.habitos),obst:L(d.onb.obst),motiv:T(d.onb.motiv),intentos:L(d.onb.intentos),sueno:T(d.onb.sueno),registro:T(d.onb.registro),salud:L(d.onb.salud),extra:L(d.onb.extra),fuerza:T(d.onb.fuerza),estilo:T(d.onb.estilo),fecha:T(d.onb.fecha)}}o.prefsHecho=!!d.prefsHecho;if(d.prefs&&typeof d.prefs==='object'){const okc=k=>typeof k==='string'&&k.length<20;o.prefs={dieta:['omni','pesce','vege','vegano'].includes(d.prefs.dieta)?d.prefs.dieta:'omni',alergias:arr(d.prefs.alergias).filter(okc).slice(0,20),noGusta:arr(d.prefs.noGusta).filter(okc).slice(0,20)}}o.pro=!!d.pro;if(Array.isArray(d.accesos))o.accesos=[...new Set(d.accesos)].filter(k=>['logros','competir','cuerpo','ayuno','super','mapa','plan','recetas','prefs'].includes(k)).slice(0,2);o.inst=num(d.inst,0,9e15)||Date.now();if(d.coachUso&&typeof d.coachUso==='object')o.coachUso={f:str(d.coachUso.f,10),n:num(d.coachUso.n,0,999)};if(d.plan&&Array.isArray(d.plan.dias))o.plan={creado:num(d.plan.creado,0,9e15),dias:d.plan.dias.slice(0,7).filter(x=>x&&fec(x.f)).map(x=>({f:x.f,c:Object.fromEntries(Object.entries(x.c||{}).filter(([k,v])=>COMIDAS.some(c=>c[0]===k)&&v&&v.id).map(([k,v])=>[k,{id:str(v.id,40),porc:num(v.porc,0.5,3)||1}]))}))};o.planElegido=!!d.planElegido;o.favAli=arr(d.favAli).map(x=>str(x,120)).slice(0,300);o.favRec=arr(d.favRec).map(x=>str(x,40)).slice(0,300);o.bloqueados=arr(d.bloqueados).map(x=>str(x,64)).filter(Boolean);
   o.pesos=arr(d.pesos).filter(x=>x&&fec(x.fecha)).map(x=>({fecha:x.fecha,kg:num(x.kg,20,400)}));
-  const ali=a=>({n:str(a.n)||'Alimento',marca:str(a.marca,60),kcal:num(a.kcal,0,1000),p:num(a.p,0,100),c:num(a.c,0,100),g:num(a.g,0,100),az:a.az==null||a.az===''?null:num(a.az,0,100),por:str(a.por,30)||'porción',pg:num(a.pg,1,5000)||100,codigo:str(a.codigo,32).replace(/\D/g,'')});
+  const ali=a=>({n:str(a.n)||'Alimento',marca:str(a.marca,60),kcal:num(a.kcal,0,1000),p:num(a.p,0,100),c:num(a.c,0,100),g:num(a.g,0,100),az:a.az==null||a.az===''?null:num(a.az,0,100),por:str(a.por,30)||'porción',pg:num(a.pg,1,5000)||100,codigo:str(a.codigo,32).replace(/\D/g,''),...(/^[a-z0-9]{1,14}$/.test(a.chk||'')?{chk:a.chk}:{})});
   o.misAli=arr(d.misAli).filter(a=>a&&typeof a==='object').map(ali);
   o.recetas=arr(d.recetas).filter(r=>r&&typeof r==='object').map((r,i)=>({id:num(r.id,0,1e15)||Date.now()+i,n:str(r.n,80)||'Receta',foto:fotoOK(r.foto),porciones:num(r.porciones,1,100)||1,ings:arr(r.ings).filter(Boolean).map(x=>({n:str(x.n),gr:num(x.gr,0,1e4),kcal:num(x.kcal,0,2e4),p:num(x.p,0,2e3),c:num(x.c,0,2e3),g:num(x.g,0,2e3),az:num(x.az,0,2e3)}))}));
   o.agua={};for(const [k,v] of Object.entries(d.agua||{}))if(fec(k))o.agua[k]=num(v,0,50);
@@ -1294,7 +1294,7 @@ function vistaElegirAli(){const v=A.voz,q=v.q||'';const res=q.trim().length>1?bu
   ${it&&it.ia?`<div class="mut" style="font-size:13px;margin-bottom:8px">En la foto: “${esc(it.ia)}” · ${it.gr} g</div>`:'<div class="mut" style="font-size:13px;margin-bottom:8px">Aceite, salsas, bebidas o lo que no salió en la foto.</div>'}
   <input id="vozQ" placeholder="Busca, ej. aceite, salsa verde, refresco" value="${esc(q)}" oninput="vozBuscar(this.value)" style="width:100%">
   ${it?'':`<div class="chips" style="margin-top:10px">${['Aceite','Salsa','Refresco','Tortilla','Agua de sabor','Crema','Queso','Aguacate'].map(c=>`<button onclick="A.voz.q='${c}';pintarAli()">${c}</button>`).join('')}</div>`}
-  <div style="margin-top:10px">${res.length?res.map((a,k)=>`<div class="set" style="cursor:pointer" onclick="vozElegir(${k})"><div class="grow"><b>${esc(a.n)}</b>${palomita(vkDe(a))}<div class="mut">${a.marca?esc(a.marca)+' · ':''}${Math.round(a.kcal)} kcal por 100 g</div></div><span class="mut">›</span></div>`).join(''):q.trim().length>1?'<div class="mut" style="padding:14px 0">Sin resultados. Prueba con otra palabra.</div>':''}</div>`}
+  <div style="margin-top:10px">${res.length?res.map((a,k)=>`<div class="set" style="cursor:pointer" onclick="vozElegir(${k})"><div class="grow"><b>${esc(a.n)}</b>${palomitaAli(a)}<div class="mut">${a.marca?esc(a.marca)+' · ':''}${Math.round(a.kcal)} kcal por 100 g</div></div><span class="mut">›</span></div>`).join(''):q.trim().length>1?'<div class="mut" style="padding:14px 0">Sin resultados. Prueba con otra palabra.</div>':''}</div>`}
 const _bm='background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600';
 function vistaVoz(){const v=A.voz;
   const fotoV=v.foto?`<img src="${v.foto}" style="width:100%;max-height:200px;object-fit:cover;border-radius:16px;margin:8px 0">`:'';const tit=v.esFoto||v.foto?'<h2><svg class="ic"><use href="#i-bot"/></svg> Foto del plato</h2>':`<h2>🎙️ "${esc(v.texto)}"</h2>`;
@@ -2224,18 +2224,18 @@ function ordenMarca(loc,off,q){const ts=q.split(/\s+/).filter(Boolean);if(!ts.le
   const top=[...loc.filter(enNom),...off.filter(enNom)].sort(ord),gen=loc.filter(a=>!enNom(a)),otros=off.filter(a=>!enNom(a)&&enMarca(a)),resto=off.filter(a=>!enNom(a)&&!enMarca(a));
   const cnt={};otros.forEach(a=>cnt[a.marca]=(cnt[a.marca]||0)+1);const marca=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||'';
   return{lista:[...top,...gen,...otros,...resto],corte:otros.length?top.length+gen.length:-1,corte2:otros.length&&resto.length?top.length+gen.length+otros.length:-1,marca}}
-function vistaBuscarAli(){const ws=norm(A.q).split(/\s+/).filter(Boolean),sub=A.buscIng?'base':A.sub;
-  const fila=(a,i,cant,kc)=>`<div class="alirow" onclick="guardarBusq(A.q);A.sel=ALI_RES[${i}];A.modo='por';A.cant=1;pintarAli()"><span class="ico">${ICO_ALI(a.off&&a.marca?a.n+' '+a.marca:a.n)}</span><div class="grow" style="min-width:0"><div class="alin">${esc(a.n)}${palomita(vkDe(a))}</div><div class="mut" style="font-size:13px">${cant||(/^\d/.test(a.por)?'':'1 ')+esc(a.por)+(/^\d|\bg\b/.test(a.por)?'':' · '+Math.round(a.pg)+' g')}${esMX(a.n)?' · estimado':''}${a.marca?' · '+esc(a.marca):''}</div></div><div class="der"><b>${Math.round(kc??a.kcal*a.pg/100)}</b> <span class="mut">kcal</span></div></div>`;
+function vistaBuscarAli(){const LC=leerCant(A.q),qa=LC.q,ws=norm(A.q).split(/\s+/).filter(Boolean),sub=A.buscIng?'base':A.sub;
+  const fila=(a,i,cant,kc)=>`<div class="alirow" onclick="elegirRes(${i})"><span class="ico">${ICO_ALI(a.off&&a.marca?a.n+' '+a.marca:a.n)}</span><div class="grow" style="min-width:0"><div class="alin">${esc(a.n)}${palomitaAli(a)}</div><div class="mut" style="font-size:13px">${cant||(/^\d/.test(a.por)?'':'1 ')+esc(a.por)+(/^\d|\bg\b/.test(a.por)?'':' · '+Math.round(a.pg)+' g')}${esMX(a.n)?' · estimado':''}${a.marca?' · '+esc(a.marca):''}</div></div><div class="der"><b>${Math.round(kc??a.kcal*a.pg/100)}</b> <span class="mut">kcal</span></div></div>`;
   let lista=[],cuerpo='';
   if(ws.length){const base=sub==='fav'?(db.favAli||[]).map(aliPorNombre).filter(Boolean):sub==='mios'?ALI_MIOS():[...ALI_MIOS(),...ALI_COM(),...ALI];
-    const claros=buscarAlimentos(base.filter(a=>!a.tec),A.q),tec=sub==='base'?buscarAlimentos(base.filter(a=>a.tec),A.q):[],verTec=A.verTec===A.q||!claros.length,tope=A.masQ===A.q?80:15;
+    const claros=buscarAlimentos(base.filter(a=>!a.tec),qa),tec=sub==='base'?buscarAlimentos(base.filter(a=>a.tec),qa):[],verTec=A.verTec===A.q||!claros.length,tope=A.masQ===A.q?80:15;
     lista=claros.slice(0,tope).concat(verTec?tec.slice(0,40):[]);const hayMas=claros.length>tope,hayTec=!verTec&&tec.length;
     const qn=norm(A.q).trim(),offR=(OFF.q===qn&&OFF.res)||[];const base0=lista.length;
-    let corte=-1,corte2=-1,marcaN='';if(sub==='base'&&offR.length){const ya=new Set(lista.map(x=>x.n)),r=ordenMarca(lista,offR.filter(x=>!ya.has(x.n)),qn);lista=r.lista;corte=r.corte;corte2=r.corte2??-1;marcaN=r.marca}
+    let corte=-1,corte2=-1,marcaN='';if(sub==='base'&&offR.length){const ya=new Set(lista.map(x=>x.n)),r=ordenMarca(lista,offR.filter(x=>!ya.has(x.n)),norm(qa).trim());lista=r.lista;corte=r.corte;corte2=r.corte2??-1;marcaN=r.marca}
     if(sub==='base'&&qn.length>=3&&navigator.onLine&&OFF.q!==qn){clearTimeout(OFF.t);OFF.t=setTimeout(()=>{if(norm(A.q).trim()===qn)buscarOFF(true)},650)}
     const buscandoNet=sub==='base'&&qn.length>=3&&navigator.onLine&&(OFF.q!==qn||OFF.cargando);
     if(sub==='base'&&!lista.length&&!buscandoNet&&OFF.q===qn&&OFF.bien===qn)anotarFalta(A.q);
-    cuerpo=lista.map((a,i)=>(i===corte?`<div class="seccion">Otros de ${esc(marcaN)}</div>`:i===corte2?'<div class="seccion">Más resultados</div>':'')+fila(a,i)).join('')||(buscandoNet?'<div class="mut" style="padding:14px 4px">Buscando…</div>':`<div class="mut" style="padding:14px 4px">No encontré ese alimento. Escanea su código o créalo tú.</div><button class="pill" style="width:100%" onclick="A.manual={n:A.q,kcal:'',p:'',c:'',g:'',az:'',pg:''};pintarAli()">＋ Crear alimento</button>`);
+    cuerpo=lista.map((a,i)=>(i===corte?`<div class="seccion">Otros de ${esc(marcaN)}</div>`:i===corte2?'<div class="seccion">Más resultados</div>':'')+(c=>fila(a,i,c&&esc(c.txt),c?a.kcal*c.g/100:null))(cantPara(a,LC))).join('')||(buscandoNet?'<div class="mut" style="padding:14px 4px">Buscando…</div>':`<div class="mut" style="padding:14px 4px">No encontré ese alimento. Escanea su código o créalo tú.</div><button class="pill" style="width:100%" onclick="A.manual={n:A.q,kcal:'',p:'',c:'',g:'',az:'',pg:''};pintarAli()">＋ Crear alimento</button>`);
     if(lista.length&&(hayMas||hayTec))cuerpo+=`<button class="pill" style="width:100%;margin-top:12px" onclick="${hayMas?'A.masQ=A.q':'A.verTec=A.q'};pintarAli()">${hayMas?'Ver más resultados':'Ver más variantes ('+Math.min(40,tec.length)+')'}</button>`;
 }
   else if(sub==='fav'){lista=(db.favAli||[]).map(aliPorNombre).filter(Boolean);cuerpo=lista.map((a,i)=>fila(a,i)).join('')||'<div class="empty"><div>🤍</div>Toca el corazón en un alimento para tenerlo aquí</div>'}
@@ -2336,13 +2336,28 @@ async function syncComunidad(){if(!navigator.onLine)return;try{let desde=_AC.t||
 function claveAli(id,a){const s=[id,a.n,/^Comunidad/.test(a.marca||'')?'':a.marca||'',+a.kcal||0,+a.p||0,+a.c||0,+a.g||0,a.az==null||+a.az<0?-1:+a.az,a.por||'porción',+a.pg||100].join('|');
   let h=0xdeadbeef,k=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h=Math.imul(h^c,2654435761);k=Math.imul(k^c,1597334677)}
   h=Math.imul(h^h>>>16,2246822507)^Math.imul(k^k>>>13,3266489909);k=Math.imul(k^k>>>16,2246822507)^Math.imul(h^h>>>13,3266489909);return (4294967296*(2097151&k)+(h>>>0)).toString(36)}
-function vkDe(a){return !a||a.off?'':a.vk||(a.i>=1000&&!a.codigo?a.vk=claveAli('base',a):'')}
+function vkDe(a){return !a||a.off||a.chk?'':a.vk||(a.i>=1000&&!a.codigo?a.vk=claveAli('base',a):'')}
 var _VER={s:null,set:null};
 function verificado(k){if(!k)return false;const t=PUB.d.verif||'';if(_VER.s!==t)_VER={s:t,set:new Set(t.split(',').filter(Boolean))};return _VER.set.has(k)}
-function palomita(k,sz=18){return verificado(k)?`<span class="palo" role="button" aria-label="Verificado: ver qué significa"><svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true"><path fill="var(--acc)" d="M12.00 2.30A3.35 3.35 0 0 1 17.70 4.15A3.35 3.35 0 0 1 21.23 9.00A3.35 3.35 0 0 1 21.23 15.00A3.35 3.35 0 0 1 17.70 19.85A3.35 3.35 0 0 1 12.00 21.70A3.35 3.35 0 0 1 6.30 19.85A3.35 3.35 0 0 1 2.77 15.00A3.35 3.35 0 0 1 2.77 9.00A3.35 3.35 0 0 1 6.30 4.15A3.35 3.35 0 0 1 12.00 2.30Z"/><path d="M7.9 12.3l2.9 2.9 5.4-5.9" fill="none" stroke="var(--on,#fff)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:''}
+/* productos de tienda (Open Food Facts): palomita automática solo si traen código y etiqueta completa, y sus calorías cuadran con sus macros */
+function chkOFF(pr,a){const nu=(pr&&pr.nutriments)||{},v=k=>nu[k]==null||nu[k]===''?NaN:+nu[k],p=v('proteins_100g'),c=v('carbohydrates_100g'),g=v('fat_100g'),k=+a.kcal,fb=v('fiber_100g')||0,pol=v('polyols_100g')||0,al=v('alcohol_100g')||v('alcohol')||0;
+  if(String(a.codigo||'').length<8||![p,c,g,k].every(x=>isFinite(x)&&x>=0)||al>0||k>900||p+c+g>105||(a.az!=null&&a.az>c+.6))return '';
+  if((pr.data_quality_errors_tags||[]).some(t=>/nutri|energy/.test(String(t))))return '';
+  const base=4*p+9*g,min=base+4*Math.max(0,c-fb-pol),max=base+4*c+2*fb+2.4*pol,tol=Math.max(10,k*.12);return k>=min-tol&&k<=max+tol?claveOff(a):''}
+/* solo código y números: si alguno cambia, la palomita desaparece */
+function claveOff(a){return claveAli('off'+a.codigo,{kcal:a.kcal,p:a.p,c:a.c,g:a.g,az:a.az})}
+const etiquetaOK=a=>!!(a&&a.chk&&a.codigo&&a.chk===claveOff(a));
+/* productos que ya tenías guardados: si coinciden con la etiqueta comprobada, también reciben la palomita */
+function chkGuardados(L){let n=0;for(const o of L)if(o.chk)for(const m of db.misAli)if(!m.chk&&m.codigo===o.codigo&&['kcal','p','c','g'].every(k=>Math.abs((+m[k]||0)-(+o[k]||0))<.06)){m.chk=claveOff(m);n++}if(n)save();return n}
+async function revisarEtiqueta(m){if(!navigator.onLine)return;try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(m.codigo)}.json?fields=nutriments,data_quality_errors_tags`),pr=(await r.json()).product,nu=pr&&pr.nutriments;if(!nu)return;
+  const k=nu['energy-kcal_100g']??(nu['energy_100g']?nu['energy_100g']/4.184:null);if(k==null)return;const o={codigo:m.codigo,kcal:Math.round(k),p:+(+nu.proteins_100g||0).toFixed(1),c:+(+nu.carbohydrates_100g||0).toFixed(1),g:+(+nu.fat_100g||0).toFixed(1),az:nu.sugars_100g!=null?+(+nu.sugars_100g).toFixed(1):null};o.chk=chkOFF(pr,o);
+  if(chkGuardados([o])&&A&&A.sel&&A.sel.codigo===m.codigo&&document.querySelector('#modal .modal[data-ali="1"]')){A.sel.chk=claveOff(A.sel);pintarAli()}}catch(e){}}
+function palomitaAli(a,sz){return palomita(vkDe(a),sz)||(etiquetaOK(a)?sello('e',sz):'')}
+function palomita(k,sz){return verificado(k)?sello('r',sz):''}
+function sello(t,sz=18){return `<span class="palo" data-t="${t}" role="button" aria-label="Verificado: ver qué significa"><svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true"><path fill="var(--acc)" d="M12.00 2.30A3.35 3.35 0 0 1 17.70 4.15A3.35 3.35 0 0 1 21.23 9.00A3.35 3.35 0 0 1 21.23 15.00A3.35 3.35 0 0 1 17.70 19.85A3.35 3.35 0 0 1 12.00 21.70A3.35 3.35 0 0 1 6.30 19.85A3.35 3.35 0 0 1 2.77 15.00A3.35 3.35 0 0 1 2.77 9.00A3.35 3.35 0 0 1 6.30 4.15A3.35 3.35 0 0 1 12.00 2.30Z"/><path d="M7.9 12.3l2.9 2.9 5.4-5.9" fill="none" stroke="var(--on,#fff)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`}
 function cerrarGlobo(){const g=document.getElementById('globo');if(g)g.remove();clearTimeout(cerrarGlobo.t)}
 function globoVerif(el){cerrarGlobo();const z=parseFloat(document.documentElement.style.zoom)||1,q=el.getBoundingClientRect(),g=document.createElement('div');g.id='globo';g.setAttribute('role','tooltip');
-  g.innerHTML='<b>Alimento verificado</b><div>Repzo revisó sus calorías, proteína, carbos y grasa.</div><i></i>';document.body.appendChild(g);hap('tick');
+  g.innerHTML=el.dataset.t==='e'?'<b>Etiqueta comprobada</b><div>Tiene código de barras y sus calorías cuadran con su proteína, carbos y grasa. Datos de Open Food Facts.</div><i></i>':'<b>Alimento verificado</b><div>Repzo revisó sus calorías, proteína, carbos y grasa.</div><i></i>';document.body.appendChild(g);hap('tick');
   const W=innerWidth/z,x=(q.left+q.width/2)/z,w=g.offsetWidth,h=g.offsetHeight,l=Math.max(12,Math.min(W-w-12,x-w/2)),ab=q.top/z-h-6<8;
   g.style.left=l+'px';g.style.top=(ab?q.bottom/z+6:q.top/z-h-6)+'px';g.classList.toggle('ab',ab);g.querySelector('i').style.left=Math.max(14,Math.min(w-14,x-l))+'px';cerrarGlobo.t=setTimeout(cerrarGlobo,6000)}
 (()=>{let t=0,x=0,y=0,ya=false;const pa=e=>e.target.closest&&e.target.closest('.palo');
@@ -2687,14 +2702,14 @@ const OFF={q:'',res:[],cargando:false,hecho:false,cache:{},t:0};
 async function buscarOFF(auto){const q=norm(A.q).trim();if(q.length<3)return;if(!navigator.onLine){if(!auto)aviso('Necesitas internet para buscar productos');return}
   if(OFF.cache[q]){OFF.q=q;OFF.res=OFF.cache[q];OFF.cargando=false;OFF.hecho=true;if($('#modal .modal[data-ali="1"]'))repintarAliConFoco();return}
   OFF.q=q;OFF.res=[];OFF.cargando=true;OFF.hecho=false;if(!auto)pintarAli();
-  const campos='code,product_name,product_name_es,brands,nutriments,serving_quantity,quantity';
-  const url=pais=>`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(A.q.trim())}&search_simple=1&action=process&json=1&page_size=30&fields=${campos}${pais?'&tagtype_0=countries&tag_contains_0=contains&tag_0=mexico':''}`;
+  const campos='code,product_name,product_name_es,brands,nutriments,serving_quantity,quantity,data_quality_errors_tags';
+  const url=pais=>`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(leerCant(A.q).q)}&search_simple=1&action=process&json=1&page_size=30&fields=${campos}${pais?'&tagtype_0=countries&tag_contains_0=contains&tag_0=mexico':''}`;
   const conv=p=>{const nu=p.nutriments||{};let k=nu['energy-kcal_100g'];if(k==null&&nu['energy_100g']!=null)k=nu['energy_100g']/4.184;const n=String(p.product_name_es||p.product_name||'').trim();
     if(!n||k==null||!isFinite(+k)||k<0||k>900)return null;const pg=+p.serving_quantity||0,marca=String(p.brands||'').split(',')[0].trim().slice(0,40);
     const a={n:n.slice(0,60),marca,kcal:Math.round(+k),p:+(+nu.proteins_100g||0).toFixed(1),c:+(+nu.carbohydrates_100g||0).toFixed(1),g:+(+nu.fat_100g||0).toFixed(1),az:nu.sugars_100g!=null?+(+nu.sugars_100g).toFixed(1):null,por:pg?'porción':'paquete',pg:Math.round(pg||parseFloat(p.quantity)||100),codigo:String(p.code||'').replace(/\D/g,'').slice(0,20),off:true};
-    a.k=norm(a.n+' '+a.marca);a.i=700;return a};
+    const ck=chkOFF(p,a);if(ck)a.chk=ck;a.k=norm(a.n+' '+a.marca);a.i=700;return a};
   try{let prods=[];for(const pais of [true,false]){const r=await Promise.race([fetch(url(pais)),new Promise((_,rj)=>setTimeout(()=>rj(new Error('tiempo')),12000))]);if(!r.ok)continue;const j=await r.json();OFF.bien=q;prods=prods.concat(j.products||[]);if(prods.length>=10)break}
-    const vistos=new Set();OFF.res=prods.map(conv).filter(a=>a&&!vistos.has(a.n+'|'+a.marca)&&vistos.add(a.n+'|'+a.marca)).slice(0,30);OFF.cache[q]=OFF.res}
+    const vistos=new Set();OFF.res=prods.map(conv).filter(a=>a&&!vistos.has(a.n+'|'+a.marca)&&vistos.add(a.n+'|'+a.marca));{const b=buscarAlimentos(OFF.res,leerCant(q).q),z=new Set(b);OFF.res=[...b,...OFF.res.filter(a=>!z.has(a))].slice(0,30)}OFF.cache[q]=OFF.res;chkGuardados(OFF.res)}
   catch(e){if(!auto)aviso('No se pudo conectar con Open Food Facts')}
   OFF.cargando=false;OFF.hecho=true;if(norm(A.q).trim()===q&&$('#modal .modal[data-ali="1"]'))repintarAliConFoco()}
 function repintarAliConFoco(){const ae=document.activeElement,foc=ae&&ae.id==='qa',pos=foc?ae.selectionStart:0;pintarAli();if(foc){const i=$('#qa');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}}}
@@ -3124,19 +3139,47 @@ function revisarNivel(){const L=nivelDe(xpTotal());if(!db.nivelVisto){db.nivelVi
     <div class="mut" style="font-size:14px;margin-top:8px">${nuevaDiv?`Llegaste al nivel ${L}. Ahora compites en la división ${d1[1]} del ranking.`:`Te faltan ${(xpDeNivel(L+1)-xpTotal()).toLocaleString('es-MX')} XP para el nivel ${L+1}. ¡Sigue así!`}</div>
     <button class="btn" style="margin-top:18px" onclick="cerrar()">¡Vamos! 💪</button></div></div>`}
 
-// ---- Buscador de alimentos por relevancia: plurales, prefijos, errores de dedo y sinónimos ----
-function ALI_SIN(){return {banana:['platano'],platano:['platano'],tomate:['jitomate','tomate'],jitomate:['jitomate','tomate'],coca:['refresco','cola'],cocacola:['refresco','cola'],soda:['refresco'],refresco:['refresco'],
-  yogur:['yogurt'],yoghurt:['yogurt'],frijol:['frijol'],poroto:['frijol'],papa:['papa'],patata:['papa'],palta:['aguacate'],elote:['elote','maiz'],choclo:['elote'],durazno:['durazno'],melocoton:['durazno'],
-  pollo:['pollo'],res:['res'],carne:['res','carne'],puerco:['cerdo'],chancho:['cerdo'],cerdo:['cerdo'],atun:['atun'],whey:['whey','proteina'],proteina:['proteina'],cafe:['cafe'],te:['te'],agua:['agua'],
-  hamburguesa:['hamburguesa','burger'],burger:['hamburguesa','burger'],papitas:['papa','frita'],sabritas:['papa','frita'],galleta:['galleta'],cereal:['cereal'],avena:['avena'],quesadilla:['quesadilla'],taco:['taco'],torta:['torta'],tamal:['tamal']}}
+// ---- Buscador de alimentos por relevancia ----
+// Otras formas de decir lo mismo (regionalismos y marcas) → como está en la base
+var ALI_OTRO=[['bananas?|banano|guineo','platano'],['tomates?','jitomate'],['jitomates?','tomate'],['coca( ?cola)?|pepsi','refresco de cola'],['sodas?|gaseosas?','refresco'],['yogh?urth?|yogur|yoghurt|yogourt','yogurt'],
+ ['porotos?|judias?|alubias?|habichuelas?','frijol'],['judias? verdes?|chauchas?|vainitas?','ejote'],['patatas?','papa'],['paltas?','aguacate'],['blanquillos?','huevo'],['choclo|maiz|mazorca','elote'],['melocoton(es)?','durazno'],['puerco|chancho|cochino|marrano','cerdo'],
+ ['mantequilla de (mani|cacahuate)|crema de mani|peanut butter','crema de cacahuate'],['mani(es)?','cacahuate'],['whey|wey protein','proteina whey'],['burgers?|hamburgesas?','hamburguesa'],['sabritas|papitas|ruffles|pringles|lays','papas fritas bolsa'],['nissin|cup noodles|ramen instantaneo|sopa maruchan','sopa instantanea'],
+ ['chicharos?|guisantes?|arvejas?','chicharo'],['remolachas?','betabel'],['frutillas?','fresa'],['batatas?|boniatos?','camote'],['gambas?|langostinos?','camaron'],['sanguich(es)?|sandwiches|emparedados?|bocadillos?','sandwich'],['crispetas?|pochoclos?|cotufas?','palomitas'],
+ ['bacon|panceta|tocineta','tocino'],['panqueques?|pancakes?|hot ?cakes?','hot cakes'],['zumo','jugo'],['chelas?|birra|corona|tecate|modelo','cerveza'],['perros? calientes?|jochos?|hotdogs?','hot dog'],['pomelos?','toronja'],['anana','pina'],['nieves?','helado'],['guajolote','pavo'],
+ ['philadelphia','queso crema'],['nescafe','cafe'],['bimbo','pan de caja'],['danone|yoplait','yogurt'],['corn ?flakes|zucaritas','cereal de maiz'],['gatorade|powerade','bebida deportiva'],['red ?bull|monster','bebida energetica'],['spaghetti|espaguetis?|tallarines','pasta'],['pechugas?','pechuga pollo'],['carne','res']].map(([a,b])=>[new RegExp('\\b('+a+')\\b','g'),b]);
+/* lo que casi siempre se busca con una sola palabra muy general */
+var PRIMERO={agua:'Agua natural',arroz:'Arroz blanco cocido',pollo:'Pechuga de pollo cocida'};
+var CORTES=new Set(['clara','pechuga','muslo','pierna','bistec','filete','carne','molida','grano','rebanada']);
 const _aliTok=new Map();function aliToks(a){let t=_aliTok.get(a.k);if(!t){t=ejToks(a.k);_aliTok.set(a.k,t)}return t}
-function buscarAlimentos(base,q){const qs=ejToks(q).filter(w=>w.length>1);if(!qs.length)return [];const SIN=ALI_SIN(),qn=norm(q).trim(),out=[];
-  for(const a of base){const toks=aliToks(a);let sc=0,ok=true,fz=false;
-    for(const w of qs){let m=ejCalza(w,toks);const alt=SIN[w];if(alt)for(const x of alt)m=Math.min(m,ejCalza(x,toks)+1);if(m>=9){ok=false;break}if(m>=3)fz=true;sc+=m}
-    if(!ok)continue;const nn=toks.join(' '),qj=qs.join(' ');if(nn===qj)sc-=20;else if(nn.startsWith(qj))sc-=6;else if(toks[0]&&toks[0].startsWith(qs[0]))sc-=2;
-    out.push({a,fz,sc:sc+(a.tec?3:a.i<1000||a.i>=1183?0:-8)})}
-  const exactos=out.filter(x=>!x.fz),usar=exactos.length?exactos:out;
-  const vistos=new Set();return usar.sort((x,y)=>x.sc-y.sc||x.a.n.length-y.a.n.length).map(x=>x.a).filter(a=>!vistos.has(a.n)&&vistos.add(a.n))}
+var _vocAli=null;function vocAli(){return _vocAli||(_vocAli=new Set(ALI.flatMap(aliToks)))}
+/* cómo suena: poyo=pollo, guebo=huevo, sanaoria=zanahoria */
+var _sona=new Map();function suena(t){let x=_sona.get(t);if(x==null){x=t.replace(/^(gue|hue|bue|ue|we|gu(?=e))/,'we').replace(/ch/g,'1').replace(/h/g,'').replace(/ll/g,'y').replace(/qu(?=[ei])/g,'k').replace(/c(?=[ei])|z|x/g,'s').replace(/[cq]/g,'k').replace(/v/g,'b').replace(/g(?=[ei])/g,'j').replace(/n(?=[bp])/g,'m').replace(/(.)\1+/g,'$1');_sona.set(t,x)}return x}
+/* qué tanto se parece una palabra buscada a una del alimento: [nivel, costo]. 0 = igual o empieza así, 1 = suena igual, 2 = error de dedo */
+function calzaAli(w,t,entera,sw){if(t===w)return [0,0];if(t.startsWith(w))return [0,entera?9:w.length<3?4:2];const st=suena(t);if(w.length>=3&&st===sw)return [1,1];if(entera)return null;
+  if(sw.length>=4&&st.startsWith(sw))return [1,3];if(w.length>=4&&t.length>=3){const mx=w.length>=7?2:1,d=ejLev(w,t,mx);if(d<=mx)return [2,3+d];if(t.length>w.length&&ejLev(w,t.slice(0,w.length),1)<=1)return [2,6]}return null}
+/* cuántas veces has comido cada cosa en los últimos 60 días */
+var _frec={k:'',m:null};function frecAli(){const k=db.comidas.length+hoy();if(_frec.k!==k){const lim=new Date(Date.now()-60*864e5).toLocaleDateString('sv'),m={};for(const c of db.comidas)if(c.fecha>=lim)m[c.n]=(m[c.n]||0)+1;_frec={k,m}}return _frec.m}
+function buscarAlimentos(base,q){const qn=norm(q).trim(),V=[ejToks(qn)];for(const [rx,b] of ALI_OTRO){const x=qn.replace(rx,b);if(x!==qn)V.push(ejToks(x))}
+  const F=frecAli(),prim=PRIMERO[Object.keys(PRIMERO).find(k=>suena(k)===suena(qn))],fav=new Set(db.favAli||[]),voc=vocAli(),mejor=new Map();
+  V.forEach((ts,vi)=>{const qs=[...new Set(ts.filter(w=>w.length>1))];if(!qs.length)return;const C=qs.map(w=>({w,s:suena(w),e:voc.has(w),m:new Map()})),qj=qs.join(' ');
+    for(const a of base){const toks=aliToks(a);let sc=0,niv=0,ini=9,ok=true;
+      for(const c of C){let b=null;for(let i=0;i<toks.length;i++){const t=toks[i];let r=c.m.get(t);if(r===undefined){r=calzaAli(c.w,t,c.e,c.s);c.m.set(t,r)}if(!r)continue;let pos=0;for(let h=0;h<i;h++)if(!CORTES.has(toks[h]))pos++;const v=[r[0],r[1]+Math.min(pos,4)*.5,pos];if(!b||v[0]<b[0]||(v[0]===b[0]&&v[1]<b[1]))b=v}
+        if(!b){ok=false;break}niv=Math.max(niv,b[0]);sc+=b[1];ini=Math.min(ini,b[2])}
+      if(!ok)continue;const nn=toks.join(' ');
+      if(ini===0)sc-=6;if(nn===qj)sc-=8;else if(nn.startsWith(qj+' '))sc-=2;
+      sc+=Math.max(0,toks.length-qs.length)*.7+(vi?1:0)+(a.tec?6:0);if(a.i>=1000&&a.i<1183)sc-=5;
+      const f=F[a.n]||0;if(f)sc-=Math.min(8,2+2*Math.log2(f));if(fav.has(a.n))sc-=3;if(a.i===0)sc-=2;if(prim===a.n)sc-=12;if(verificado(vkDe(a))||etiquetaOK(a))sc-=1.5;
+      const y=mejor.get(a);if(!y||niv<y.niv||(niv===y.niv&&sc<y.sc))mejor.set(a,{a,niv,sc})}});
+  const out=[...mejor.values()];if(!out.length)return [];const nm=Math.min(...out.map(x=>x.niv)),vistos=new Set();
+  return out.filter(x=>x.niv===nm).sort((x,y)=>x.sc-y.sc||x.a.n.length-y.a.n.length).map(x=>x.a).filter(a=>{const k=a.n+'|'+(a.off?a.marca:'');return !vistos.has(k)&&vistos.add(k)})}
+/* «2 huevos», «100g pollo», «media taza de arroz» → alimento y cantidad */
+function leerCant(q){const t=String(q||'').trim();if(/^(7 ?up|3 leches|tres leches)/i.test(t))return {q:t};
+  const N={un:1,una:1,medio:.5,media:.5,dos:2,tres:3,cuatro:4,cinco:5,seis:6},m=norm(t).match(/^(\d+\/\d+|\d+(?:[.,]\d+)?|(?:una?|medi[oa]|dos|tres|cuatro|cinco|seis)(?=\s))\s*(?:(kg|kilos?|gramos?|grs?|g|ml|tazas?|cucharaditas?|cucharadas?|rebanadas?|piezas?|vasos?|latas?|platos?|porcion(?:es)?|scoops?|barras?)\b\.?)?\s*(?:de\s+)?(\S.*)$/);
+  if(!m||(!m[2]&&/^\d/.test(m[1])&&/^[%x]/.test(m[3])))return {q:t};let n=N[m[1]];if(n==null){const [a,b]=m[1].replace(',','.').split('/');n=b?+a/+b:+a}if(!(n>0)||n>5000)return {q:t};
+  const u=m[2]||'';if(/^(k|g|ml)/.test(u)){const gr=/^k/.test(u)?n*1000:n;return gr<=5000?{q:m[3],gr}:{q:t}}return n>50?{q:t}:{q:m[3],n,u:u.replace(/(on)es$/,'$1').replace(/s$/,'')}}
+function cantPara(a,L){if(!L)return null;if(L.gr)return {modo:'g',cant:L.gr,g:L.gr,txt:L.gr+' g'};if(!L.n)return null;const por=norm(a.por),d=/^media?o? /.test(por)?.5:+(por.match(/^(\d+) /)||[])[1]||1;
+  if(L.u?!new RegExp('\\b'+L.u+'s?\\b').test(por):/^(porcion|taza|cucharad|media taza|paquete)/.test(por))return null;const c=Math.round(L.n/d*100)/100;return {modo:'por',cant:c,g:c*a.pg,txt:`${c===1&&/^\d/.test(por)?'':c+' × '}${a.por} · ${Math.round(c*a.pg)} g`}}
+function elegirRes(i){const a=ALI_RES[i],c=cantPara(a,leerCant(A.q));guardarBusq(A.q);A.sel=a;A.modo=c?c.modo:'por';A.cant=c?c.cant:1;pintarAli()}
 
 // ---- Descanso automático según el tipo de ejercicio: compuesto (varios músculos) o aislado (uno) ----
 const PAT_AISLADO=/flexi[oó]n de codo|extensi[oó]n de codo|abducci[oó]n|aducci[oó]n|flexi[oó]n de rodilla|flexi[oó]n plantar|dorsiflexi|mu[nñ]eca|cervical|rotaci[oó]n|elevaci[oó]n escapular|protracci[oó]n|flexi[oó]n lateral|flexi[oó]n de columna|anti-extensi|agarre isom/i;
