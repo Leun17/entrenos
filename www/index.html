@@ -368,9 +368,9 @@ let T={end:0,iv:null};
 const SFX=(()=>{let ctx=null;const buf={},on=()=>localStorage.getItem('sonidos')!=='off';
   const ac=()=>{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctx=new A()}if(ctx.state==='suspended')ctx.resume();return ctx};
   const carga=(c,k)=>buf[k]||(buf[k]=c.decodeAudioData(Uint8Array.from(atob(SONIDOS[k]),x=>x.charCodeAt(0)).buffer).catch(e=>{buf[k]=null;throw e}));
-  const toca=async k=>{if(!on()||typeof SONIDOS==='undefined'||!SONIDOS[k])return;if(k==='logro'&&['nutricion','inicio'].includes(S.view))return;const c=ac();if(!c)return;
-    const b=await carga(c,k),n=c.createBufferSource();n.buffer=b;if(k==='serie'||k==='comida'||k==='tap')n.playbackRate.value=.96+Math.random()*.08;/* que no suene idéntico cada vez */n.connect(c.destination);n.start()};
-  return new Proxy({},{get:(o,k)=>()=>{toca(k).catch(()=>{})}})})();
+  const toca=async(k,vel)=>{if(!on()||typeof SONIDOS==='undefined'||!SONIDOS[k])return;if((k==='logro'||k==='nivel')&&['nutricion','inicio'].includes(S.view))return;/* la racha sí suena en Hoy: solo en días especiales */const c=ac();if(!c)return;
+    const b=await carga(c,k),n=c.createBufferSource();n.buffer=b;if(k==='serie'||k==='comida'||k==='tap')n.playbackRate.value=.96+Math.random()*.08;/* que no suene idéntico cada vez */if(vel)n.playbackRate.value=vel;n.connect(c.destination);n.start()};
+  return new Proxy({},{get:(o,k)=>v=>{toca(k,typeof v==='number'?v:0).catch(()=>{})}})})();
 
 function guardarSeguro(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){if(!window._avisoLleno){window._avisoLleno=1;setTimeout(()=>{window._avisoLleno=0},20000);try{aviso('⚠️ La memoria de la app está llena. Haz un respaldo y borra fotos viejas.')}catch(_){}}return false}}
 let _lt=null;const save=()=>{clearTimeout(_lt);_lt=setTimeout(()=>{try{revisarLogros()}catch(e){}try{revisarReto()}catch(e){}try{revisarNivel()}catch(e){}},900);if(!guardarSeguro())return false;if(window.syncWidget)syncWidget();return true};
@@ -599,6 +599,7 @@ function iniciarTimer(s,nativo=true){T.end=Date.now()+s*1000;clearInterval(T.iv)
 function verTimer(fin){T.end=fin;clearInterval(T.iv);T.iv=setInterval(tick,250);tick()}
 function tick(){const left=Math.ceil((T.end-Date.now())/1000);
   if(left<=0){clearInterval(T.iv);$('#timer').innerHTML='';vib([200,100,200]);if(T.end>0&&Date.now()-T.end<3000)SFX.fin();return}
+  if(left<=3&&T.son!==T.end+':'+left){T.son=T.end+':'+left;SFX.cuenta({3:1,2:1.04,1:1.08}[left])}
   $('#timer').innerHTML=`<div class="timer"><span style="font-size:22px">⏱️</span><div class="grow"><div style="font-size:12px;opacity:.8">Descanso</div><b>${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b></div>
   <button onclick="T.end+=15000;RT&&RT.add({secs:15}).catch(()=>{})">+15s</button><button onclick="T.end=0;RT&&RT.stop().catch(()=>{})">Saltar</button></div>`}
 function borrarReg(k){const r=db.registros[k];if(!r)return;db.registros.splice(k,1);save();render();deshacer('Serie borrada',()=>{db.registros.splice(Math.min(k,db.registros.length),0,r);save();render()})}
@@ -951,7 +952,7 @@ async function escanear(){
     const {available}=await BS.isGoogleBarcodeScannerModuleAvailable();
     if(!available){await BS.installGoogleBarcodeScannerModule();alert('Preparando el escáner por primera vez. Espera unos segundos y vuelve a tocar "Escanear".');return}
     const {barcodes}=await BS.scan();
-    if(barcodes&&barcodes.length)buscarCodigo(barcodes[0].rawValue);
+    if(barcodes&&barcodes.length){SFX.escaner();vib(30);buscarCodigo(barcodes[0].rawValue)}
   }catch(e){if(!/cancel/i.test(e.message||''))alert('No se pudo abrir la cámara: '+(e.message||e))}
 }
 async function buscarCodigo(code){
@@ -1319,7 +1320,7 @@ const HITOS={1:'¡Primer día cumplido! Así empieza todo 💪',3:'3 días segui
 function revisarRacha(){if(agregando())return;if(!db.perfil||diaCumplido(hoy())!==2)return;const n=rachaNut();if(!HITOS[n])return;
   const d=new Date();d.setDate(d.getDate()-n+1);const clave=fstr(d)+':'+n;db.hitosNut=db.hitosNut||[];if(db.hitosNut.includes(clave))return;
   db.hitosNut.push(clave);guardarSeguro();celebrar(n,HITOS[n])}
-function celebrar(n,msg){SFX.logro();vib([80,60,80,60,200]);
+function celebrar(n,msg){SFX.racha();vib([80,60,80,60,200]);
   const conf=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['var(--acc)','var(--acc2)','var(--gold)','var(--water)','#ff7a9a'][i%5]};animation-delay:${Math.random()*.6}s;animation-duration:${1.6+Math.random()*1.4}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');
   $('#modal').innerHTML=`<div class="modal" style="align-items:center;justify-content:center" onclick="if(event.target===this)cerrar()"><div class="confeti">${conf}</div>
    <div class="card" style="margin:24px;text-align:center;padding:28px 20px;position:relative">
@@ -3325,7 +3326,7 @@ function tarjetaAlertaMicro(){try{if(typeof MICROS==='undefined'||!db.perfil)ret
 // ---- Festejo al subir de nivel o de división ----
 function revisarNivel(){const L=nivelDe(xpTotal());if(!db.nivelVisto){db.nivelVisto=L;guardarSeguro();return}if(L<=db.nivelVisto)return;if(document.querySelector('#modal .modal'))return;
   const antes=db.nivelVisto;db.nivelVisto=L;guardarSeguro();
-  const d0=divisionDe(antes),d1=divisionDe(L),nuevaDiv=d0[1]!==d1[1];SFX.logro();vib([60,40,60,40,160]);
+  const d0=divisionDe(antes),d1=divisionDe(L),nuevaDiv=d0[1]!==d1[1];SFX.nivel();vib([60,40,60,40,160]);
   const conf=Array.from({length:36},(_,i)=>`<i style="left:${Math.random()*100}%;background:${[d1[2],'var(--acc)','var(--acc2)','var(--gold)'][i%4]};animation-delay:${Math.random()*.6}s;animation-duration:${1.6+Math.random()*1.4}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');
   $('#modal').innerHTML=`<div class="modal" style="align-items:center;justify-content:center" onclick="if(event.target===this)cerrar()"><div class="confeti">${conf}</div>
    <div class="card" style="margin:24px;text-align:center;padding:28px 20px;position:relative">
