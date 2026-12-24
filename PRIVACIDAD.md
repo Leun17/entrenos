@@ -1,6 +1,6 @@
 # Política de privacidad de Repzo
 
-Última actualización: 20 de diciembre de 2026
+Última actualización: 24 de diciembre de 2026
 
 Repzo es una app para registrar entrenamientos en el gimnasio, comida y hábitos. Esta política explica qué datos usa la app y para qué.
 
@@ -30,6 +30,7 @@ Solo cuando usas estas funciones:
 ## 3. Permisos que pide la app
 - **Cámara:** para escanear códigos de barras, leer tablas nutrimentales y tomar fotos (de platos, de progreso o para publicar).
 - **Notificaciones y alarmas:** para el temporizador de descanso y los recordatorios.
+- **Actividad física (opcional):** solo si activas "Pasos" en Cardio, para contar tus pasos con el sensor del celular. No se usan para publicidad ni se comparten. Si tienes el respaldo en la nube, van dentro de tu respaldo. Puedes apagarlo cuando quieras.
 
 ## 4. Lo que no hacemos
 - No vendemos ni rentamos tus datos.
