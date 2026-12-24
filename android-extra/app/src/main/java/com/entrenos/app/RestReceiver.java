@@ -10,9 +10,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
+import android.media.AudioDeviceInfo;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import java.util.Locale;
@@ -21,6 +27,7 @@ public class RestReceiver extends BroadcastReceiver {
     static final String PREFS = "entrenos_rest";
     static final String CH_ON = "descanso_v1";
     static final String CH_FIN = "descanso_fin_v1";
+    static final String CH_FIN_VIB = "descanso_fin_vib_v1";
     static final int ID = 4201, ID_FIN = 4202;
     static final String START = ".REST_START", ADD = ".REST_ADD", STOP = ".REST_STOP", CLOSE = ".REST_CLOSE", FIN = ".REST_FIN";
 
@@ -47,6 +54,79 @@ public class RestReceiver extends BroadcastReceiver {
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             nm.createNotificationChannel(b);
         }
+        // Con audífonos: el celular solo vibra; la campana va por multimedia y sale únicamente en los audífonos
+        if (nm.getNotificationChannel(CH_FIN_VIB) == null) {
+            NotificationChannel v = new NotificationChannel(CH_FIN_VIB, "Fin del descanso con audífonos", NotificationManager.IMPORTANCE_HIGH);
+            v.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            v.enableVibration(true);
+            v.setVibrationPattern(new long[]{0, 400, 200, 400, 200, 700});
+            v.setSound(null, null);
+            nm.createNotificationChannel(v);
+        }
+    }
+
+    static AudioAttributes multimedia() {
+        return new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
+    }
+
+    static boolean esExterno(AudioDeviceInfo d) {
+        switch (d.getType()) {
+            case AudioDeviceInfo.TYPE_WIRED_HEADSET:
+            case AudioDeviceInfo.TYPE_WIRED_HEADPHONES:
+            case AudioDeviceInfo.TYPE_BLUETOOTH_A2DP:
+            case 11: // TYPE_USB_DEVICE
+            case 22: // TYPE_USB_HEADSET
+            case 23: // TYPE_HEARING_AID
+            case 26: // TYPE_BLE_HEADSET
+            case 27: // TYPE_BLE_SPEAKER
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    // ¿La música saldría ahora por audífonos o una bocina conectada?
+    static boolean conAudifonos(Context c) {
+        try {
+            if (Build.VERSION.SDK_INT < 26) return false;
+            AudioManager am = c.getSystemService(AudioManager.class);
+            if (Build.VERSION.SDK_INT >= 33) {
+                for (AudioDeviceInfo d : am.getAudioDevicesForAttributes(multimedia())) if (esExterno(d)) return true;
+                return false;
+            }
+            for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) if (esExterno(d)) return true;
+        } catch (Exception ignored) {}
+        return false;
+    }
+
+    // La persona pudo silenciar o bloquear "Fin del descanso" en los ajustes de Android: se respeta
+    static boolean quiereSonido(Context c) {
+        if (!NotificationManagerCompat.from(c).areNotificationsEnabled()) return false;
+        NotificationChannel ch = c.getSystemService(NotificationManager.class).getNotificationChannel(CH_FIN);
+        return ch == null || (ch.getSound() != null && ch.getImportance() >= NotificationManager.IMPORTANCE_DEFAULT);
+    }
+
+    // Campana en los audífonos; baja la música un momento y luego la regresa
+    void campana(Context c) {
+        final AudioManager am = c.getSystemService(AudioManager.class);
+        final AudioFocusRequest f = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(multimedia()).build();
+        MediaPlayer m = null;
+        try { m = MediaPlayer.create(c, R.raw.fin_descanso, multimedia(), am.generateAudioSessionId()); } catch (Exception ignored) {}
+        if (m == null) return;
+        final MediaPlayer mp = m;
+        final PendingResult pr = goAsync();
+        final boolean[] ya = {false};
+        final Runnable fin = () -> {
+            if (ya[0]) return;
+            ya[0] = true;
+            try { mp.release(); } catch (Exception ignored) {}
+            try { am.abandonAudioFocusRequest(f); } catch (Exception ignored) {}
+            pr.finish();
+        };
+        mp.setOnCompletionListener(x -> fin.run());
+        mp.setOnErrorListener((x, w, e) -> { fin.run(); return true; });
+        new Handler(Looper.getMainLooper()).postDelayed(fin, 4000);
+        try { am.requestAudioFocus(f); mp.start(); } catch (Exception e) { fin.run(); }
     }
 
     static void felicitar(Context c, String titulo, String texto) {
@@ -177,7 +257,8 @@ public class RestReceiver extends BroadcastReceiver {
         else if (a.equals(p + FIN)) {
             sp(c).edit().putLong("fin", 0).apply();
             canales(c);
-            Notification n = new NotificationCompat.Builder(c, CH_FIN)
+            boolean aud = conAudifonos(c) && quiereSonido(c);
+            Notification n = new NotificationCompat.Builder(c, aud ? CH_FIN_VIB : CH_FIN)
                     .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                     .setContentTitle("¡Descanso terminado! 💪")
                     .setContentText("Vamos con la siguiente serie")
@@ -185,13 +266,15 @@ public class RestReceiver extends BroadcastReceiver {
                     .setCategory(NotificationCompat.CATEGORY_ALARM)
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                     .setVibrate(new long[]{0, 400, 200, 400, 200, 700})
-                    .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
+                    .setSound(aud ? null : RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
                     .setAutoCancel(true)
                     .setTimeoutAfter(60000)
                     .setContentIntent(abrir(c))
                     .build();
             notificar(c, ID_FIN, n);
             mostrar(c);
+            // Con la app abierta la campana ya la toca la pantalla
+            if (aud && !MainActivity.visible) campana(c);
         }
     }
 }

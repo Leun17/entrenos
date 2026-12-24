@@ -598,7 +598,7 @@ let _ultSerie=0;function addSerie(){
 function iniciarTimer(s,nativo=true){T.end=Date.now()+s*1000;clearInterval(T.iv);T.iv=setInterval(tick,250);tick();if(nativo&&RT&&db.notifDescanso!==false)RT.start({secs:s}).catch(()=>{})}
 function verTimer(fin){T.end=fin;clearInterval(T.iv);T.iv=setInterval(tick,250);tick()}
 function tick(){const left=Math.ceil((T.end-Date.now())/1000);
-  if(left<=0){clearInterval(T.iv);$('#timer').innerHTML='';vib([200,100,200]);if(T.end>0&&Date.now()-T.end<3000)SFX.fin();return}
+  if(left<=0){clearInterval(T.iv);$('#timer').innerHTML='';vib([200,100,200]);if(T.end>0&&Date.now()-T.end<3000&&!(document.hidden&&RT&&db.notifDescanso!==false))SFX.fin();/* en segundo plano avisa Android (RestReceiver) */return}
   if(left<=3&&T.son!==T.end+':'+left){T.son=T.end+':'+left;SFX.cuenta({3:1,2:1.04,1:1.08}[left])}
   $('#timer').innerHTML=`<div class="timer"><span style="font-size:22px">⏱️</span><div class="grow"><div style="font-size:12px;opacity:.8">Descanso</div><b>${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</b></div>
   <button onclick="T.end+=15000;RT&&RT.add({secs:15}).catch(()=>{})">+15s</button><button onclick="T.end=0;RT&&RT.stop().catch(()=>{})">Saltar</button></div>`}
