@@ -1,35 +1,46 @@
-import sys,json,numpy as np,potrace
+"""Convierte una hoja de dibujos (2x2) en trazos por color, sin confundir bordes con partes.
+Colores clave de la hoja: blanco=cuerpo, morado=ropa, rojo=pesas y acolchado, amarillo=metal, negro=fondo.
+Uso: python3 -I vectoriza.py hoja.png salida.json nombre1 nombre2 nombre3 nombre4"""
+import sys,json,colorsys,numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-f=sys.argv[1];im=Image.open(f).convert('RGB');W=im.width
-a=np.asarray(im).astype(float);pal={'fondo':(47,48,52),'gris':(125,130,142),'equipo':(255,72,86),'ropa':(112,66,236),'piel':(243,243,245)}
-K=list(pal);D=np.stack([((a-np.array(pal[k]))**2).sum(2) for k in K]);c=D.argmin(0)
-c=np.where(((a-np.array((172,176,183)))**2).sum(2)<D.min(0),1,c)
-out={}
-nom=['jalon','extension','sentadilla','prensa'];h=W//2
-for q,n in enumerate(nom):
-    y,x=divmod(q,2);s=c[y*h:(y+1)*h,x*h:(x+1)*h]
-    # quita bordes grises falsos entre blanco y fondo, y manchas
-    for i,k in enumerate(K):
-        if k=='fondo':continue
-        m=s==i
-        if k=='gris':
-            g=nd.binary_opening(m,iterations=3);m2=nd.binary_dilation(g,iterations=6)&m;s=np.where(m&~m2,0,s);m=s==i
-        lab,nn=nd.label(m);sz=nd.sum(m,lab,range(1,nn+1))
-        for j,z in enumerate(sz):
-            if z<160:s=np.where(lab==j+1,0,s)
-    ys,xs=np.nonzero(s);cx,cy=(xs.min()+xs.max())/2,(ys.min()+ys.max())/2;L=max(np.ptp(xs),np.ptp(ys))*1.1;e=128/L
-    P={}
-    for i,k in enumerate(K):
-        if k=='fondo':continue
-        m=nd.gaussian_filter((s==i).astype(float),1.6)>.5
-        t=potrace.Bitmap(~m).trace(turdsize=60,alphamax=1.1,opttolerance=.6)
-        pt=lambda p:f"{(p.x-cx)*e+64:.1f} {(p.y-cy)*e+64:.1f}"
+K=['fondo','gris','equipo','ropa','piel']
+def clases(im):
+    a=np.asarray(im.convert('RGB')).astype(float)/255;mx=a.max(2);mn=a.min(2);d=mx-mn;sat=np.where(mx>0,d/np.maximum(mx,1e-6),0)
+    h=np.asarray(im.convert('HSV')).astype(float)[:,:,0]*360/255
+    seg=np.zeros(mx.shape,int)            # 0 = duda
+    seg[mx<.28]=1                          # fondo seguro
+    seg[(mx>.86)&(sat<.12)]=5              # cuerpo
+    c=(sat>.55)&(mx>.6)
+    seg[c&(h>38)&(h<70)]=2;seg[c&((h<18)|(h>345))]=3;seg[c&(h>235)&(h<290)]=4
+    # solo cuenta lo que tiene cuerpo: una orilla de 1 a 3 pixeles nunca es una parte
+    r=max(1,round(im.width/700));ok=np.zeros_like(seg)
+    for k in range(1,6):ok[nd.binary_erosion(seg==k,iterations=r)]=k
+    ok[(ok==0)&(seg==1)]=1
+    i=nd.distance_transform_edt(ok==0,return_distances=False,return_indices=True)
+    return ok[tuple(i)]-1
+def limpia(s,minimo):
+    s=s.copy()
+    for k in range(5):
+        lab,n=nd.label(s==k);z=nd.sum(s==k,lab,range(1,n+1))
+        for j in np.nonzero(z<minimo)[0]:
+            m=lab==j+1;v=s[nd.binary_dilation(m,iterations=2)&~m]
+            if v.size:s[m]=np.bincount(v).argmax()
+    return s
+def trazos(s):
+    import potrace
+    ys,xs=np.nonzero(s);cx,cy=(xs.min()+xs.max())/2,(ys.min()+ys.max())/2;e=128/(max(np.ptp(xs),np.ptp(ys))*1.1);P={}
+    pt=lambda p:f"{(p.x-cx)*e+64:.1f} {(p.y-cy)*e+64:.1f}"
+    for k in range(1,5):
+        m=nd.gaussian_filter((s==k).astype(float),1.4)>.5
+        if not m.any():continue
         d=''
-        for cu in t:
-            d+='M'+pt(cu.start_point)
-            for sg in cu.segments:d+=('L'+pt(sg.c)+'L'+pt(sg.end_point)) if sg.is_corner else 'C'+pt(sg.c1)+' '+pt(sg.c2)+' '+pt(sg.end_point)
-            d+='Z'
-        if d:P[k]=d
-    out[n]={'w':128,'p':P}
-json.dump(out,open('ia.json','w'));print({k:len(json.dumps(v)) for k,v in out.items()})
+        for c in potrace.Bitmap(~m).trace(turdsize=40,alphamax=1.1,opttolerance=.5):
+            d+='M'+pt(c.start_point)+''.join(('L'+pt(g.c)+'L'+pt(g.end_point)) if g.is_corner else 'C'+pt(g.c1)+' '+pt(g.c2)+' '+pt(g.end_point) for g in c.segments)+'Z'
+        P[K[k]]=d
+    return {'w':128,'p':P}
+if __name__=='__main__':
+    im=Image.open(sys.argv[1]);s=limpia(clases(im),im.width*im.height//25000);H,W=s.shape;o={}
+    for q,n in enumerate(sys.argv[3:7]):
+        y,x=divmod(q,2);o[n]=trazos(s[y*H//2:(y+1)*H//2,x*W//2:(x+1)*W//2])
+    json.dump(o,open(sys.argv[2],'w'))
