@@ -188,7 +188,7 @@ public class RestReceiver extends BroadcastReceiver {
              .setContentText("Siguiente serie al terminar")
              .setUsesChronometer(true).setChronometerCountDown(true)
              .setWhen(fin).setShowWhen(true)
-             .addAction(0, "+15 s", pi(c, ADD, 2))
+             .addAction(0, "+30 s", pi(c, ADD, 2))
              .addAction(0, "⏹ Detener", pi(c, STOP, 3));
         } else {
             b.setContentTitle("🏋️ Repzo · Descanso " + fmt(secs))
@@ -251,7 +251,7 @@ public class RestReceiver extends BroadcastReceiver {
         if (a == null) return;
         String p = c.getPackageName();
         if (a.equals(p + START)) iniciar(c, 0);
-        else if (a.equals(p + ADD)) sumar(c, 15);
+        else if (a.equals(p + ADD)) sumar(c, 30);
         else if (a.equals(p + STOP)) detener(c);
         else if (a.equals(p + CLOSE)) cerrar(c);
         else if (a.equals(p + FIN)) {
