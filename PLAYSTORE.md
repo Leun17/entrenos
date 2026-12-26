@@ -76,28 +76,28 @@ La app cuenta los pasos del usuario para mostrarlos en su registro de cardio. Es
 El usuario programa el temporizador de descanso entre series y sus recordatorios. La alarma debe sonar en el segundo elegido aunque la pantalla esté bloqueada.
 
 ## 5. Seguridad de los datos
-- ¿Recopila o comparte datos? **Sí**
-- ¿Cifrados en tránsito? **Sí**
+- ¿Recopila o comparte datos? **No*
+- ¿Cifrados en tránsito? **No*
 - ¿Permite crear cuenta? **Sí:** usuario y contraseña, y OAuth (Google)
 - Enlace para borrar la cuenta: el de arriba
-- ¿Se pueden borrar algunos datos sin borrar la cuenta? **Sí** (el respaldo, las publicaciones y los mensajes)
+- ¿Se pueden borrar algunos datos sin borrar la cuenta? **No* (el respaldo, las publicaciones y los mensajes)
 
 | Categoría en Play | Dato | Recopilado | Compartido | Opcional | Para qué |
 |---|---|---|---|---|---|
 | Información personal | Nombre | Sí | No | Sí | Funciones de la app, administrar cuenta |
 | Información personal | Correo electrónico | Sí | No | Sí | Administrar cuenta |
 | Información personal | IDs de usuario | Sí | No | Sí | Administrar cuenta, funciones |
-| Información personal | Otra información (edad, sexo) | Sí | Sí* | Sí | Personalización |
-| Salud y bienestar | Información de salud (peso, medidas, comidas, alergias, condiciones) | Sí | Sí* | Sí | Funciones, personalización |
-| Salud y bienestar | Información de actividad física (entrenos, pasos) | Sí | Sí* | Sí | Funciones, personalización |
+| Información personal | Otra información (edad, sexo) | Sí | No | Sí | Personalización |
+| Salud y bienestar | Información de salud (peso, medidas, comidas, alergias, condiciones) | Sí | No | Sí | Funciones, personalización |
+| Salud y bienestar | Información de actividad física (entrenos, pasos) | Sí | No | Sí | Funciones, personalización |
 | Mensajes | Otros mensajes en la app | Sí | No | Sí | Funciones |
-| Fotos y videos | Fotos | Sí | Sí* | Sí | Funciones |
+| Fotos y videos | Fotos | Sí | No | Sí | Funciones |
 | Actividad en la app | Historial de búsqueda en la app (alimentos no encontrados) | Sí | No | Sí | Funciones |
-| Actividad en la app | Otro contenido generado por usuarios | Sí | Sí* | Sí | Funciones |
+| Actividad en la app | Otro contenido generado por usuarios | Sí | No | Sí | Funciones |
 | Información y rendimiento | Diagnósticos (ML Kit) | Sí | No | No | Estadísticas |
 | IDs de dispositivo u otros | ID de instalación (Firebase, ML Kit) | Sí | No | No | Estadísticas, prevención de fraude |
 
-\* Compartido: el Coach y la foto del plato pueden ir a Pollinations.ai cuando Gemini no responde. Google actúa como proveedor nuestro y no cuenta como compartir. Los pasos no se mandan al Coach.
+Compartido va en **No** en todo: Google (Firebase y Gemini) procesa los datos como proveedor nuestro, y Play no cuenta eso como compartir. Los pasos no se mandan al Coach.
 
 ## 6. Prueba cerrada
 1. Sube `Repzo-PlayStore.aab` a Prueba cerrada.
