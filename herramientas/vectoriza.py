@@ -11,10 +11,10 @@ def clases(im):
     seg=np.zeros(mx.shape,int)            # 0 = duda
     seg[mx<.28]=1                          # fondo seguro
     seg[(mx>.86)&(sat<.12)]=5              # cuerpo
-    c=(sat>.55)&(mx>.6)
-    seg[c&(h>38)&(h<70)]=2;seg[c&((h<18)|(h>345))]=3;seg[c&(h>235)&(h<290)]=4
+    c=(sat>.5)&(mx>.36)   # un color oscurecido por la orilla conserva su tono: así no se pierden los cables
+    seg[c&(h>34)&(h<72)]=2;seg[c&((h<18)|(h>345))]=3;seg[c&(h>235)&(h<290)]=4
     # solo cuenta lo que tiene cuerpo: una orilla de 1 a 3 pixeles nunca es una parte
-    r=max(1,round(im.width/700));ok=np.zeros_like(seg)
+    r=1;ok=np.zeros_like(seg)
     for k in range(1,6):
         m=seg==k;ok[nd.binary_propagation(nd.binary_erosion(m,iterations=r),mask=m)]=k   # crece de nuevo hasta su orilla real
     ok[(ok==0)&(seg==1)]=1

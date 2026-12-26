@@ -1,0 +1,5 @@
+{"lote1.jpg":[2, ["f_jalon_ancho", "f_ext_piernas", "f_sentadilla", "f_prensa"]],
+"espalda.jpg":[3, ["f_jalon_cerrado", "-", "f_jalon_recto", "f_remo_polea", "f_remo_barra", "f_remo_manc", "f_curl_alterno", "f_martillo", "f_predicador"]],
+"pierna-a.jpg":[3, ["-", "f_pm_unapierna", "f_hipthrust", "-", "-", "-", "f_abduccion", "-", "-"]],
+"pierna-b.jpg":[3, ["f_pesomuerto", "-", "-", "f_talon_pie", "f_talon_sent", "f_dorsiflexion", "f_aduccion", "-", "f_femoral"]],
+"pecho.jpg":[3, ["f_banca", "f_incl_manc", "f_cruce", "f_hombro_sent", "f_lateral", "f_facepull", "f_triceps_cuerda", "f_triceps_nuca", "f_fondos"]]}

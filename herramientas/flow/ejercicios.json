@@ -1,0 +1,102 @@
+{
+ "f_jalon_ancho": [
+  "Jalón al pecho agarre ancho",
+  "Jalón tras nuca (no recomendado habitualmente)"
+ ],
+ "f_jalon_cerrado": [
+  "Jalón con agarre cerrado",
+  "Jalón al pecho agarre neutro"
+ ],
+ "f_jalon_recto": [
+  "Jalón con brazos rectos"
+ ],
+ "f_ext_piernas": [
+  "Extensión de piernas"
+ ],
+ "f_sentadilla": [
+  "Sentadilla trasera alta",
+  "Sentadilla trasera baja",
+  "Sentadilla con pausa",
+  "Sentadilla 1 y 1/4"
+ ],
+ "f_prensa": [
+  "Prensa inclinada"
+ ],
+ "f_remo_polea": [
+  "Remo bajo en polea",
+  "Remo sentado agarre estrecho",
+  "Remo sentado agarre neutro"
+ ],
+ "f_remo_barra": [
+  "Remo con barra pronado",
+  "Remo Yates",
+  "Remo Pendlay"
+ ],
+ "f_remo_manc": [
+  "Remo a una mano apoyado"
+ ],
+ "f_curl_alterno": [
+  "Curl alterno",
+  "Curl supinando"
+ ],
+ "f_martillo": [
+  "Curl martillo"
+ ],
+ "f_predicador": [
+  "Curl de bíceps con barra en banco Scott"
+ ],
+ "f_pesomuerto": [
+  "Peso muerto convencional",
+  "Peso muerto con pausa"
+ ],
+ "f_pm_unapierna": [
+  "Peso muerto a una pierna"
+ ],
+ "f_hipthrust": [
+  "Hip thrust con barra"
+ ],
+ "f_talon_pie": [
+  "Elevación de talones de pie"
+ ],
+ "f_talon_sent": [
+  "Elevación de talones sentado"
+ ],
+ "f_dorsiflexion": [
+  "Dorsiflexión con disco o mancuerna"
+ ],
+ "f_abduccion": [
+  "Abducción de cadera en máquina"
+ ],
+ "f_aduccion": [
+  "Aducción de cadera en máquina"
+ ],
+ "f_femoral": [
+  "Curl femoral tumbado"
+ ],
+ "f_banca": [
+  "Press de banca plano con barra",
+  "Press de banca con pausa",
+  "Press Spoto"
+ ],
+ "f_incl_manc": [
+  "Press inclinado con mancuernas"
+ ],
+ "f_cruce": [
+  "Cruce de poleas alto a bajo"
+ ],
+ "f_hombro_sent": [
+  "Press de hombros sentado con mancuernas"
+ ],
+ "f_lateral": [
+  "Elevación lateral de pie"
+ ],
+ "f_facepull": [
+  "Face pull"
+ ],
+ "f_triceps_nuca": [
+  "Extensión por encima de la cabeza con mancuerna"
+ ],
+ "f_fondos": [
+  "Fondos en paralelas"
+ ]
+}
