@@ -90,15 +90,18 @@ const KB_TEMAS=[
   x:'Una dieta variada con frutas, verduras, legumbres, lácteos y proteínas cubre la mayoría de las vitaminas y minerales. Los suplementos de micronutrientes solo se recomiendan cuando hay una deficiencia comprobada (por ejemplo, vitamina D o hierro con análisis de sangre). Esta biblioteca aún no tiene fichas por nutriente con dosis; para eso consulta a un profesional.'},
 ];
 // Reglas para la IA
-const KB_REGLAS=`REGLAS DE LA BIBLIOTECA CIENTÍFICA:
-- Usa la "INFORMACIÓN DE REFERENCIA" como base principal. Si citas un estudio, usa SOLO los que aparecen ahí, con el formato (Autor, año). NUNCA inventes estudios, autores, cifras ni DOI.
-- Si la pregunta no está cubierta por la referencia, dilo ("la biblioteca de Repzo aún no tiene un estudio sobre esto") y responde con prudencia como conocimiento general, aclarando el nivel de certeza.
+const KB_REGLAS=`REGLAS DE LA INFORMACIÓN:
+- Usa la "INFORMACIÓN DE REFERENCIA" como base principal. NUNCA inventes estudios, autores, cifras ni DOI.
 - Distingue hechos sólidos de hipótesis. Menciona cuando la evidencia es baja o contradictoria y presenta ambos lados.
 - Nunca recomiendes déficits extremos (<1200 kcal mujeres, <1500 kcal hombres sin supervisión), dietas peligrosas ni dosis por encima de las estudiadas.
 - No diagnostiques enfermedades. Si hay embarazo, diabetes, enfermedad renal, trastornos de la conducta alimentaria u otra condición médica, recomienda consultar a un profesional de la salud.
 - Considera alergias e intolerancias si el usuario las menciona.`;
+// Por defecto el Coach responde sin decir de dónde sale la información; solo cita si el usuario lo pide.
+const reglasKB=cita=>KB_REGLAS+(cita?`
+- El usuario pidió las fuentes: cita SOLO los estudios que aparecen en la referencia, con autor y año. Si ahí no hay ninguno sobre su pregunta, dilo y no inventes uno.`:`
+- Ve directo a lo que pidió el usuario. NO menciones de dónde sale la información: nada de autores, años, nombres de estudios, "según la ISSN", "un metaanálisis", ni "la biblioteca", "la referencia" o si falta un estudio. Si algo no es seguro, dilo en palabras sencillas ("puede variar entre personas").`);
 function buscarConocimiento(q,n=3){const norm2=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const ws=norm2(q).split(/[^a-z0-9.]+/).filter(w=>w.length>2);if(!ws.length)return [];
   return KB_TEMAS.map(t=>{const k=norm2(t.k+' '+t.t);let s=0;for(const w of ws){if(k.includes(w))s+=w.length>4?2:1}return {t,s}}).filter(x=>x.s>=2).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.t)}
 function citaFuente(id){const f=KB_FUENTES[id];return f?`${f.a.split(',')[0].replace(/ [A-Z]+$/,'')} (${f.y}). ${f.es}. ${f.rev}.${f.doi?' https://doi.org/'+f.doi:''}`:''}
-function contextoConocimiento(q){const ts=buscarConocimiento(q);if(!ts.length)return '\n\nINFORMACIÓN DE REFERENCIA: (la biblioteca no tiene una ficha sobre esto)\n';
-  return '\n\nINFORMACIÓN DE REFERENCIA (biblioteca científica de Repzo):\n'+ts.map(t=>`• ${t.t} [evidencia: ${t.e}]\n${t.x}\nFuentes: ${t.f.length?t.f.map(citaFuente).join(' | '):'sin estudio verificado en la biblioteca'}`).join('\n\n')+'\n'}
+function contextoConocimiento(q,cita,antes){let ts=buscarConocimiento(q);if(cita&&antes&&antes!==q)ts=[...new Set([...buscarConocimiento(antes),...ts])].slice(0,3);if(!ts.length)return cita?'\n\nINFORMACIÓN DE REFERENCIA: (no hay estudios sobre esto)\n':'';
+  return '\n\nINFORMACIÓN DE REFERENCIA (uso interno):\n'+ts.map(t=>`• ${t.t} [evidencia: ${t.e}]\n${t.x}${cita?`\nFuentes: ${t.f.length?t.f.map(citaFuente).join(' | '):'sin estudio verificado'}`:''}`).join('\n\n')+'\n'}
