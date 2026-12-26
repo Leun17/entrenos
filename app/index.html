@@ -387,7 +387,7 @@ const SFX=(()=>{let ctx=null;const buf={},on=()=>localStorage.getItem('sonidos')
   return new Proxy({},{get:(o,k)=>v=>{toca(k,typeof v==='number'?v:0).catch(()=>{})}})})();
 
 function guardarSeguro(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){if(!window._avisoLleno){window._avisoLleno=1;setTimeout(()=>{window._avisoLleno=0},20000);try{aviso('⚠️ La memoria de la app está llena. Haz un respaldo y borra fotos viejas.')}catch(_){}}return false}}
-let _lt=null;const save=()=>{clearTimeout(_lt);_lt=setTimeout(()=>{try{revisarLogros()}catch(e){}try{revisarReto()}catch(e){}try{revisarNivel()}catch(e){}},900);if(!guardarSeguro())return false;if(window.syncWidget)syncWidget();return true};
+let _lt=null;const save=()=>{clearTimeout(_lt);_lt=setTimeout(()=>{try{revisarLogros()}catch(e){}try{revisarReto()}catch(e){}try{revisarNivel()}catch(e){}},900);if(!guardarSeguro())return false;if(window.syncWidget)syncWidget();programarSinc();return true};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -2398,15 +2398,16 @@ async function restaurarPerfilCuenta(uid){const st=(db.perfilesCuenta||{})[uid];
 async function sincronizarCuenta(){const a=fbAuth();if(!a||sincronizarCuenta.va)return;sincronizarCuenta.va=true;
   try{await restaurarPerfilCuenta(a.uid);
     if(db.respaldoNube===false&&db.cuentaUid===a.uid)return;
-    const m=await infoRespaldo().catch(()=>null),vacio=!db.registros.length&&db.comidas.length<=3,mia=db.cuentaUid===a.uid,otra=db.cuentaUid&&db.cuentaUid!==a.uid;
+    const mia=db.cuentaUid===a.uid,otra=db.cuentaUid&&!mia;if(mia){await sincronizar();return}
+    const m=await cabNube(a.uid),vacio=!db.registros.length&&db.comidas.length<=3;
     const usarNube=async()=>{aviso('☁️ Recuperando tus datos…');const n=await bajarRespaldo();aplicarRespaldo(n);db.cuentaUid=a.uid;save();await restaurarPerfilCuenta(a.uid);syncPerfilPublico(true);SFX.ok();aviso('✅ Recuperamos tus entrenos, comidas y ajustes');render()};
-    const adoptar=()=>{db.cuentaUid=a.uid;db.respaldoNube=true;save();subirRespaldo(true);syncPerfilPublico(true)};
+    const adoptar=op=>{db.cuentaUid=a.uid;db.respaldoNube=true;save();sincronizar({manual:true,...op}).then(()=>syncPerfilPublico(true))};
     if(m&&vacio){await usarNube();return}
-    if(mia||(!otra&&(!m||db.respaldoNube===true&&db.respaldoT))){adoptar();return}
+    if(!otra&&(!m||db.respaldoNube===true&&db.respaldoT)){adoptar();return}
     // Caso raro: en este celular hay datos de otra cuenta (o de antes de iniciar sesión) y tu cuenta ya tiene un respaldo
     modal(`<h2><svg class="ic"><use href="#i-nube"/></svg> ¿Qué datos quieres usar?</h2><div class="mut" style="margin:8px 0 14px;font-size:14px">${otra?'En este celular hay entrenos y comidas de <b style="color:var(--txt)">otra cuenta</b>.':'En este celular ya hay entrenos y comidas.'}${m?` Tu cuenta tiene sus datos guardados del <b style="color:var(--txt)">${m.t?new Date(m.t).toLocaleDateString('es-MX',{day:'numeric',month:'long'}):'—'}</b>.`:''}</div>
-     ${m?`<button class="btn" id="usarNubeB">☁️ Usar los de mi cuenta</button>`:''}<button class="btn ghost" style="margin-top:10px" id="usarCelB">📱 Usar los de este celular${m?' (reemplaza los de tu cuenta)':''}</button>`);
-    const b1=document.getElementById('usarNubeB'),b2=document.getElementById('usarCelB');if(b1)b1.onclick=()=>{cerrar();usarNube().catch(e=>errorAuth('No se pudo recuperar',esc(e.message||'')))};if(b2)b2.onclick=()=>{cerrar();adoptar()}}
+     ${m&&!otra?`<button class="btn" id="juntarB" style="margin-bottom:10px">Juntar los dos</button>`:''}${m?`<button class="btn ${otra?'':'ghost'}" id="usarNubeB">☁️ Usar solo los de mi cuenta</button>`:''}<button class="btn ghost" style="margin-top:10px" id="usarCelB">📱 Usar solo los de este celular${m?' (reemplaza los de tu cuenta)':''}</button>`);
+    const b1=document.getElementById('usarNubeB'),b2=document.getElementById('usarCelB');if(b1)b1.onclick=()=>{cerrar();usarNube().catch(e=>errorAuth('No se pudo recuperar',esc(e.message||'')))};if(b2)b2.onclick=()=>{cerrar();adoptar({pisa:true})};const b3=document.getElementById('juntarB');if(b3)b3.onclick=()=>{cerrar();adoptar({gana:'c'})}}
   catch(e){}finally{sincronizarCuenta.va=false}}
 function miniAvatar(){const f=db.usuario&&fotoOK(db.usuario.foto);if(!f)return '';try{const img=new Image();img.src=f;const c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(img,0,0,96,96);return c.toDataURL('image/jpeg',0.7)}catch{return ''}}
 // --- datos ---
@@ -2618,7 +2619,8 @@ async function borrarRastro(uid){const nada=()=>{},donde=(col,campo,op,limit)=>f
   await tanda([...new Set([...inbox,...(db.compas||[]).map(c=>c.u),...(db.agregue||[])])].filter(Boolean),async u=>{await fsReq('DELETE',`/retos/${uid}/de/${u}`).catch(nada);await fsReq('DELETE',`/retos/${u}/de/${uid}`)});
   await tanda(await donde('alimentos','uid','EQUAL',300),a=>fsReq('DELETE','/alimentos/'+a.id));
   const sem=(localStorage.getItem('retoSem')||'').split('|')[0];if(sem)await fsReq('DELETE',`/retosem/${sem}/p/${uid}`).catch(nada)}
-async function borrarCuenta(b){b.disabled=true;b.textContent='Borrando…';const a=fbAuth();
+async function borrarCuenta(b){SINC.alto=true;/* que la sincronización no vuelva a subir lo que se está borrando */try{await borrarCuentaYa(b)}finally{SINC.alto=false}}
+async function borrarCuentaYa(b){for(let i=0;SINC.va&&i<40;i++)await new Promise(r=>setTimeout(r,250));b.disabled=true;b.textContent='Borrando…';const a=fbAuth();
   try{const res=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'posts'}],where:{fieldFilter:{field:{fieldPath:'uid'},op:'EQUAL',value:{stringValue:a.uid}}},limit:300}});
     for(const d of res.filter(x=>x.document))await fsReq('DELETE','/posts/'+docObj(d.document).id).catch(()=>{});
     for(let i=0;i<20;i++)await fsReq('DELETE',`/respaldos/${a.uid}/partes/${i}`).catch(()=>{});await fsReq('DELETE','/respaldos/'+a.uid).catch(()=>{});await borrarRastro(a.uid).catch(()=>{});
@@ -2634,7 +2636,7 @@ function quitarCompa(id){const c=(db.compas||[]).find(x=>x.id===id);db.compas=(d
   if(c&&c.u&&fbAuth())fsReq('DELETE',`/retos/${fbAuth().uid}/de/${c.u}`).catch(()=>{})}
 async function avisarReto(c){const a=fbAuth();if(!a||!c.u)return;try{await commit([wSet(`retos/${c.u}/de/${a.uid}`,{n:nombreUsr().slice(0,30)})]);db.agregue=[...new Set([...(db.agregue||[]),c.u])];save();await subirMisStats(true)}catch(e){}}
 let _statsSub='';
-async function subirMisStats(forzar){const a=fbAuth();if(!a)return;const d=JSON.stringify(misStats()),p=puntosMesLocal(),k=d+JSON.stringify(p);if(!forzar&&k===_statsSub)return;
+async function subirMisStats(forzar){const a=fbAuth();if(!a||(respaldoOn()&&!SINC.listo))return;const d=JSON.stringify(misStats()),p=puntosMesLocal(),k=d+JSON.stringify(p);if(!forzar&&k===_statsSub)return;
   try{await commit([wSet('stats/'+a.uid,{d,p})])}catch(e){if(/permiso|PERMISSION/i.test(e.message))await commit([wSet('stats/'+a.uid,{d})]);else throw e}_statsSub=k}
 const statsDe=async u=>{const j=await fsReq('GET','/stats/'+u);return leerCodigo('ENTRENOS:'+b64e(deFS(j.fields.d)))};
 let _syncando=false;
@@ -3912,38 +3914,112 @@ async function comprimirTxt(t){if(typeof CompressionStream==='undefined')return 
 async function descomprimirTxt(d,gz){if(!gz)return d;const by=Uint8Array.from(atob(d),c=>c.charCodeAt(0));return await new Response(new Blob([by]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
 function hashTxt(t){let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)+':'+t.length}
 function datosParaRespaldo(){const c=JSON.parse(JSON.stringify(db));delete c.fotosProg;delete c.perfilesCuenta;delete c.cuentaUid;delete c.respaldoT;delete c.respaldoHash;if(c.usuario)c.usuario={...c.usuario,foto:''};return JSON.stringify(c)}
-let _subiendoResp=false;
-async function subirRespaldo(manual){const a=fbAuth();if(!a||_subiendoResp||!navigator.onLine)return false;const txt=datosParaRespaldo(),h=hashTxt(txt);
-  if(!manual&&(db.respaldoHash===h||(db.respaldoT&&Date.now()-db.respaldoT<3600e3)))return false;_subiendoResp=true;
-  try{const {d,gz}=await comprimirTxt(txt);const partes=[];for(let i=0;i<d.length;i+=RESP_TROZO)partes.push(d.slice(i,i+RESP_TROZO));if(!partes.length)partes.push('');if(partes.length>20)throw new Error('Tus datos son demasiado grandes para respaldar');
-    const w=partes.map((p,i)=>({update:{name:DOC(`respaldos/${a.uid}/partes/${i}`),fields:{d:aFS(p)}}}));
-    for(let i=partes.length;i<20;i++)w.push({delete:DOC(`respaldos/${a.uid}/partes/${i}`)});
-    w.push({update:{name:DOC('respaldos/'+a.uid),fields:{n:aFS(partes.length),tam:aFS(d.length),ver:aFS(1),gz:aFS(gz)}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}]});
-    await commit(w);db.respaldoT=Date.now();db.respaldoHash=h;guardarSeguro();if(manual)aviso('☁️ Respaldo guardado');return true}
-  catch(e){if(manual)errorAuth('No se pudo respaldar',esc(msgErr(e)));return false}finally{_subiendoResp=false;if(S.view==='ajustes')render()}}
-async function infoRespaldo(){const a=fbAuth();if(!a)return null;try{return docObj(await fsReq('GET','/respaldos/'+a.uid))}catch(e){return null}}
-async function bajarRespaldo(){const a=fbAuth(),m=await infoRespaldo();if(!m)throw new Error('No hay respaldo en tu cuenta');
-  const ps=[];for(let i=0;i<m.n;i++){const d=docObj(await fsReq('GET',`/respaldos/${a.uid}/partes/${i}`));ps.push(d.d||'')}
-  const obj=JSON.parse(await descomprimirTxt(ps.join(''),m.gz));return limpiarDB(obj)}
-function aplicarRespaldo(nuevo){const fotos=db.fotosProg,foto=db.usuario&&db.usuario.foto,pc=db.perfilesCuenta;Object.keys(db).forEach(k=>delete db[k]);Object.assign(db,nuevo);if(pc)db.perfilesCuenta=pc;
-  if(fotos&&fotos.length)db.fotosProg=fotos;if(foto)db.usuario={...(db.usuario||{}),foto};db.respaldoNube=true;db.respaldoT=Date.now();db.respaldoHash=hashTxt(datosParaRespaldo());save()}
+
+// ===== Sincronizar entre dispositivos =====
+/* Cada dispositivo recuerda la última copia que tuvo en común con la nube («base»). Al sincronizar se compara la base con lo de aquí y lo de la nube,
+   y se juntan los cambios de los dos lados: lo agregado se suma, lo borrado se borra y nada pisa a lo demás.
+   Usa los mismos documentos del respaldo; ver:2 marca que lo escribió una versión que ya sabe juntar. */
+var SINC={va:false,listo:false,t:0,prim:0,fallas:0,toque:Date.now(),ult:null};
+const BASE='repzo-base',PEND='repzo-pend',SIN_NUBE=['pro','fotosProg','perfilesCuenta','cuentaUid','respaldoT','respaldoHash','respaldoNube','sesion','pasosOK','pasosOn'],SIN_AVISO=['compas','novedades','dueloCon','solicitudes'];
+const LLAVE={rutinas:x=>x.id,recetas:x=>x.id,favComidas:x=>x.id,pesos:x=>x.fecha,medidas:x=>x.fecha,misAli:x=>x.n+'|'+x.marca,registros:x=>x.ts?x.ej+'|'+x.ts:canon(x),'super.items':x=>x.n,'ayuno.hist':x=>x.inicio,pausas:x=>x.i};
+const SUMAN=['comidas','cardio','sesiones'],ENTEROS=['plan','reparto','metaPeso','ligera','equipo','accesos','ayuno.activo'],CON_FECHA=['registros','comidas','cardio','sesiones','pesos','medidas'];
+const esObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+function canon(x){if(x===null||typeof x!=='object')return JSON.stringify(x)||'';if(Array.isArray(x))return '['+x.map(canon).join()+']';return '{'+Object.keys(x).sort().filter(k=>x[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(x[k])).join()+'}'}
+const igualS=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)&&Array.isArray(b)&&a.length!==b.length)return false;return JSON.stringify(a)===JSON.stringify(b)||canon(a)===canon(b)};
+/* b: base (o undefined si no hay), l: lo de aquí, c: lo de la nube. op.gana: quién gana si los dos cambiaron lo mismo; op.conserva: lo que falta en la nube no cuenta como borrado */
+function mezclar(b,l,c,op,ruta=''){
+  if(igualS(l,c)&&(b===undefined||op.max||igualS(l,b)||(!esObj(l)&&!Array.isArray(l)&&!/^agua\./.test(ruta))))return l;/* iguales, pero si los dos lo cambiaron desde la base hay que seguir: pueden ser dos vasos o dos comidas iguales */
+  if(c===undefined&&op.conserva)return l;
+  if(b!==undefined){if(igualS(l,b)&&!(op.conserva&&l&&typeof l==='object'&&!ENTEROS.includes(ruta)))return c;if(igualS(c,b))return l}
+  if(l===undefined)return c;if(c===undefined)return l;/* uno lo borró y el otro lo cambió: se queda */
+  if(typeof l==='number'&&typeof c==='number'){if(/^agua\./.test(ruta))return b===undefined||op.max?Math.max(l,c):Math.max(0,l+c-b);if(/^pasos\.|^nivelVisto$/.test(ruta))return Math.max(l,c)}
+  const gana=op.gana==='c'?c:l;
+  if(ruta==='miId'||ruta==='numAtleta')return c;/* tu identidad es la que ya está en la nube */
+  if(ENTEROS.includes(ruta))return gana;
+  if(esObj(l)&&esObj(c)){const o={},B=esObj(b)?b:{};for(const k of new Set([...Object.keys(l),...Object.keys(c)])){const v=mezclar(B[k],l[k],c[k],op,ruta?ruta+'.'+k:k);if(v!==undefined)o[k]=v}return o}
+  if(Array.isArray(l)&&Array.isArray(c))return mezclarLista(Array.isArray(b)?b:undefined,l,c,op,ruta);
+  return gana}
+function mezclarLista(b,l,c,op,ruta){const simple=[...l,...c].every(x=>x===null||typeof x!=='object'),llave=LLAVE[ruta],suma=SUMAN.includes(ruta);
+  if(!simple&&!llave&&!suma)return op.gana==='c'?c:l;
+  const cuenta=L=>{const v={};return new Map((L||[]).map(x=>{const k=simple?String(x):(llave||canon)(x);v[k]=(v[k]||0)+1;return [k+'#'+v[k],x]}))};
+  let R;const nuevos=[];
+  if(suma){/* renglones sin identidad: se cuentan. Dos iguales anotados uno en cada lado son dos */
+    const n=L=>{const m=new Map();(L||[]).forEach(x=>{const k=canon(x);m.set(k,(m.get(k)||0)+1)});return m},B=n(b),C=n(c),Lc=n(l),quita=new Map();
+    if(b&&!op.conserva)B.forEach((q,k)=>{const d=q-(C.get(k)||0);if(d>0)quita.set(k,d)});
+    R=[];for(let i=l.length-1;i>=0;i--){const k=canon(l[i]),d=quita.get(k)||0;if(d)quita.set(k,d-1);else R.unshift(l[i])}
+    C.forEach((q,k)=>{let d=b&&!op.max?q-(B.get(k)||0):Math.max(0,q-Math.max(Lc.get(k)||0,B.get(k)||0));while(d-->0)nuevos.push(JSON.parse(k))});
+    if(nuevos.length){const pos=new Map(c.map((x,i)=>[canon(x),i]));nuevos.sort((x,y)=>pos.get(canon(x))-pos.get(canon(y)))}
+    R=R.concat(nuevos)}
+  else{const B=cuenta(b),L=cuenta(l),C=cuenta(c),M=new Map();
+    for(const k of new Set([...L.keys(),...C.keys()])){const v=mezclar(b?B.get(k):undefined,L.get(k),C.get(k),op,ruta+'.*');if(v!==undefined)M.set(k,v)}
+    /* el orden lo pone quien lo cambió */
+    const ord=(b&&canon([...L.keys()].filter(k=>B.has(k)))===canon([...B.keys()].filter(k=>L.has(k))))||(!b&&op.gana==='c')?[...C.keys(),...L.keys()]:[...L.keys(),...C.keys()];
+    R=[...new Set(ord)].filter(k=>M.has(k)).map(k=>M.get(k))}
+  if(CON_FECHA.includes(ruta))R=R.map((x,i)=>[x,i]).sort((x,y)=>x[0].fecha<y[0].fecha?-1:x[0].fecha>y[0].fecha?1:(x[0].ts&&y[0].ts?x[0].ts-y[0].ts:0)||x[1]-y[1]).map(x=>x[0]);
+  return R}
+const paraNube=o=>{o=limpiarDB(o);SIN_NUBE.forEach(k=>delete o[k]);if(o.usuario)o.usuario.foto='';return JSON.parse(JSON.stringify(o))};
+const nubeDocs=async L=>{const j=await fsReq('POST',':batchGet',{documents:L.map(DOC)}),m={};(j||[]).forEach(x=>{if(x.found)m[x.found.name.split('/documents/')[1]]={...docObj(x.found),ut:x.found.updateTime}});return m};
+async function cabNube(uid){return (await nubeDocs(['respaldos/'+uid]))['respaldos/'+uid]||null}
+/* baja todas las partes en una sola lectura, para no mezclar dos versiones */
+async function bajarNube(uid,cab){for(let v=0;v<3&&cab;v++){const h='respaldos/'+uid,P=Array.from({length:cab.n},(_,i)=>`${h}/partes/${i}`),m=await nubeDocs([h,...P]);
+    if(m[h]&&m[h].ut===cab.ut&&P.every(k=>m[k])){const d=P.map(k=>m[k].d).join('');return {d,gz:!!cab.gz,ut:cab.ut,ver:cab.ver,txt:await descomprimirTxt(d,cab.gz)}}cab=m[h]||null}
+  throw new Error('No se pudo leer tu respaldo. Intenta de nuevo')}
+function guardarBase(uid,x){db.respaldoHash=hashTxt(x.txt);db.respaldoT=Date.now();guardarSeguro();try{localStorage.setItem(BASE,JSON.stringify({uid,h:db.respaldoHash,ut:x.ut,ver:x.ver,gz:x.gz,d:x.d}))}catch(e){localStorage.removeItem(BASE)}}
+async function leerBase(uid){try{const b=JSON.parse(localStorage.getItem(BASE)||'null');if(!b||b.uid!==uid||b.h!==db.respaldoHash)return null;return {...b,txt:await descomprimirTxt(b.d,b.gz)}}catch(e){return null}}
+const sincOcupado=()=>{const e=document.activeElement;return !!document.querySelector('#modal .modal:not(.out),#dlg,.tomado')||(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))||['onb','prefs','bienvenida'].includes(S.view)};
+function aplicarSinc(n){const foto=db.usuario&&db.usuario.foto;for(const k of new Set([...Object.keys(paraNube(db)),...Object.keys(n)])){if(SIN_NUBE.includes(k))continue;if(n[k]===undefined)delete db[k];else db[k]=JSON.parse(JSON.stringify(n[k]))}
+  if(foto)db.usuario={...(db.usuario||{}),foto}}
+async function sincronizar({manual=false,pisa=false,gana='l'}={}){const a=fbAuth();if(!a||SINC.alto||!respaldoOn()||!navigator.onLine)return false;if(SINC.va){programarSinc(3000);return false}
+  SINC.va=true;clearTimeout(SINC.t);SINC.t=0;SINC.prim=0;let cambio=false,otra=0;
+  try{const cab=await cabNube(a.uid);let base=await leerBase(a.uid),nube=null;
+    if(cab)nube=base&&base.ut===cab.ut?base:await bajarNube(a.uid,cab);
+    /* de aquí hasta guardar no hay esperas: nadie puede anotar algo a la mitad */
+    if(!respaldoOn()||fbAuth().uid!==a.uid)return false;
+    const l=paraNube(JSON.parse(JSON.stringify(db)));let r=l,c=null;
+    if(nube){c=paraNube(JSON.parse(nube.txt));const h=hashTxt(nube.txt),pend=localStorage.getItem(PEND),mia=h===db.respaldoHash||h===pend;/* la nube tiene justo lo último que subió este dispositivo */
+      let b=mia||pisa?c:base?paraNube(JSON.parse(base.txt)):undefined;
+      /* si aquí se perdió todo (memoria borrada), se recupera de la nube en vez de borrarla */
+      if(b&&!pisa&&!l.registros.length&&!l.comidas.length&&b.registros.length+b.comidas.length>3){b=undefined;gana='c'}
+      if(b&&b.usuario&&!(l.usuario&&l.usuario.nombre))l.usuario=b.usuario;
+      r=paraNube(mezclar(b,l,c,{gana,conserva:nube.ver!==2&&!mia,max:!!pend&&!mia}));SIN_AVISO.forEach(k=>{if(l[k]!==undefined&&(!Array.isArray(l[k])||l[k].length))r[k]=l[k]});
+      if(!igualS(r,l)){if(sincOcupado()&&!manual){otra=4000;return false}aplicarSinc(r);cambio=true}
+      if(nube!==base||!base)guardarBase(a.uid,nube);localStorage.removeItem(PEND)}
+    const sinEco=x=>{x={...x};SIN_AVISO.forEach(k=>delete x[k]);return x};
+    if(!c||nube.ver!==2||!igualS(sinEco(r),sinEco(c))){const txt=JSON.stringify(r),{d,gz}=await comprimirTxt(txt),partes=[];for(let i=0;i<d.length;i+=RESP_TROZO)partes.push(d.slice(i,i+RESP_TROZO));if(partes.length>20)throw new Error('Tus datos son demasiado grandes para respaldar');
+      const h='respaldos/'+a.uid,w=[{update:{name:DOC(h),fields:{n:aFS(partes.length),tam:aFS(d.length),ver:aFS(2),gz:aFS(gz)}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}],currentDocument:nube?{updateTime:nube.ut}:{exists:false}},
+        ...partes.map((p,i)=>({update:{name:DOC(`${h}/partes/${i}`),fields:{d:aFS(p)}}}))];for(let i=partes.length;i<(cab?cab.n:0);i++)w.push({delete:DOC(`${h}/partes/${i}`)});
+      localStorage.setItem(PEND,hashTxt(txt));const j=await commit(w);localStorage.removeItem(PEND);guardarBase(a.uid,{txt,d,gz,ver:2,ut:(j.writeResults&&j.writeResults[0].updateTime)||j.commitTime})}
+    SINC.fallas=0;if(manual)aviso('✓ Todo sincronizado');return true}
+  catch(e){console.log('[sinc]',e&&e.message);SINC.fallas++;otra=Math.min(3e5,4000*2**SINC.fallas);if(manual)errorAuth('No se pudo sincronizar',esc(msgErr(e)));return false}
+  finally{SINC.va=false;const prim=!SINC.listo;SINC.listo=true;if(otra)programarSinc(otra);if(prim||cambio)subirMisStats().catch(()=>{});if(cambio){try{reprogramar();if(window.syncWidget)syncWidget()}catch(e){}if(!sincOcupado()&&!['coach','chat','grupo'].includes(S.view))render()}else if(S.view==='ajustes'&&!sincOcupado())render()}}
+const subirRespaldo=manual=>sincronizar({manual:!!manual});
+/* junta varios cambios seguidos en una sola subida */
+function programarSinc(ms=5000){if(!SINC||!respaldoOn())return;const ya=Date.now();SINC.prim=SINC.prim||ya;clearTimeout(SINC.t);SINC.t=setTimeout(()=>{SINC.t=0;sincronizar()},Math.max(0,Math.min(ms,ms>5000?ms:SINC.prim+30000-ya)))}
+async function infoRespaldo(){const a=fbAuth();if(!a)return null;try{return await cabNube(a.uid)}catch(e){return null}}
+async function bajarRespaldo(){const a=fbAuth(),m=await cabNube(a.uid);if(!m)throw new Error('No hay respaldo en tu cuenta');
+  const x=await bajarNube(a.uid,m),o=limpiarDB(JSON.parse(x.txt));SINC.ult={uid:a.uid,x};return o}
+function aplicarRespaldo(nuevo){const fotos=db.fotosProg,foto=db.usuario&&db.usuario.foto,pc=db.perfilesCuenta,pro=db.pro;Object.keys(db).forEach(k=>delete db[k]);Object.assign(db,nuevo);if(pc)db.perfilesCuenta=pc;
+  if(fotos&&fotos.length)db.fotosProg=fotos;if(foto)db.usuario={...(db.usuario||{}),foto};if(pro)db.pro=pro;db.respaldoNube=true;delete db.respaldoHash;if(SINC.ult){guardarBase(SINC.ult.uid,SINC.ult.x);SINC.ult=null}save()}
 function restaurarRespaldo(){confirmar('¿Restaurar desde la nube?','Se reemplazan tus entrenos, comidas y ajustes de este celular por los del respaldo. Tus fotos de progreso de este celular se conservan.',async()=>{
   try{aviso('☁️ Descargando…');const n=await bajarRespaldo();aplicarRespaldo(n);SFX.ok();aviso('✅ Respaldo restaurado');go('inicio')}catch(e){errorAuth('No se pudo restaurar',esc(msgErr(e)))}})}
 function borrarRespaldoNube(){confirmar('¿Borrar tu respaldo de la nube?','Tus datos de este celular no se tocan.',async()=>{const a=fbAuth();
-  try{for(let i=0;i<20;i++)await fsReq('DELETE',`/respaldos/${a.uid}/partes/${i}`).catch(()=>{});await fsReq('DELETE','/respaldos/'+a.uid);db.respaldoNube=false;delete db.respaldoT;delete db.respaldoHash;save();aviso('Respaldo borrado');render()}catch(e){aviso('⚠️ '+msgErr(e))}})}
+  try{for(let i=0;i<20;i++)await fsReq('DELETE',`/respaldos/${a.uid}/partes/${i}`).catch(()=>{});await fsReq('DELETE','/respaldos/'+a.uid);db.respaldoNube=false;delete db.respaldoT;delete db.respaldoHash;localStorage.removeItem(BASE);save();aviso('Respaldo borrado');render()}catch(e){aviso('⚠️ '+msgErr(e))}})}
 function tarjetaRespaldo(){const a=fbAuth(),on=respaldoOn();
-  if(!a)return `<div class="card"><h2><svg class="ic"><use href="#i-nube"/></svg> Respaldo en la nube</h2><div class="mut" style="font-size:13px;margin-top:4px">Crea una cuenta en Social para guardar tus entrenos y comidas en la nube y no perderlos si cambias de celular.</div></div>`;
-  return `<div class="card"><div class="row"><div class="grow"><h2><svg class="ic"><use href="#i-nube"/></svg> Respaldo en la nube</h2><div class="mut" style="font-size:13px">Guarda tus entrenos, comidas y ajustes en tu cuenta. Solo tú puedes verlo. Tus fotos de progreso no se suben.</div></div>
+  if(!a)return `<div class="card"><h2><svg class="ic"><use href="#i-nube"/></svg> Respaldo y sincronización</h2><div class="mut" style="font-size:13px;margin-top:4px">Crea una cuenta en Social para guardar tus entrenos y comidas en la nube y no perderlos si cambias de celular.</div></div>`;
+  return `<div class="card"><div class="row"><div class="grow"><h2><svg class="ic"><use href="#i-nube"/></svg> Respaldo y sincronización</h2><div class="mut" style="font-size:13px">Guarda tus entrenos, comidas y ajustes en tu cuenta y los mantiene iguales en todos tus dispositivos. Solo tú puedes verlos. Tus fotos de progreso no se suben.</div></div>
    <button class="sw ${on?'on':''}" role="switch" aria-checked="${!!(on)}" aria-label="Activar" onclick="db.respaldoNube=!respaldoOn();if(db.respaldoNube)db.cuentaUid=fbAuth().uid;save();if(respaldoOn())subirRespaldo(true);render()"></button></div>
-   ${on?`<div class="mut" style="font-size:12px;margin-top:8px">${db.respaldoT?`Último respaldo: ${new Date(db.respaldoT).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · se actualiza solo`:'Aún sin respaldo'}${_subiendoResp?' · subiendo…':''}</div>
-   <div class="row" style="gap:8px;margin-top:10px"><button class="pill" onclick="subirRespaldo(true)">☁️ Respaldar ahora</button><button class="pill" onclick="restaurarRespaldo()">⬇️ Restaurar</button></div>
+   ${on?`<div class="mut" style="font-size:12px;margin-top:8px">${db.respaldoT?`Última vez: ${new Date(db.respaldoT).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · se sincroniza solo`:'Aún sin sincronizar'}</div>
+   <div class="row" style="gap:8px;margin-top:10px"><button class="pill" onclick="subirRespaldo(true)">☁️ Sincronizar ahora</button><button class="pill" onclick="restaurarRespaldo()">⬇️ Restaurar</button></div>
    <button style="background:none;color:var(--warn);font-size:12px;margin-top:10px" onclick="borrarRespaldoNube()">Borrar respaldo de la nube</button>`:''}</div>`}
 // Al entrar con tu cuenta en un celular sin datos, ofrece restaurar
 async function ofrecerRestaurar(){try{if(!fbAuth()||db.registros.length||db.comidas.length>3)return;const m=await infoRespaldo();if(!m||document.querySelector('#modal .modal'))return;
   modal(`<h2><svg class="ic"><use href="#i-nube"/></svg> Encontramos tu respaldo</h2><div class="mut" style="margin:8px 0 14px;font-size:14px">Tienes un respaldo del <b style="color:var(--txt)">${m.t?new Date(m.t).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}):'—'}</b>. ¿Quieres recuperar tus entrenos, comidas y ajustes en este celular?</div>
    <button class="btn" onclick="cerrar();(async()=>{try{aviso('☁️ Descargando…');aplicarRespaldo(await bajarRespaldo());aviso('✅ Respaldo restaurado');go('inicio')}catch(e){errorAuth('No se pudo restaurar',esc(msgErr(e)))}})()">⬇️ Restaurar</button><button class="btn ghost" style="margin-top:10px" onclick="cerrar()">Ahora no</button>`)}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&respaldoOn())subirRespaldo(false)});
-setInterval(()=>{if(respaldoOn()&&!document.hidden)subirRespaldo(false)},30*60e3);setTimeout(()=>{if(fbAuth()&&!db.cuentaUid)sincronizarCuenta();else if(respaldoOn())subirRespaldo(false)},20000);
+/* al salir se sube lo pendiente; al volver o recuperar internet se revisa si hay algo nuevo */
+document.addEventListener('visibilitychange',()=>{SINC.toque=Date.now();if(document.visibilityState==='visible'||SINC.t)sincronizar()});addEventListener('online',()=>sincronizar());
+['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{SINC.toque=Date.now()},{passive:true}));
+let _sincN=0;setInterval(()=>{_sincN++;if(!document.hidden&&!SINC.va&&!SINC.t&&(Date.now()-SINC.toque<3e5||_sincN%10===0))sincronizar()},30e3);/* si nadie toca la app, revisa cada 5 minutos */
+setTimeout(()=>{if(fbAuth())db.cuentaUid?sincronizar():sincronizarCuenta()},3500);
 window._lista=true;if(S.view==='nutricion'&&db.perfil&&horaDificil())render();
 </script>
 <script>
