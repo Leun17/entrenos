@@ -2617,7 +2617,8 @@ async function borrarRastro(uid){const nada=()=>{},donde=(col,campo,op,limit)=>f
   await tanda([...new Set([...inbox,...(db.compas||[]).map(c=>c.u),...(db.agregue||[])])].filter(Boolean),async u=>{await fsReq('DELETE',`/retos/${uid}/de/${u}`).catch(nada);await fsReq('DELETE',`/retos/${u}/de/${uid}`)});
   await tanda(await donde('alimentos','uid','EQUAL',300),a=>fsReq('DELETE','/alimentos/'+a.id));
   const sem=(localStorage.getItem('retoSem')||'').split('|')[0];if(sem)await fsReq('DELETE',`/retosem/${sem}/p/${uid}`).catch(nada)}
-async function borrarCuenta(b){b.disabled=true;b.textContent='Borrando…';const a=fbAuth();
+async function borrarCuenta(b){SINC.alto=true;/* que la sincronización no vuelva a subir lo que se está borrando */try{await borrarCuentaYa(b)}finally{SINC.alto=false}}
+async function borrarCuentaYa(b){for(let i=0;SINC.va&&i<40;i++)await new Promise(r=>setTimeout(r,250));b.disabled=true;b.textContent='Borrando…';const a=fbAuth();
   try{const res=await fsReq('POST',`${FS_BASE.replace('/documents','')}/documents:runQuery`,{structuredQuery:{from:[{collectionId:'posts'}],where:{fieldFilter:{field:{fieldPath:'uid'},op:'EQUAL',value:{stringValue:a.uid}}},limit:300}});
     for(const d of res.filter(x=>x.document))await fsReq('DELETE','/posts/'+docObj(d.document).id).catch(()=>{});
     for(let i=0;i<20;i++)await fsReq('DELETE',`/respaldos/${a.uid}/partes/${i}`).catch(()=>{});await fsReq('DELETE','/respaldos/'+a.uid).catch(()=>{});await borrarRastro(a.uid).catch(()=>{});
@@ -3966,7 +3967,7 @@ async function leerBase(uid){try{const b=JSON.parse(localStorage.getItem(BASE)||
 const sincOcupado=()=>{const e=document.activeElement;return !!document.querySelector('#modal .modal:not(.out),#dlg,.tomado')||(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))||['onb','prefs','bienvenida'].includes(S.view)};
 function aplicarSinc(n){const foto=db.usuario&&db.usuario.foto;for(const k of new Set([...Object.keys(paraNube(db)),...Object.keys(n)])){if(SIN_NUBE.includes(k))continue;if(n[k]===undefined)delete db[k];else db[k]=JSON.parse(JSON.stringify(n[k]))}
   if(foto)db.usuario={...(db.usuario||{}),foto}}
-async function sincronizar({manual=false,pisa=false,gana='l'}={}){const a=fbAuth();if(!a||!respaldoOn()||!navigator.onLine)return false;if(SINC.va){programarSinc(3000);return false}
+async function sincronizar({manual=false,pisa=false,gana='l'}={}){const a=fbAuth();if(!a||SINC.alto||!respaldoOn()||!navigator.onLine)return false;if(SINC.va){programarSinc(3000);return false}
   SINC.va=true;clearTimeout(SINC.t);SINC.t=0;SINC.prim=0;let cambio=false,otra=0;
   try{const cab=await cabNube(a.uid);let base=await leerBase(a.uid),nube=null;
     if(cab)nube=base&&base.ut===cab.ut?base:await bajarNube(a.uid,cab);
