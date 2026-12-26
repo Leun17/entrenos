@@ -22,6 +22,7 @@ h2{font-size:17px;margin:0;font-weight:700}
 .sub{color:var(--mut);font-size:14px;margin-bottom:18px}
 .mut{color:var(--mut);font-size:13px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+@keyframes avisoIn{from{opacity:0;transform:translate(-50%,10px)}}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 button{font:inherit;border:0;cursor:pointer;color:var(--txt);transition:transform .1s,opacity .2s}
 button:active{transform:scale(.96)}
@@ -67,7 +68,7 @@ html,body{overflow-x:clip;max-width:100%}body{-webkit-user-select:none;user-sele
 .tabs button.centro i{width:62px;height:62px;margin:0 auto 3px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--acc);box-shadow:0 8px 22px color-mix(in srgb,var(--acc) 45%,transparent);border:4px solid var(--bg)}
 .tabs button.centro.on{color:var(--txt)}
 .topbtn{position:absolute;top:0;right:0;width:42px;height:42px;border-radius:14px;background:var(--card2);display:grid;place-items:center;font-size:19px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 110px);transform:translateX(-50%);background:var(--card2);color:var(--txt);border:1px solid var(--line);padding:10px 18px;border-radius:99px;font-size:14px;z-index:20;animation:in .2s;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 110px);transform:translateX(-50%);background:var(--card2);color:var(--txt);border:1px solid var(--line);padding:10px 18px;border-radius:99px;font-size:14px;z-index:20;animation:avisoIn .25s cubic-bezier(.23,1,.32,1);white-space:nowrap}
 .timer{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);background:var(--acc);border-radius:20px;padding:14px 16px;display:flex;align-items:center;gap:12px;z-index:6;box-shadow:0 10px 30px #0008}
 .timer b{font-size:26px;font-variant-numeric:tabular-nums}.timer button{background:#ffffff26;border-radius:12px;padding:8px 12px;font-weight:700}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -95,7 +96,7 @@ svg text{fill:var(--mut);font-size:11px}
 .opt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}.opt small{display:block;color:var(--mut);margin-top:2px}
 .sheet{max-height:88vh;overflow:auto}
 .pill{flex:1;background:color-mix(in srgb,var(--acc) 16%,var(--card2));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);color:var(--txt);border-radius:14px;padding:11px 8px;font-size:14px;font-weight:600}
-.vaso{flex:1;max-width:36px;cursor:pointer;transition:transform .15s}.vaso:active{transform:scale(.88)}
+.vaso{flex:1;max-width:36px;cursor:pointer;transition:transform .16s cubic-bezier(.23,1,.32,1)}.vaso:active{transform:scale(.95)}
 .extra{flex:none;font-size:12px;font-weight:800;color:var(--water);padding:0 4px}
 .ola{animation:ola 3.2s linear infinite;will-change:transform}.ola2{animation:ola 4.8s linear infinite reverse;will-change:transform}
 @keyframes ola{from{transform:translateX(0)}to{transform:translateX(90px)}}
@@ -130,7 +131,7 @@ html[data-tema=claro] .tabs button.on{color:var(--acc)}
 .sesAj{width:38px;height:38px;flex:none;border-radius:99px;background:var(--card2);display:grid;place-items:center;font-size:17px;margin-right:8px;animation:sesAjIn .3s ease both}@keyframes sesAjIn{from{opacity:0;transform:translateX(12px) scale(.8)}to{opacity:1;transform:none}}
 .flama{display:flex;align-items:center;gap:4px;background:var(--card2);border-radius:99px;padding:7px 12px;opacity:.6}.flama span{font-size:20px;filter:grayscale(1)}.flama b{font-size:18px}
 .flama.on{opacity:1;background:color-mix(in srgb,#ff8a3d 18%,var(--card2))}.flama.on span{filter:none}
-#menuUsr{position:fixed;inset:0;z-index:30}.mfondo{position:absolute;inset:0;background:#0006;animation:in .15s}
+#menuUsr,.menuSale{position:fixed;inset:0;z-index:30}.mfondo{position:absolute;inset:0;background:#0006;animation:in .15s}
 .mcaja{position:absolute;top:calc(env(safe-area-inset-top) + 74px);right:12px;width:min(300px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px 10px;box-shadow:0 20px 50px #000a;animation:pop .18s ease-out;transform-origin:top right}
 @keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 .mitem{display:flex;align-items:center;gap:14px;width:100%;background:none;padding:13px 10px;border-radius:14px;font-size:16px;text-align:left}.mitem:active{background:var(--card2)}.mitem span{font-size:20px;width:26px;text-align:center}
@@ -229,30 +230,31 @@ html:has(body.primera:not(.listo)),body.primera:not(.listo){overflow:hidden;heig
 @keyframes introTxt{from{opacity:0;transform:translateY(8px);letter-spacing:12px}to{opacity:.9;transform:none;letter-spacing:6px}}
 @keyframes introOut{to{opacity:0;visibility:hidden}}
 .mcaja{transform-origin:calc(100% - 26px) -10px;animation:menuIn .26s cubic-bezier(.2,.9,.3,1.15) both}.mfondo{animation:fadeIn2 .2s both}
-#menuUsr.out .mcaja{animation:menuOut .16s ease-in both}#menuUsr.out .mfondo{animation:fadeOut2 .16s both}
-@keyframes menuIn{from{opacity:0;transform:scale(.6)}}@keyframes menuOut{to{opacity:0;transform:scale(.7)}}@keyframes fadeIn2{from{opacity:0}}@keyframes fadeOut2{to{opacity:0}}
+.menuSale .mcaja{animation:menuOut .16s cubic-bezier(.23,1,.32,1) both}.menuSale .mfondo{animation:fadeOut2 .16s both}
+@keyframes menuIn{from{opacity:0;transform:scale(.9)}}@keyframes menuOut{to{opacity:0;transform:scale(.95)}}@keyframes fadeIn2{from{opacity:0}}@keyframes fadeOut2{to{opacity:0}}
 .esq{position:relative;overflow:hidden;background:var(--card2);border-radius:12px}
 .esq::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--txt) 9%,transparent),transparent);animation:brillo 1.3s infinite}
 @keyframes brillo{to{transform:translateX(100%)}}
 /* ===== Animaciones de interfaz ===== */
-button,.card[onclick],.rut,.chips button,.pill,.herram,.tabs-in b{transition:transform .22s cubic-bezier(.3,1.6,.5,1),background-color .2s,border-color .2s,color .2s,opacity .2s,box-shadow .2s}
-button:active,.chips button:active,.pill:active,.herram:active{transform:scale(.94);transition-duration:.08s}
+button,.card[onclick],.rut,.chips button,.pill,.herram,.tabs-in b{transition:transform .16s cubic-bezier(.23,1,.32,1),background-color .2s,border-color .2s,color .2s,opacity .2s,box-shadow .2s}
+button:active,.chips button:active,.pill:active,.herram:active{transform:scale(.97);transition-duration:.08s}
 .card[onclick]:active,.rut:active{transform:scale(.975);transition-duration:.08s}
-.tabs button:active{transform:scale(.86)}
-.tabs button.on i{animation:tabPop .45s cubic-bezier(.3,1.7,.5,1)}
-@keyframes tabPop{0%{transform:scale(.7) translateY(4px)}100%{transform:none}}
+.tabs button:active{transform:scale(.95)}
+.tabs button.on i{animation:tabPop .18s cubic-bezier(.23,1,.32,1)}
+@keyframes tabPop{from{transform:scale(.92)}}
 @keyframes vIn{from{opacity:0;transform:translate3d(var(--dx,0),var(--dy,8px),0)}to{opacity:1;transform:none}}
-#app.anim>*:not(.composer):not(.composer2):not(.topbtn):not(.timer):not([style*="position:fixed"]){animation:vIn .32s cubic-bezier(.16,1,.3,1) both}
-#app.anim>:nth-child(2){animation-delay:.03s!important}#app.anim>:nth-child(3){animation-delay:.06s!important}#app.anim>:nth-child(4){animation-delay:.09s!important}#app.anim>:nth-child(5){animation-delay:.12s!important}#app.anim>:nth-child(n+6){animation-delay:.15s!important}
-.modal .sheet{touch-action:pan-y}.sheet.arrastre{transition:none!important;animation:none!important}.sheet.suelta{transition:transform .28s cubic-bezier(.2,.9,.25,1)}
+#app.anim>*:not(.composer):not(.composer2):not(.topbtn):not(.timer):not([style*="position:fixed"]){animation:vIn .22s cubic-bezier(.23,1,.32,1) both}
+#app.anim>:nth-child(2){animation-delay:.02s!important}#app.anim>:nth-child(3){animation-delay:.04s!important}#app.anim>:nth-child(n+4){animation-delay:.05s!important}
+.modal .sheet{touch-action:pan-y}.sheet.arrastre{transition:none!important;animation:none!important}.sheet.suelta{transition:transform .28s cubic-bezier(.2,.9,.25,1)}.modal:not(.out) .sheet.libre{animation:none!important}
 .modal .sheet::before{content:"";display:block;width:38px;height:4px;border-radius:9px;background:#ffffff33;margin:-6px auto 10px}
 .modal[style*="align-items:center"] .sheet::before{display:none}
 .modal[style*="align-items:center"]>*:not(.confeti){animation:pop .34s cubic-bezier(.2,1.4,.4,1) both}
 .modal{animation:fadeIn .22s ease both}.modal .sheet{animation:sheetUp .38s cubic-bezier(.2,.9,.25,1.05) both}
-.modal.out{animation:fadeOut .2s ease both}.modal.out .sheet{animation:sheetDown .2s ease-in both}
+.modal.out{animation:fadeOut .2s ease both}.modal.out .sheet{animation:sheetDown .2s cubic-bezier(.23,1,.32,1) both}
 @keyframes fadeIn{from{background:#0000}}@keyframes fadeOut{to{background:#0000}}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}@keyframes sheetDown{to{transform:translateY(100%)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:color .2s,background-color .2s,border-color .2s,opacity .2s!important}
+.toast,.modal .sheet,.modal[style*="align-items:center"]>*,#menuUsr .mcaja,#menuUsr .mfondo,#app.anim>*{animation:fadeIn2 .2s ease both!important}.modal.out .sheet,.modal.out>*,.menuSale .mcaja,.menuSale .mfondo{animation:fadeOut2 .18s ease both!important}}
 /* ===== Sistema visual: superficies sin borde, un solo acento, barra fija ===== */
 :root{--on:#fff}
 html[data-tema=bosque],html[data-tema=turquesa],html[data-tema=atardecer]{--on:#0a0a0b}
@@ -394,17 +396,28 @@ const _PROF={chat:2,grupo:2,ejercicio:2,mapa:2};
 function profVista(v){return _TABS.includes(v)?0:(_PROF[v]||1)}
 function animVista(de,a){const app=$('#app');if(!app||de===a)return;const i=_TABS.indexOf(de),j=_TABS.indexOf(a);let dx='0px',dy='10px';
   if(i>=0&&j>=0){dx=(j>i?22:-22)+'px';dy='0px'}else{const pd=profVista(de),pa=profVista(a);if(pa!==pd){dx=(pa>pd?36:-36)+'px';dy='0px'}}
-  app.style.setProperty('--dx',dx);app.style.setProperty('--dy',dy);app.classList.remove('anim');void app.offsetWidth;app.classList.add('anim');clearTimeout(animVista.t);animVista.t=setTimeout(()=>app.classList.remove('anim'),560)}
+  app.style.setProperty('--dx',dx);app.style.setProperty('--dy',dy);app.classList.remove('anim');void app.offsetWidth;app.classList.add('anim');clearTimeout(animVista.t);animVista.t=setTimeout(()=>app.classList.remove('anim'),320)}
 /* Micrófono apagado por ahora: con true vuelven los botones de dictado (y hay que devolver RECORD_AUDIO en build-apk.yml y el botón del widget) */
 var MIC=false;
 function go(v,extra={}){const de=S.view;if(v==='grupos'){v='social';extra={...extra,soc:'grupos'}}if(v!=='duelo'&&v!=='competir')S.deSoc=0;if(v==='ajustes')S.aj=null;if(v!==S.view){SFX.tap();hap('tick')}S={...S,view:v,...extra};window.scrollTo(0,0);render();animVista(de,v);if(v==='duelo'||v==='competir')syncDuelos();if(v==='social'&&de!==v)refrescarSoc()}
+
+/* Barras y anillos: la pantalla se redibuja entera, así que parten de su valor anterior para llenarse suave (solo si sigues en la misma vista) */
+const _MED='#app .bar>div,#app [style*="transition:width"],#app circle[stroke-dashoffset]';
+function medidas(){return {v:[S.view,S.rut,S.ej,S.soc].join('|'),l:[...document.querySelectorAll(_MED)].map(e=>e.getAttribute('stroke-dashoffset')??e.style.width)}}
+let _medV='';
+function moverMedidas(a){const n=medidas(),igual=_medV===n.v&&a.l.length===n.l.length;_medV=n.v;if(!igual||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const L=[...document.querySelectorAll(_MED)],C=L.map((e,i)=>a.l[i]!==n.l[i]?[e,a.l[i],n.l[i]]:0).filter(Boolean);if(!C.length)return;
+  const pon=(e,x)=>e.hasAttribute('stroke-dashoffset')?e.setAttribute('stroke-dashoffset',x):e.style.width=x;
+  C.forEach(([e,x])=>pon(e,x));void document.body.offsetWidth;C.forEach(([e,,y])=>pon(e,y))}
 
 function render(){
   if(!db.onbHecho&&!db.bienvenida&&!db.perfil&&!localStorage.getItem('fbAuth')&&!['onb','bienvenida'].includes(S.view)){S.view='onb'}
   else if(!db.bienvenida&&!localStorage.getItem('fbAuth')&&!['bienvenida','onb'].includes(S.view)){S.view='bienvenida'}
   document.body.classList.toggle('sinTabs',S.view==='bienvenida'||S.view==='onb'||(S.view==='prefs'&&!db.prefsHecho));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.view||(b.dataset.t==='inicio'&&['rutina','ejercicio','cardio'].includes(S.view))||(b.dataset.t==='perfil'&&S.view==='ajustes')||(b.dataset.t==='inicio'&&S.view==='progreso')||(b.dataset.t==='competir'&&S.view==='duelo')||(b.dataset.t==='social'&&['perfilPub','mensajes','chat','grupos','grupo'].includes(S.view))));
+  const antes=medidas();
   $('#app').innerHTML=({inicio:vInicio,rutina:vRutina,ejercicio:vEjercicio,progreso:vProgreso,ajustes:vAjustes,logros:vLogros,mapa:vMapa,cuerpo:vCuerpo,ayuno:vAyuno,super:vSuper,competir:vCompetir,duelo:vDuelo,coach:vCoach,social:vSocial,plan:vPlan,pro:vPro,prefs:vPrefs,onb:vOnb,bienvenida:vBienvenida,cardio:vCardio,nutricion:vNutricion,perfil:vPerfil,perfilPub:vPerfilPub,admin:vAdmin,mensajes:vMensajes,chat:vChat,grupos:vSocial,grupo:vGrupo})[S.view]();
+  moverMedidas(antes);
   if(S.view==='coach'){const c=$('#chat');if(c)window.scrollTo(0,document.body.scrollHeight)}
 }
 
@@ -1427,7 +1440,7 @@ function aviso(t){t=String(t??'');let d=document.getElementById('toastUnico');
   d.textContent=t;clearTimeout(aviso._t);aviso._t=setTimeout(()=>{d.remove()},Math.min(4500,1900+Math.max(0,t.length-40)*25))}
 function atras(){
   if(_dlg){_dlg(false);return true}
-  const mn=document.getElementById('menuUsr');if(mn){mn.remove();return true}
+  const mn=document.getElementById('menuUsr');if(mn){cerrarMenuUsr();return true}
   const m=document.querySelector('#modal .modal');
   if(m){
     if(!m.dataset.ali){cerrar();return true}
@@ -1667,7 +1680,7 @@ function tarjetaUsuario(){const u=db.usuario||{};
    ${u.foto?`<button style="background:none;color:var(--mut);font-size:12px;padding:6px 0 0" onclick="db.usuario.foto='';save();render();syncPerfilPublico(true)">Quitar foto</button>`:''}</div></div>`}
 function fotoPerfil(inp){setTimeout(()=>syncPerfilPublico(true),1500);const f=inp.files[0];if(!f)return;const img=new Image();img.onload=()=>{const S2=256,sz=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=S2;
   cv.getContext('2d').drawImage(img,(img.width-sz)/2,(img.height-sz)/2,sz,sz,0,0,S2,S2);URL.revokeObjectURL(img.src);db.usuario={...(db.usuario||{}),foto:cv.toDataURL('image/jpeg',0.8)};save();SFX.camara();render()};img.src=URL.createObjectURL(f)}
-function cerrarMenuUsr(){const m=document.getElementById('menuUsr');if(!m)return;m.id='';m.classList.add('out');m.style.pointerEvents='none';setTimeout(()=>m.remove(),170)}
+function cerrarMenuUsr(){const m=document.getElementById('menuUsr');if(!m)return;m.id='';m.classList.add('menuSale');m.style.pointerEvents='none';setTimeout(()=>m.remove(),170)}
 function abrirMenu(){if(document.getElementById('menuUsr'))return;SFX.tap();const d=document.createElement('div');d.id='menuUsr';
   const it=(ic,t,fn,k)=>`<button class="mitem"${k?` data-acc="${k}"`:''} onclick="cerrarMenuUsr();${fn}"><span>${ic}</span>${t}</button>`;
   d.innerHTML=`<div class="mfondo" onclick="cerrarMenuUsr()"></div><div class="mcaja">
@@ -3845,7 +3858,7 @@ document.addEventListener('touchstart',e=>{const s=e.target.closest&&e.target.cl
   if(e.target.closest('input,textarea,select,.rueda,[data-noarr]'))return;
   sh=s;y0=e.touches[0].clientY;dy=0;t0=Date.now();activo=false},{passive:true});
 document.addEventListener('touchmove',e=>{if(!sh)return;const d=e.touches[0].clientY-y0;
-  if(!activo){if(d>8&&sh.scrollTop<=0){activo=true;sh.classList.remove('suelta');sh.classList.add('arrastre')}else if(d<-4||sh.scrollTop>0){sh=null;return}else return}
+  if(!activo){if(d>8&&sh.scrollTop<=0){activo=true;sh.classList.remove('suelta');sh.classList.add('arrastre','libre')}else if(d<-4||sh.scrollTop>0){sh=null;return}else return}
   dy=Math.max(0,d);sh.style.transform='translateY('+dy+'px)';const m=sh.parentElement;if(m)m.style.background='rgba(0,0,0,'+(0.67*Math.max(0,1-dy/400))+')';
   if(e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('touchend',()=>{if(!sh)return;const s=sh;sh=null;if(!activo)return;activo=false;
