@@ -250,6 +250,8 @@ button:active,.chips button:active,.pill:active,.herram:active{transform:scale(.
 @keyframes vIn{from{opacity:0;transform:translate3d(var(--dx,0),var(--dy,8px),0)}to{opacity:1;transform:none}}
 #app.anim>*:not(.composer):not(.composer2):not(.topbtn):not(.timer):not([style*="position:fixed"]){animation:vIn .22s cubic-bezier(.23,1,.32,1) both}
 #app.anim>:nth-child(2){animation-delay:.02s!important}#app.anim>:nth-child(3){animation-delay:.04s!important}#app.anim>:nth-child(n+4){animation-delay:.05s!important}
+.asa{flex:none;width:44px;height:48px;margin-left:-8px;display:grid;place-items:center;background:none;color:var(--mut);touch-action:none;cursor:grab}.asa svg{width:22px;height:22px;pointer-events:none}
+.ex.cede{transition:transform .2s cubic-bezier(.23,1,.32,1)}.card .ex.tomado{position:relative;z-index:3;background:var(--card2);border-radius:14px;border-color:transparent;box-shadow:0 8px 20px rgba(0,0,0,.35)}.ex.tomado .asa{color:var(--txt)}
 .modal .sheet{touch-action:pan-y}.sheet.arrastre{transition:none!important;animation:none!important}.sheet.suelta{transition:transform .28s cubic-bezier(.2,.9,.25,1)}.modal:not(.out) .sheet.libre{animation:none!important}
 .modal .sheet::before{content:"";display:block;width:38px;height:4px;border-radius:9px;background:#ffffff33;margin:-6px auto 10px}
 .modal[style*="align-items:center"] .sheet::before{display:none}
@@ -465,7 +467,7 @@ function vRutina(){
     const u=ultimo(e),d=hechoHoy(e),nh=db.registros.filter(x=>x.ej===e&&x.fecha===hoy()).length;
     const ms=S.edit?0:metaSeries(e),fue=cor&&!cor.s[e];
     o+=`<div class="ex ${d&&nh>=ms?'done':''}" ${fue?'style="opacity:.45"':''} ${S.edit?'':`onclick="go('ejercicio',{ej:${i}})"`}>
-      ${S.edit?`<div class="row" style="flex-direction:column;gap:2px"><button class="x" onclick="mover(${i},-1)">▲</button><button class="x" onclick="mover(${i},1)">▼</button></div>`:icoEj(e,48,d)}
+      ${S.edit?`<button class="asa" aria-label="Mover ${esc(e)}: arrastra o toca" onpointerdown="tomarEj(event,${i})" onclick="moverMenu(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 8.5h14M5 15.5h14"/></svg></button>`:icoEj(e,48,d)}
       <div class="grow"><b>${esc(e)}</b><div class="mut" style="font-size:12px">${esc(subEj(e))}</div><div class="mut" style="font-size:12px;color:${d?'var(--acc2)':'var(--mut)'}">${d?`✓ ${nh}${ms?' de '+ms:''} serie${(ms||nh)===1?'':'s'} hoy`:u?`Última vez: ${serTxt(u)}`:'Sin registros aún'}</div>${fue?'<div class="mut" style="font-size:12.5px;font-weight:600;margin-top:4px">Hoy no</div>':ms&&!d?`<div style="font-size:12.5px;font-weight:600;color:var(--accL);margin-top:4px">Hoy: ${ms} series</div>`:''}${!S.edit&&falta(e).length?`<div style="font-size:12.5px;font-weight:600;color:var(--gold);margin-top:4px">Pide ${conY(falta(e))}</div>`:''}${(()=>{const Z=S.edit?[]:zonasDe(e);return Z.length?`<div style="font-size:12.5px;font-weight:600;color:var(--gold);margin-top:4px">Carga ${conY(Z.map(z=>ZONAS[z][3]))}</div>`:''})()}${(()=>{const p=parejaDe(r,e),sg=r.ejercicios[i+1];return p?`<div class="supr"><svg class="ic"><use href="#i-enlace"/></svg> Superserie${S.edit?` · <button class="toca" onclick="separarEj(${esc(JSON.stringify(e))})">Separar</button>`:''}</div>`:S.edit&&sg&&!parejaDe(r,sg)?`<button class="supr toca" onclick="unirEj(${i})"><svg class="ic"><use href="#i-enlace"/></svg> Unir con el de abajo</button>`:''})()}</div>
       ${S.edit?`<button class="x" style="color:var(--warn)" onclick="borrarEj(${i})">🗑</button>`:'<span class="mut">›</span>'}</div>`;
   });
@@ -763,7 +765,27 @@ function bloquesEj(r){const v=new Set(),B=[];r.ejercicios.forEach(e=>{if(v.has(e
 function unirEj(i){const r=rut(S.rut),a=r.ejercicios[i],b=r.ejercicios[i+1];if(!a||!b||parejaDe(r,a)||parejaDe(r,b))return;r.sup=(r.sup||[]).filter(p=>!p.includes(a)&&!p.includes(b)).concat([[a,b]]);save();hap('ok');render();aviso('✓ Superserie: uno tras otro y descansas al final')}
 function separarEj(e){const r=rut(S.rut);r.sup=(r.sup||[]).filter(p=>!p.includes(e));save();hap('tick');render();aviso('✓ Ejercicios separados')}
 /* una superserie se mueve completa; dentro de ella las flechas cambian cuál va primero */
-function mover(i,d){const r=rut(S.rut),e=r.ejercicios[i],B=bloquesEj(r),k=B.findIndex(b=>b.includes(e)),b=B[k],q=b.indexOf(e)+d;if(b.length>1&&q>=0&&q<b.length)b.reverse();else{if(!B[k+d])return;[B[k],B[k+d]]=[B[k+d],B[k]]}r.ejercicios=B.flat();save();render()}
+function mover(i,d){const r=rut(S.rut),e=r.ejercicios[i],B=bloquesEj(r),k=B.findIndex(b=>b.includes(e)),b=B[k],q=b.indexOf(e)+d;if(b.length>1&&q>=0&&q<b.length)b.reverse();else{if(!B[k+d])return;[B[k],B[k+d]]=[B[k+d],B[k]]}const v=posEj();r.ejercicios=B.flat();save();render();asentarEj(v)}
+// ---- Ordenar ejercicios arrastrando: el bloque (un ejercicio o una superserie) sigue al dedo y los demás le abren lugar ----
+const filasEj=()=>[...document.querySelectorAll('#app .ex')];
+/* dónde se ve cada ejercicio, para que al redibujar llegue suave desde ahí */
+function posEj(){const r=rut(S.rut);return new Map(filasEj().map((x,i)=>[r.ejercicios[i],x.getBoundingClientRect().top]))}
+function asentarEj(v){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=rut(S.rut);filasEj().forEach((x,i)=>{const d=(v.get(r.ejercicios[i])??NaN)-x.getBoundingClientRect().top;if(Math.abs(d)>1)x.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:220,easing:'cubic-bezier(.23,1,.32,1)'})})}
+let _arr=null,_arrFin=0;
+function moverMenu(i){if(Date.now()-_arrFin<400)return;const r=rut(S.rut);modal(`<h2>${esc(r.ejercicios[i])}</h2><div class="mut" style="margin:4px 0 14px">También puedes arrastrarlo desde las dos rayitas</div><div class="row" style="gap:8px"><button class="btn ghost" ${i?'':'disabled style="opacity:.4"'} onclick="cerrar();mover(${i},-1)">Subir</button><button class="btn ghost" ${i<r.ejercicios.length-1?'':'disabled style="opacity:.4"'} onclick="cerrar();mover(${i},1)">Bajar</button></div>`)}
+function tomarEj(ev,i){if(_arr||ev.button>0)return;const r=rut(S.rut),F=filasEj(),asa=ev.currentTarget;let n=0;
+  const B=bloquesEj(r).map(b=>{const f=F.slice(n,n+=b.length),t=f[0].getBoundingClientRect().top+scrollY;return {b,f,t,h:f[f.length-1].getBoundingClientRect().bottom+scrollY-t}}),k=B.findIndex(x=>x.b.includes(r.ejercicios[i]));if(B.length<2)return;
+  const a=_arr={id:ev.pointerId,y:ev.clientY,ini:ev.clientY+scrollY,k,a:k,on:false,raf:0},yo=B[k],paso=yo.h;
+  const pinta=()=>{const d=Math.max(B[0].t-yo.t-12,Math.min(B[B.length-1].t+B[B.length-1].h-yo.t-yo.h+12,a.y+scrollY-a.ini)),c=yo.t+d;let q=0;
+    B.forEach((x,j)=>{if(j!==k&&(j<k?c>x.t+x.h/2:c+yo.h>x.t+x.h/2))q++});
+    if(q!==a.a){a.a=q;hap('tick');B.forEach((x,j)=>{if(j===k)return;const m=j>k&&j<=q?-paso:j<k&&j>=q?paso:0;x.f.forEach(f=>f.style.transform=m?`translateY(${m}px)`:'')})}
+    yo.f.forEach(f=>f.style.transform=`translateY(${d}px)`)};
+  /* cerca de la orilla la lista avanza sola */
+  const orilla=()=>{if(_arr!==a)return;const v=a.y<110?a.y-110:a.y>innerHeight-150?a.y-innerHeight+150:0;if(v&&a.on){scrollBy(0,v/9);pinta()}a.raf=requestAnimationFrame(orilla)};
+  const mueve=e=>{if(e.pointerId!==a.id)return;a.y=e.clientY;if(!a.on){if(Math.abs(a.y+scrollY-a.ini)<5)return;a.on=true;vib(15);F.forEach(f=>f.classList.add('cede'));yo.f.forEach(f=>{f.classList.remove('cede');f.classList.add('tomado')})}pinta()};
+  const fin=e=>{if(e.pointerId!==a.id)return;asa.removeEventListener('pointermove',mueve);['pointerup','pointercancel','lostpointercapture'].forEach(t=>asa.removeEventListener(t,fin));cancelAnimationFrame(a.raf);_arr=null;if(!a.on)return;_arrFin=Date.now();
+    if(S.view!=='rutina'||!asa.isConnected)return;const v=posEj();if(e.type==='pointerup'&&a.a!==k){const L=B.map(x=>x.b);L.splice(a.a,0,...L.splice(k,1));r.ejercicios=L.flat();save();hap('ok')}render();asentarEj(v)};
+  try{asa.setPointerCapture(a.id)}catch(_){}asa.addEventListener('pointermove',mueve);['pointerup','pointercancel','lostpointercapture'].forEach(t=>asa.addEventListener(t,fin));a.raf=requestAnimationFrame(orilla)}
 // ---- Ejercicios por tiempo: la serie guarda seg y reps queda en 0 ----
 const RX_TIEMPO=/plancha|isometr|sujecion|paseo del granjero|farmer|wall ?sit|sentadilla (en|contra la|en la) pared|hollow|l-?sit\b|aguant|dead ?hang|colgarse/,RX_NO_TIEMPO=/dinamic|press|remo|peso muerto|lagartija|flexion/;
 const esTiempo=e=>{const v=(db.tiempoEj||{})[e],k=norm(e);return v!=null?v:RX_TIEMPO.test(k)&&!RX_NO_TIEMPO.test(k)};
