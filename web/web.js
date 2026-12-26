@@ -1,16 +1,13 @@
 // Repzo web: lo único distinto a la app de Android. Se carga al final y solo en la web; www/ queda igual para las dos.
 document.documentElement.classList.add('web');
-/* Mientras no exista la sincronización, la web nunca escribe tu respaldo ni tus puntos: una copia atrasada podría borrar lo del celular */
-subirRespaldo=async()=>false;
-subirMisStats=async()=>{};
-syncPerfilPublico=async()=>{};
-sincronizarCuenta=async()=>{const a=fbAuth();if(!a||sincronizarCuenta.va||db.cuentaUid===a.uid)return;sincronizarCuenta.va=true;
-  try{const m=await infoRespaldo(),vacio=!db.registros.length&&db.comidas.length<=3;
-    if(m&&vacio){aviso('Trayendo tus datos…');aplicarRespaldo(await bajarRespaldo());db.bienvenida=true;db.cuentaUid=a.uid;save();await restaurarPerfilCuenta(a.uid);if(S.view==='prefs'&&db.prefsHecho)S.view='nutricion';render();aviso('✓ Ya están tus datos')}
-    else if(m)restaurarRespaldo();
-    else{db.cuentaUid=a.uid;save()}}
-  catch(e){aviso(msgErr(e))}finally{sincronizarCuenta.va=false}};
-tarjetaRespaldo=()=>`<div class="card"><h2><svg class="ic"><use href="#i-nube"/></svg> Repzo web de prueba</h2><div class="mut" style="font-size:13px;margin-top:4px">Lo que anotes aquí se queda en este navegador: todavía no pasa a tu celular ni cambia tu respaldo.</div>${fbAuth()?`<button class="btn ghost" style="margin-top:12px" onclick="restaurarRespaldo()">Traer los datos de mi cuenta</button>`:'<div class="mut" style="font-size:13px;margin-top:8px">Entra con tu correo en Social para traer una copia de tus datos.</div>'}</div>`;
+/* Si hay otra pestaña de Repzo abierta, esta toma lo que aquella guarde: así una pestaña vieja no pisa a la nueva */
+addEventListener('storage',e=>{if(e.key===null||(e.key===KEY&&!e.newValue)||(e.key==='fbAuth'&&!e.newValue)){location.reload();return}if(e.key!==KEY)return;
+  try{const n=JSON.parse(e.newValue);Object.keys(db).forEach(k=>delete db[k]);Object.assign(db,n);if(!sincOcupado()&&!['coach','chat','grupo'].includes(S.view))render()}catch(x){}});
+/* Al cerrar sesión no se quedan tus datos en una computadora que quizá no es tuya */
+cerrarSesion=()=>SINC.alto?salir():confirmar('¿Cerrar sesión?','Tus datos se quitan de este navegador y siguen guardados en tu cuenta.',async()=>{aviso('Guardando tus cambios…');
+  let bien=false;for(let i=0;i<3&&!bien;i++){bien=await sincronizar();if(!bien)await new Promise(r=>setTimeout(r,1200))}
+  if(bien){localStorage.clear();location.reload();return}
+  if(await dialogo({t:'No se guardaron tus últimos cambios',m:'Puedes cerrar sesión de todos modos: tus datos se quedan en este navegador para no perderlos.',si:'Cerrar sesión',no:'Cancelar'}))salir()});
 /* La web se actualiza sola: nunca ofrecer el APK */
 buscarActualizacion=async manual=>{if(manual)aviso('La web se actualiza sola al abrirla')};
 /* El botón o gesto de atrás del navegador hace lo mismo que en Android */
