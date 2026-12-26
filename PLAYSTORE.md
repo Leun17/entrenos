@@ -1,82 +1,108 @@
-# Repzo: datos para Google Play Console
+# Repzo: qué poner en Google Play Console
 
-## Ficha principal
-**Nombre de la app (máx. 30):**
-Repzo: Gym, Calorías y Rutinas
+Versión 3.2. Copia cada parte en su pantalla.
 
-**Descripción breve (máx. 80):**
-Registra tu entreno y tu comida, compite con amigos y sigue tu progreso.
+## 1. Ficha principal
+**Nombre (30):** Repzo: Gym, Calorías y Rutinas
+
+**Descripción breve (80):** Registra tu entreno y tu comida, sigue tu progreso y compite con tus amigos.
 
 **Descripción completa:**
-Repzo es tu compañero de gimnasio y nutrición, todo en una sola app y en español.
 
-🏋️ ENTRENA CON PLAN
-• Plantillas listas: Push/Pull/Legs, Torso/Pierna, Full Body y más
-• Más de 240 ejercicios con ilustraciones y músculos trabajados
-• Registra series, pesos y repeticiones en segundos
-• Temporizador de descanso con alarma en la pantalla de bloqueo
-• Récords personales y mapa muscular que te dice qué entrenar hoy
+Repzo junta tu gimnasio y tu comida en una sola app, en español y con comida mexicana.
 
-🥗 CUENTA TUS CALORÍAS SIN COMPLICARTE
-• Más de 2,300 alimentos: comida mexicana, súper y comida rápida
-• Escanea el código de barras o la tabla nutrimental
-• Toma foto de tu plato
-• Recetario con más de 110 recetas fit con calorías y macros calculados
-• Metas de calorías, proteína y agua según tu objetivo
+ENTRENAMIENTO
+- Rutinas listas o hechas por ti, con más de 270 ejercicios
+- Registra series, peso y repeticiones, y ve lo que hiciste la última vez
+- Descanso con alarma y aviso en la pantalla de bloqueo
+- Mapa muscular: qué músculo ya descansó y qué te conviene entrenar
+- Si tienes poco tiempo o te falta equipo, la rutina se ajusta
+- Récords, gráficas y comparación con hace un mes
 
-✨ COACH CON INTELIGENCIA ARTIFICIAL
-• Pregúntale qué comer, cómo vas o pídele una rutina rápida
+COMIDA
+- Más de 4,600 alimentos y platillos para buscar
+- Más de 110 recetas con calorías y macros, y búsqueda por lo que tienes en casa
+- Escanea el código de barras o la tabla nutrimental
+- Toma una foto del plato para estimarlo con inteligencia artificial
+- Metas de calorías, proteína y agua según tu objetivo
 
-👥 COMUNIDAD Y DUELOS
-• Comparte tus avances con fotos
-• Reta a tus amigos a un duelo y vean quién progresa más
+COACH CON INTELIGENCIA ARTIFICIAL
+- Pregúntale qué comer, cómo vas o pídele una rutina
+- Puede equivocarse. Si una respuesta está mal, puedes reportarla
 
-🔥 MOTIVACIÓN
-• Rachas, logros y widgets para tu pantalla de inicio
-• Temas de color y animaciones
+COMUNIDAD
+- Comparte avances, compite en retos y duelos, y crea grupos
+- Puedes reportar y bloquear
 
-Tus datos de entreno y comida se quedan en tu celular. Solo se sube lo que tú decides publicar.
+TUS DATOS
+- Puedes usar Repzo sin cuenta: tus registros se quedan en tu celular
+- Con cuenta, se respaldan en la nube y puedes borrarlos cuando quieras
+
+Repzo no es un dispositivo médico. No diagnostica, trata ni previene enfermedades. Las calorías y recomendaciones son estimaciones: consulta a un profesional de la salud antes de empezar un plan de ejercicio o alimentación.
 
 **Categoría:** Salud y bienestar
-**Etiquetas sugeridas:** Fitness, Seguimiento de comida, Gimnasio
+**Correo de contacto:** el que quieras que sea público. Ahí llegarán las peticiones de borrar cuentas.
 
-**Política de privacidad (URL):**
-https://github.com/Leun17/entrenos/blob/pendiente-v16/PRIVACIDAD.md
+**Imágenes** (carpeta `playstore/`): `icono-512.png`, `destacada-1024x500.png`, `captura1.png` a `captura8.png` en ese orden.
 
-## Clasificación de contenido (cuestionario)
-- Tipo de app en el cuestionario: **"Todas las demás categorías"** (no es juego)
-- Violencia, sexo, lenguaje, drogas: **No**
-- ¿Los usuarios pueden interactuar o compartir contenido? **Sí** (comunidad con fotos y comentarios; hay reportes y bloqueo)
-- ¿Comparte la ubicación? **No**
-- ¿Compras digitales? **No**
+## 2. Enlaces
+- Política de privacidad: https://leun17.github.io/entrenos/privacidad.html
+- Eliminar cuenta: https://leun17.github.io/entrenos/eliminar-cuenta.html
 
-## Público objetivo
-- Edades: **18 o más** (más sencillo para la revisión). Si eliges incluir 13–17, Google pide más requisitos.
+Funcionan cuando actives GitHub Pages: repositorio `entrenos` › Settings › Pages › Branch `gh-pages` › `/ (root)` › Save.
 
-## Seguridad de los datos (Data safety)
-¿Recopila o comparte datos? **Sí**
-¿Los datos se cifran en tránsito? **Sí**
-¿El usuario puede pedir que se borren? **Sí** (botón "Borrar mi cuenta" dentro de la app)
+## 3. Contenido de la app
+**Anuncios:** No contiene anuncios. (Cambiar a Sí el día que se activen.)
 
-Datos recopilados (todos **opcionales**, solo si el usuario usa la comunidad):
-| Tipo | Dato | Para qué | ¿Se comparte con terceros? |
-|---|---|---|---|
-| Información personal | Correo electrónico | Administrar la cuenta | No |
-| Información personal | Nombre | Funcionalidad de la app (perfil visible) | No |
-| Fotos y videos | Fotos | Funcionalidad de la app (publicaciones) | No |
-| Mensajes en la app | Otros contenidos del usuario (publicaciones y comentarios) | Funcionalidad de la app | No |
-| Actividad en la app | Otras acciones (estadísticas de duelos) | Funcionalidad de la app | No |
-| Salud y fitness | Información de fitness (solo si se comparte en duelos) | Funcionalidad de la app | No |
+**Acceso a la app:** Todas las funciones están disponibles sin acceso especial, excepto Comunidad. Crea una cuenta de prueba con correo y contraseña y escríbela ahí, en Play Console. No la pongas en el repositorio.
 
-Nota: el texto que se envía al Coach de IA y los códigos de barras que se consultan no se guardan ni se asocian a la persona.
+**Público objetivo:** 18 años o más.
 
-## Imágenes que pide la tienda
-- Ícono 512×512 → `assets/icon-only.png` reducido
-- Imagen destacada 1024×500
-- Al menos 2 capturas de teléfono (recomendado 4–8)
+**Clasificación de contenido:** categoría "Todas las demás"; violencia, sexo, lenguaje, drogas y apuestas: No; los usuarios interactúan y comparten contenido: Sí; se puede reportar y bloquear: Sí; comparte ubicación: No; compras digitales: No por ahora.
 
-## Prueba cerrada (obligatoria para cuentas personales nuevas)
-- Crear una lista de probadores con **12 correos de Gmail**
-- Subir `Repzo-PlayStore.aab` a "Prueba cerrada"
-- Mantenerla activa **14 días**, con los 12 probadores con la app instalada
-- Después, solicitar acceso a producción
+**Funciones financieras:** ninguna. **App gubernamental:** No. **Noticias:** No. **ID de publicidad:** No lo usa.
+
+## 4. Apps de salud
+Marca:
+- Actividad y ejercicio
+- Nutrición y control de peso
+
+No marques nada de la parte médica. No usa Health Connect.
+
+**Permiso de actividad física (ACTIVITY_RECOGNITION), si pide explicarlo:**
+La app cuenta los pasos del usuario para mostrarlos en su registro de cardio. Es opcional: el permiso solo se pide cuando el usuario toca "Activar pasos". Los pasos no se usan para publicidad.
+
+**Alarmas exactas (SCHEDULE_EXACT_ALARM), si pide explicarlo:**
+El usuario programa el temporizador de descanso entre series y sus recordatorios. La alarma debe sonar en el segundo elegido aunque la pantalla esté bloqueada.
+
+## 5. Seguridad de los datos
+- ¿Recopila o comparte datos? **Sí**
+- ¿Cifrados en tránsito? **Sí**
+- ¿Permite crear cuenta? **Sí:** usuario y contraseña, y OAuth (Google)
+- Enlace para borrar la cuenta: el de arriba
+- ¿Se pueden borrar algunos datos sin borrar la cuenta? **Sí** (el respaldo, las publicaciones y los mensajes)
+
+| Categoría en Play | Dato | Recopilado | Compartido | Opcional | Para qué |
+|---|---|---|---|---|---|
+| Información personal | Nombre | Sí | No | Sí | Funciones de la app, administrar cuenta |
+| Información personal | Correo electrónico | Sí | No | Sí | Administrar cuenta |
+| Información personal | IDs de usuario | Sí | No | Sí | Administrar cuenta, funciones |
+| Información personal | Otra información (edad, sexo) | Sí | Sí* | Sí | Personalización |
+| Salud y bienestar | Información de salud (peso, medidas, comidas, alergias, condiciones) | Sí | Sí* | Sí | Funciones, personalización |
+| Salud y bienestar | Información de actividad física (entrenos, pasos) | Sí | Sí* | Sí | Funciones, personalización |
+| Mensajes | Otros mensajes en la app | Sí | No | Sí | Funciones |
+| Fotos y videos | Fotos | Sí | Sí* | Sí | Funciones |
+| Actividad en la app | Historial de búsqueda en la app (alimentos no encontrados) | Sí | No | Sí | Funciones |
+| Actividad en la app | Otro contenido generado por usuarios | Sí | Sí* | Sí | Funciones |
+| Información y rendimiento | Diagnósticos (ML Kit) | Sí | No | No | Estadísticas |
+| IDs de dispositivo u otros | ID de instalación (Firebase, ML Kit) | Sí | No | No | Estadísticas, prevención de fraude |
+
+\* Compartido: el Coach y la foto del plato pueden ir a Pollinations.ai cuando Gemini no responde. Google actúa como proveedor nuestro y no cuenta como compartir. Los pasos no se mandan al Coach.
+
+## 6. Prueba cerrada
+1. Sube `Repzo-PlayStore.aab` a Prueba cerrada.
+2. Junta al menos 12 probadores (mejor 15) que acepten el enlace e instalen la app.
+3. Deben seguir inscritos 14 días seguidos.
+4. Solicita acceso a producción.
+
+La versión de Play no se actualiza por GitHub: solo llega por la tienda. El APK de GitHub sí avisa cuando hay versión nueva.

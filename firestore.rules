@@ -102,6 +102,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['m','u','de','t'])
         && request.resource.data.m == cid.split('_') && request.resource.data.de == request.auth.uid
         && texto(request.resource.data.u, 100) && request.resource.data.t == request.time;
+      allow delete: if miembroDe(cid); // al borrar la cuenta
       match /m/{mid} {
         allow read: if miembroDe(cid);
         allow create: if miembroDe(cid) && !baneado() && sonCompas(request.auth.uid, otroEn(cid))
@@ -194,6 +195,7 @@ service cloud.firestore {
     // Buzón de retos: "fulano te agregó"
     match /retos/{uid}/de/{otro} {
       allow read, delete: if soy(uid);
+      allow delete: if soy(otro); // retirar tu propia solicitud
       allow create, update: if soy(otro) && !baneado() && otro != uid && request.resource.data.keys().hasOnly(['n'])
         && texto(request.resource.data.n, 30);
     }

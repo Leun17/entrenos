@@ -77,9 +77,15 @@ jobs:
               buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
           }
           EOF
-            ./gradlew assembleRelease bundleRelease
-            cp app/build/outputs/apk/release/app-release.apk ../Repzo.apk
+            # La versión de Google Play lleva una marca para no actualizarse por fuera de la tienda
+            V=app/src/main/assets/public/version.js; cp "$V" /tmp/version.js; echo "window.TIENDA='play';" >> "$V"
+            ./gradlew bundleRelease
             cp app/build/outputs/bundle/release/app-release.aab ../Repzo-PlayStore.aab
+            cp /tmp/version.js "$V"
+            ./gradlew assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../Repzo.apk
+            unzip -p ../Repzo-PlayStore.aab base/assets/public/version.js | grep -q TIENDA
+            ! unzip -p ../Repzo.apk assets/public/version.js | grep -q TIENDA
             rm -f app/release.jks
           else
             echo "::warning::Sin llave de firma: se genera APK de prueba (debug)"
