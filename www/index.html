@@ -197,6 +197,8 @@ html[data-tema=claro] .icom{filter:drop-shadow(0 0 .7px #7d8798)}.icom{display:b
 .tabind{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:16px;background:var(--card2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent);transition:transform .38s cubic-bezier(.3,1.25,.4,1),width .38s cubic-bezier(.3,1.25,.4,1),opacity .2s;z-index:0;pointer-events:none}
 /* Barra flotante para publicar */
 /* Recetario: cabecera que se contrae */
+.recAcc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.recB{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border-radius:16px;text-align:left;color:var(--txt);background:color-mix(in srgb,var(--acc) 14%,var(--card2));border:1.5px solid var(--acc)}.recB .ic{flex:none;width:24px;height:24px;color:var(--accL)}.recB b,.recB small{display:block;line-height:1.25}.recB b{font-size:15px}.recB small{font-size:12px;color:var(--mut);margin-top:2px}.recB.on{background:var(--acc);color:#fff}.recB.on .ic,.recB.on small{color:#fff}
+.recB.aro::after{content:'';position:absolute;inset:-2px;border-radius:18px;border:2px solid var(--accL);opacity:0;pointer-events:none;animation:aroRec 1.1s cubic-bezier(.23,1,.32,1) .5s 2}@keyframes aroRec{0%{opacity:.9;transform:none}100%{opacity:0;transform:scale(1.07,1.22)}}@media(prefers-reduced-motion:reduce){.recB.aro::after{animation:none}}
 .rcrear{overflow:hidden;max-height:70px;transition:max-height .3s ease,opacity .25s,margin .3s}.sheet.scrolled .rcrear{max-height:0;opacity:0;margin-top:0!important}
 .ingr{display:flex;align-items:center;gap:10px;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}.ingr:last-of-type{border-bottom:0}.ingr .ico{flex:none;width:30px;display:grid;place-items:center}
 .cocina{display:flex;flex-direction:column;min-height:72vh}.cocTx{flex:1;display:flex;flex-direction:column;justify-content:center;padding:22px 0}.cocTx p{font-size:27px;line-height:1.35;font-weight:700;margin:0 0 20px;text-wrap:balance}.cocTx .pill{align-self:flex-start}
@@ -2735,6 +2737,9 @@ function objetivoComida(cm){if(!db.perfil)return null;const m=metas(),pc=(repart
   const o={kcal:m.kcal*pc-ya.kcal,p:m.p*pc-ya.p,c:m.c*pc-ya.c,g:m.g*pc-ya.g};if(o.kcal<80)return {kcal:m.kcal*pc,p:m.p*pc,c:m.c*pc,g:m.g*pc,lleno:true};
   for(const k of ['p','c','g'])o[k]=Math.max(0,o[k]);return o}
 function fitReceta(t,o){if(!o)return null;const e=(a,b)=>Math.min(1,Math.abs(a-b)/Math.max(b,1));return Math.max(0,Math.round(100-100*(.45*e(t.kcal,o.kcal)+.3*e(t.p,Math.max(o.p,5))+.15*e(t.c,Math.max(o.c,5))+.1*e(t.g,Math.max(o.g,3)))))}
+/* el aro sale al entrar a Recetas, hasta que toques uno de los dos botones por primera vez */
+function pulsoRec(){if(localStorage.getItem('recUso'))return '';A.recT=A.recT||Date.now();return Date.now()-A.recT<2600?'aro':''}
+function usoRec(){localStorage.setItem('recUso','1')}
 function vistaRecetario(){const o=objetivoComida(A.comida),ws=norm(A.rq).split(/\s+/).filter(Boolean),f=A.rf;
   const EXC=excluidos();let rs=[...db.recetas.map(r=>({...r,mia:true})),...recetasCatalogo().filter(r=>recetaPermitida(r,EXC))].filter(r=>r.mia||cumpleAntojo(r));
   if(f==='fav')rs=rs.filter(r=>(db.favRec||[]).includes(String(r.id)));else if(f==='mias')rs=rs.filter(r=>r.mia);else if(f&&f!=='todas')rs=rs.filter(r=>r.mia||r.tipos.includes(TIPO_DE[f]));
@@ -2745,7 +2750,7 @@ function vistaRecetario(){const o=objetivoComida(A.comida),ws=norm(A.rq).split(/
   const ord=A.rorden;it.sort((a,b)=>ord==='prot'?b.pp.p-a.pp.p:ord==='kcal'?a.pp.kcal-b.pp.kcal:ord==='rapidas'?(a.r.min||99)-(b.r.min||99):(b.fit??0)-(lenta(b.r)?25:0)-(a.fit??0)+(lenta(a.r)?25:0));
   window.REC_RES=it.map(x=>x.r);
   const nf=MF.length+(ord&&ord!=='fit'?1:0)+(['fav','mias','todas'].includes(f)?1:0),chip=(on,t,fn)=>`<button class="${on?'on':''}" onclick="${fn};pintarAli()">${t}</button>`;
-  return `${barraLlevas()}<div class="row" style="gap:8px"><h2 class="grow" style="margin:0;align-self:center">Recetas</h2><button class="pill" style="flex:none;padding:9px 14px" onclick="preguntarAntojo()">✨ Para mí</button><button class="pill" style="flex:none;padding:9px 14px" onclick="A.rec={id:Date.now(),n:'',foto:'',porciones:1,ings:[]};A.recNueva=true;pintarAli()">＋ Crear</button></div>
+  return `${barraLlevas()}<h2 style="margin:0 0 10px">Recetas</h2><div class="recAcc"><button class="recB on ${pulsoRec()}" onclick="usoRec();preguntarAntojo()"><svg class="ic"><use href="#i-sonrisa"/></svg><span><b>Para mí</b><small>Según tu antojo</small></span></button><button class="recB" onclick="usoRec();A.rec={id:Date.now(),n:'',foto:'',porciones:1,ings:[]};A.recNueva=true;pintarAli()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span><b>Crear</b><small>Tu propia receta</small></span></button></div>
    <div class="rsticky"><div class="row" style="gap:8px"><input class="grow" style="border-radius:99px;padding-left:18px" placeholder="Buscar receta o ingrediente" value="${esc(A.rq)}" oninput="A.rq=this.value;pintarAli();const q=document.getElementById('rq');if(q){q.focus();q.setSelectionRange(99,99)}" id="rq"><button class="pill" id="btnFil" aria-expanded="${!!A.fil}" style="flex:none;padding:0 16px;height:46px;${nf?'color:var(--accL)':''}" onclick="A.fil=!A.fil;pintarAli()">Filtros${nf?' · '+nf:''}</button></div>
    <div class="chips" style="margin-top:8px;flex-wrap:nowrap;overflow-x:auto">${COMIDAS.map(x=>`<button class="${f===x[0]?'on':''}" style="white-space:nowrap" onclick="A.rf='${x[0]}';pintarAli()">${x[0]}</button>`).join('')}</div></div>
    ${!ws.length&&!A.fil?`<button class="casaBtn" onclick="A.casa='lista';pintarAli()"><svg class="ic" style="width:22px;height:22px"><use href="#i-olla"/></svg><div class="grow"><b>Cocinar con lo que tengo</b><div class="mut" style="font-size:12.5px">${(db.despensa||[]).length?(n=>n?`Puedes hacer ${n} receta${n===1?'':'s'} con lo que marcaste`:'Marca más ingredientes de tu casa')(recetasCasa().filter(x=>!x.falta.length).length):'Marca lo que hay en tu casa y te digo qué sale'}</div></div><span class="mut">›</span></button>`:''}
@@ -3150,7 +3155,7 @@ function tarjetaConsejo(){const o=db.onb;if(!o)return '';const C=[],J=o.dejo||[]
   if(o.cocina==='lote')C.push(['🍲','Cocina una vez','Genera tu plan semanal y arma la lista del súper: las recetas ya vienen agrupadas por varios días.',"go('plan',{volverPlan:'nutricion'})"]);
   if((o.obst||[]).includes('antojos'))C.push(['🍩','Para los antojos','Llega a tu proteína y come fibra (verduras, frutas, legumbres): ayudan a sentirte satisfecho. Deja un pequeño margen de calorías para un gusto planeado.']);
   if((o.obst||[]).includes('nosabe'))C.push(['📅','¿No sabes qué comer?','Genera tu plan semanal: te arma 4 comidas al día con tus calorías y tus gustos.',"go('plan',{volverPlan:'nutricion'})"]);
-  if((o.obst||[]).includes('tiempo'))C.push(['⏰','Poco tiempo','En recetas, toca "✨ Para mí" y elige "⏱️ Algo rápido": hay opciones de menos de 15 minutos.']);
+  if((o.obst||[]).includes('tiempo'))C.push(['⏰','Poco tiempo','En recetas, toca "Para mí" y elige "⏱️ Algo rápido": hay opciones de menos de 15 minutos.']);
   if((o.obst||[]).includes('ansiedad'))C.push(['🫶','Comer por ansiedad','Antes de comer, pregúntate si es hambre física. Tomar agua, caminar 5 minutos o registrar cómo te sientes ayuda. Si es frecuente, hablarlo con un profesional vale mucho la pena.']);
   if((o.obst||[]).includes('social'))C.push(['🎉','Reuniones sociales','No necesitas saltarte nada: prioriza la proteína, modera el alcohol y compensa un poco en las otras comidas del día.']);
   if((o.obst||[]).includes('constancia'))C.push(['🔥','Constancia','Registrar aunque sea una comida al día mantiene tu racha. Activa los recordatorios en Ajustes.']);
@@ -3327,7 +3332,7 @@ async function abrirPerfil(u){const a=fbAuth()||fbAnon();if(!a||!u)return;if(u==
   catch(e){PP[u]={err:msgErr(e)||'No se pudo cargar'}}
   if(S.view==='perfilPub'&&S.perfilU===u)render()}
 // ===== Administración: suspender cuentas y quitarlas de Social y del ranking =====
-var ADMINS=['MUrxJhUPigUZUJjlUr2h8vkLh0n1'];
+var ADMINS=['MUrxJhUPigUZUJjlUr2h8vkLh0n1','YsnURjOddpgNGpcUMApWgcsipXu1'];
 function esAdmin(){const a=fbAuth();return !!a&&ADMINS.includes(a.uid)}
 var BAN={s:new Set(),t:0};
 async function cargarBaneados(forzar){if(!fbAuth()&&!fbAnon())return;if(!forzar&&Date.now()-BAN.t<5*6e4)return;BAN.t=Date.now();
