@@ -15,7 +15,8 @@ def clases(im):
     seg[c&(h>38)&(h<70)]=2;seg[c&((h<18)|(h>345))]=3;seg[c&(h>235)&(h<290)]=4
     # solo cuenta lo que tiene cuerpo: una orilla de 1 a 3 pixeles nunca es una parte
     r=max(1,round(im.width/700));ok=np.zeros_like(seg)
-    for k in range(1,6):ok[nd.binary_erosion(seg==k,iterations=r)]=k
+    for k in range(1,6):
+        m=seg==k;ok[nd.binary_propagation(nd.binary_erosion(m,iterations=r),mask=m)]=k   # crece de nuevo hasta su orilla real
     ok[(ok==0)&(seg==1)]=1
     i=nd.distance_transform_edt(ok==0,return_distances=False,return_indices=True)
     return ok[tuple(i)]-1
@@ -40,7 +41,7 @@ def trazos(s):
         P[K[k]]=d
     return {'w':128,'p':P}
 if __name__=='__main__':
-    im=Image.open(sys.argv[1]);s=limpia(clases(im),im.width*im.height//25000);H,W=s.shape;o={}
+    im=Image.open(sys.argv[1]).convert('RGB').resize((2048,2048),Image.LANCZOS);s=limpia(clases(im),120);H,W=s.shape;o={}
     for q,n in enumerate(sys.argv[3:7]):
         y,x=divmod(q,2);o[n]=trazos(s[y*H//2:(y+1)*H//2,x*W//2:(x+1)*W//2])
     json.dump(o,open(sys.argv[2],'w'))
