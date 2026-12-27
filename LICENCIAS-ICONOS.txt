@@ -5,3 +5,6 @@ Las fotos de www/recetas-img son de Pexels (https://www.pexels.com/license/): us
 El nombre de cada archivo es el número de la foto: https://www.pexels.com/photo/NÚMERO/
 
 Los sonidos de www/sonidos.js están hechos con grabaciones de Kenney (https://www.kenney.nl), dominio público CC0 1.0.
+
+Los productos de www/productos-mx.js salen de Open Food Facts (https://openfoodfacts.org), con licencia Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+Ese archivo se comparte con la misma licencia. Lo genera herramientas/productos.py.
