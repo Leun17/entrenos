@@ -374,7 +374,7 @@ html[data-tema=claro] .tabs button.on:not(.centro){color:var(--acc)}
 <script src="cuerpo.js"></script>
 <script src="ejercicios-svg.js"></script>
 <script src="alimentos.js"></script><script src="medidas.js"></script><script src="micros.js"></script><script src="platillos.js"></script><script src="mexicanos.js"></script><script src="productos-mx.js"></script><script src="escaner.js"></script>
-<script src="recetario.js"></script><script src="recetario-nhlbi.js"></script><script src="recetas-fotos.js"></script><script src="sonidos.js"></script><script src="comida-iconos.js"></script><script src="iconos-linea.js"></script>
+<script src="recetario.js"></script><script src="recetario-extra.js"></script><script src="recetario-nhlbi.js"></script><script src="recetas-fotos.js"></script><script src="sonidos.js"></script><script src="comida-iconos.js"></script><script src="iconos-linea.js"></script>
 <script src="conocimiento.js"></script>
 <script>
 const KEY='entrenos-v2';
@@ -2854,10 +2854,12 @@ function masOpcionesAli(){A.opc=!A.opc;const box=$('#aliOpc');if(box){box.remove
 function repetirGrupo(i){const g=(window.ALI_GRUPOS||[])[i];if(!g)return;g.its.forEach(c=>db.comidas.push({...c,fecha:hoy(),comida:A.comida}));save();vib(30);SFX.comida();trasAgregar(g.its.length+' alimento'+(g.its.length>1?'s':''),g.its.length)}
 // --- Recetario ---
 let _RCAT=null;
+/* las recetas sin fuente las escribió Repzo: lo dice en cada una */
+const REPZO_REC={nombre:'Receta de Repzo',licencia:'calorías calculadas con sus ingredientes'};
 function recetasCatalogo(){if(_RCAT)return _RCAT;const m=new Map(ALI.map(a=>[a.n,a]));
   _RCAT=(typeof RECETARIO!=='undefined'?RECETARIO:[]).map((r,i)=>({id:'c'+i,cat:true,n:r[0],tipos:r[1],min:r[2],emoji:r[3],porciones:r[4],pasos:r[6],foto:'',
     ings:r[5].map(([n,gr])=>{const a=m.get(n);if(!a)return null;const f=gr/100;return {n:a.n,gr,kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f,az:(a.az||0)*f}}).filter(Boolean),
-    faltan:r[5].filter(([n])=>!m.has(n)).map(([n])=>n),fuente:(r[7]&&typeof r[7]==='object')?r[7]:null}));return _RCAT}
+    faltan:r[5].filter(([n])=>!m.has(n)).map(([n])=>n),fuente:(r[7]&&typeof r[7]==='object')?r[7]:REPZO_REC}));return _RCAT}
 const TIPO_DE={Desayuno:'D',Comida:'C',Cena:'N',Snacks:'S'};
 function objetivoComida(cm){if(!db.perfil)return null;const m=metas(),pc=(reparto()[cm]||25)/100,ya=db.comidas.filter(c=>c.fecha===hoy()&&c.comida===cm).reduce((t,c)=>({kcal:t.kcal+c.kcal,p:t.p+c.p,c:t.c+c.c,g:t.g+c.g}),{kcal:0,p:0,c:0,g:0});
   const o={kcal:m.kcal*pc-ya.kcal,p:m.p*pc-ya.p,c:m.c*pc-ya.c,g:m.g*pc-ya.g};if(o.kcal<80)return {kcal:m.kcal*pc,p:m.p*pc,c:m.c*pc,g:m.g*pc,lleno:true};
