@@ -273,6 +273,7 @@ html.escan,html.escan body{background:transparent!important}html.escan body{visi
 .recI{border-bottom:1px solid var(--line);padding:6px 0}.recIt{background:none;color:var(--txt);text-align:left;min-height:48px;min-width:0;padding:0}.recIt b,.recIt small{display:block}.recIt b{font-size:15px;line-height:1.25;font-weight:600}.recIt small{font-size:13px;color:var(--mut);margin-top:2px}.recK{flex:none;font-weight:700;font-variant-numeric:tabular-nums}.recK small{font-weight:400;color:var(--mut);font-size:12.5px}
 .recG{gap:8px;padding:6px 0 10px}.recG button{width:52px;height:48px;border-radius:14px;background:var(--card2);color:var(--txt);font-size:22px;font-weight:700;flex:none}.recG label{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;height:48px;border-radius:14px;background:var(--card2);color:var(--mut)}.recG input{width:74px;background:none;border:0;padding:0;text-align:right;font-size:20px;font-weight:700}
 .recTx{margin-top:10px}.recTx textarea,#recPasos{display:block;width:100%;line-height:1.5;font:inherit;font-size:16px;background:var(--card2);color:var(--txt);border:1px solid transparent;border-radius:14px;padding:13px 14px;outline:none;resize:none}.recTx textarea:focus,#recPasos:focus{border-color:var(--acc)}.recTx textarea::placeholder,#recPasos::placeholder{color:var(--mut)}.recMin{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 0}.recMin button{padding:0;white-space:nowrap}.recCC{display:flex;gap:6px;padding:2px 0 8px 50px}.recCC button{min-height:42px;padding:0 14px;border-radius:12px;background:var(--card2);color:var(--mut);font-size:13px;font-weight:600}.recCC button.on{background:color-mix(in srgb,var(--acc) 28%,var(--card2));color:var(--txt)}.recTx .btn{margin-top:8px;padding:13px;box-shadow:none;background:color-mix(in srgb,var(--acc) 20%,var(--card2));color:var(--txt)}.recR{min-height:44px}.recPie{z-index:3;margin-top:18px}.recPie .btn{box-shadow:none}.recB2{gap:10px;background:var(--card2);border-radius:16px;padding:10px 6px 10px 14px;margin-bottom:12px}.recB2 b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.serG.sinPeso{grid-template-columns:1fr}
 .lrev{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.lrev b{font-size:16px;line-height:1.25}.lpm{display:flex;align-items:center;background:var(--card2);border-radius:14px;flex:none}.lpm button{background:none;color:var(--txt);width:44px;height:44px;font-size:20px;font-weight:700}.lpm b{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
 .fagua{padding:12px 14px}.fagua .abre{display:flex;gap:12px;align-items:center;background:none;padding:4px 0;text-align:left;min-width:0;min-height:44px}.fagua .abre>.ic{width:24px;height:24px;flex:none}.fagua .abre>.grow{display:block;min-width:0}.fagua b{font-size:17px;font-variant-numeric:tabular-nums}.fagua b i{font-style:normal;font-weight:600;font-size:14px;color:var(--mut)}.fagua .bar{display:block;height:5px;margin:6px 0 0}.fagua .bar span{display:block;height:100%;border-radius:inherit;background:var(--water);transition:width .4s cubic-bezier(.23,1,.32,1)}
 .fagua .crb{flex:none;width:auto;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--txt)}.fagua .crb .ic{width:18px;height:18px;color:var(--mut)}.fagua .crb.on{background:color-mix(in srgb,var(--acc2) 18%,var(--card2))}.fagua .crb.on .ic{color:var(--okT)}
@@ -368,10 +369,10 @@ html[data-tema=claro] .tabs button.on:not(.centro){color:var(--acc)}
   <button data-t="perfil" onclick="go('perfil')"><i id="tabAvatar"><svg class="ic"><use href="#i-perfil"/></svg></i>Perfil</button>
 </nav>
 <script src="version.js"></script>
-<script src="ejercicios.js"></script><script src="tecnica.js"></script>
+<script src="ejercicios.js"></script><script src="ejercicios-extra.js"></script><script src="tecnica.js"></script><script src="tecnica-extra.js"></script>
 <script src="cuerpo.js"></script>
 <script src="ejercicios-svg.js"></script>
-<script src="alimentos.js"></script><script src="micros.js"></script><script src="platillos.js"></script><script src="mexicanos.js"></script><script src="productos-mx.js"></script><script src="escaner.js"></script>
+<script src="alimentos.js"></script><script src="medidas.js"></script><script src="micros.js"></script><script src="platillos.js"></script><script src="mexicanos.js"></script><script src="productos-mx.js"></script><script src="escaner.js"></script>
 <script src="recetario.js"></script><script src="recetas-fotos.js"></script><script src="sonidos.js"></script><script src="comida-iconos.js"></script><script src="iconos-linea.js"></script>
 <script src="conocimiento.js"></script>
 <script>
@@ -526,7 +527,7 @@ function vEjercicio(){
   const unid=(t,l,f)=>f?`<button class="serU toca" aria-label="${l}" onclick="${f}">${t} ⇄</button>`:`<span class="serU">${t}</span>`;
   const paso1=(k,l,un,a,b,d,modo)=>`<div class="serP"><button aria-label="${a}" onclick="paso('${k}',${-d})">−</button><div><input class="val" aria-label="${l}" type="number" inputmode="${modo}" value="${S[k]}" ${String(S[k]).length>4?'style="font-size:19px"':''} onchange="S.${k}=+this.value;render()">${un}</div><button aria-label="${b}" onclick="paso('${k}',${d})">+</button></div>`;
   const activa=n=>`<div class="serA"><div class="row" style="gap:12px"><div class="serN on">${n}</div><div class="grow"><b>Serie ${n}</b>${guia?`<div class="mut" style="font-size:13px">${esc(guia)}</div>`:''}</div></div>
-    <div class="serG">${paso1('peso','Peso',unid(UN(),'Cambiar entre kg y lb','cambiarUnidadSerie()'),'Menos peso','Más peso',LB()?5:2.5,'decimal')}${paso1('reps',tm?'Segundos':'Repeticiones',unid(tm?'seg':'reps',tm?'Medir en repeticiones':'Medir en segundos',puedeTiempo(e)?'cambiarMedida()':''),tm?'Menos segundos':'Menos repeticiones',tm?'Más segundos':'Más repeticiones',tm?5:1,'numeric')}</div>
+    <div class="serG${esEst(e)?' sinPeso':''}">${esEst(e)?'':paso1('peso','Peso',unid(UN(),'Cambiar entre kg y lb','cambiarUnidadSerie()'),'Menos peso','Más peso',LB()?5:2.5,'decimal')}${paso1('reps',tm?'Segundos':'Repeticiones',unid(tm?'seg':'reps',tm?'Medir en repeticiones':'Medir en segundos',puedeTiempo(e)?'cambiarMedida()':''),tm?'Menos segundos':'Menos repeticiones',tm?'Más segundos':'Más repeticiones',tm?5:1,'numeric')}</div>
     ${MIC?`<button class="pill" style="width:100%;margin-top:10px" onclick="dictarSerie()">🎙️ Dictar peso y repeticiones</button>`:''}
     ${tm?`<button id="cronoB" class="btn ghost" style="margin-top:10px;font-variant-numeric:tabular-nums" onclick="crono()">${cronoTxt()}</button>`:''}
     <button class="btn" id="serOK" style="margin-top:10px" onclick="addSerie()">Hecha</button></div>`;
@@ -552,10 +553,10 @@ function menuEj(){const e=rut(S.rut).ejercicios[S.ej],f=(ic,t,d,fn)=>`<button cl
   modal(`<h2 style="overflow-wrap:anywhere">${esc(e)}</h2><div class="mut" style="margin:4px 0 8px">${esc(subEj(e))}</div>${tecDe(e)?f('ent','Cómo se hace','Pasos y errores comunes','verTecnica()'):''}${esTiempo(e)?'':f('discos','Discos','Qué poner de cada lado','verDiscos()')+f('rm','1RM','Tu máximo estimado','ver1RM()')+f('flama','Calentar','Series para preparar el músculo','verCalentamiento()')}${f('nota',(db.notas||{})[e]?'Editar nota':'Nota','Ajustes del banco, agarre, lo que quieras','editarNota()')}${f('cambiar','Cambiar ejercicio','Otros que trabajan lo mismo','verAlternativos()')}`)}
 
 
-const GRUPOS={Pecho:'#ff6b8b',Espalda:'#4fa3ff',Hombro:'#ffb547',Brazos:'#b77bff',Pierna:'#2fd39b',Core:'#ff8a3d',Cardio:'#5fd3ff'};
+const GRUPOS={Pecho:'#ff6b8b',Espalda:'#4fa3ff',Hombro:'#ffb547',Brazos:'#b77bff',Pierna:'#2fd39b',Core:'#ff8a3d',Cardio:'#5fd3ff',Movilidad:'#9aa3b5'};
 const _G={Pectoral:'Pecho','Serrato anterior':'Pecho','Dorsal ancho':'Espalda','Espalda media':'Espalda',Trapecio:'Espalda','Erectores espinales':'Espalda','Rotadores externos':'Hombro','Rotadores internos':'Hombro',Deltoide:'Hombro','Deltoide lateral':'Hombro','Deltoide posterior':'Hombro','Bíceps braquial':'Brazos','Tríceps':'Brazos',Braquiorradial:'Brazos','Antebrazo y agarre':'Brazos','Flexores de muñeca':'Brazos','Extensores de muñeca':'Brazos','Cuádriceps':'Pierna',Isquiotibiales:'Pierna','Glúteo mayor':'Pierna','Glúteo medio y menor':'Pierna',Aductores:'Pierna',Gastrocnemio:'Pierna','Sóleo':'Pierna','Tibial anterior':'Pierna','Recto abdominal':'Core',Oblicuos:'Core','Flexores y extensores cervicales':'Core'};
 const _GK=[[/press banca|pecho|apertura|fondo|cruce|pec/,'Pecho'],[/remo|jal[oó]n|dominad|espalda|pull|peso muerto|encogim/,'Espalda'],[/militar|hombro|lateral|deltoid|press arnold|elevaci/,'Hombro'],[/curl|b[ií]ceps|tr[ií]ceps|extensi[oó]n de tr|martillo|antebrazo/,'Brazos'],[/sentadilla|prensa|pierna|zancada|femoral|cu[aá]driceps|gl[uú]te|hip thrust|pantorrilla|gemelo|rumano/,'Pierna'],[/abdom|plancha|crunch|obl[ií]cu|core/,'Core']];
-function grupoDe(ej){const c=CAT.find(x=>x.n===ej);if(c&&_G[c.g])return _G[c.g];const k=norm(ej);for(const [re,g] of _GK)if(re.test(k))return g;return 'Pecho'}
+function grupoDe(ej){const c=catDe(ej);if(c&&c.fl.includes('e'))return 'Movilidad';if(c&&_G[c.g])return _G[c.g];const k=norm(ej);for(const [re,g] of _GK)if(re.test(k))return g;return 'Pecho'}
 function curva(pts){if(pts.length<2)return '';let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
   d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}return d}
 function grafica(e){
@@ -725,20 +726,23 @@ function guardarCant(){const e=window._ec;if(!e||!(e.v>0)){aviso('Escribe una ca
 function addEj(nombre){const v=(nombre||$('#nuevoEj').value).trim();if(!v)return;const a=rut(S.rut).ejercicios;
   if(a.includes(v)){vib(80);return}a.push(v);save();vib(20);render();setTimeout(()=>$('#nuevoEj')?.focus(),0)}
 const norm=t=>String(t??'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const CAT=(typeof CATALOGO!=='undefined'?CATALOGO:[]).map(c=>({n:c[0],g:c[1],e:c[2],s:c[3],pat:c[4]||'',k:norm(c.slice(0,4).join(' '))}));
+const CAT=(typeof CATALOGO!=='undefined'?CATALOGO:[]).map((c,i)=>({n:c[0],g:c[1],e:c[2],s:c[3],pat:c[4]||'',fl:c[5]||'',q:c[6]==null?null:c[6],x:typeof N_CAT_BASE!=='undefined'&&i>=N_CAT_BASE,k:norm(c.slice(0,4).join(' '))}));
+const CATM=new Map(CAT.map(c=>[c.n,c])),catDe=e=>CATM.get(e);
+/* estiramientos y movilidad: no cuentan como carga del músculo ni salen como reemplazo de un ejercicio de fuerza */
+const esEst=e=>{const c=catDe(e);return !!c&&c.fl.includes('e')};
 // ---- Buscador de ejercicios (local, sobre el catálogo ejercicios.js) ----
 // Plurales, prefijos, errores de dedo, nombres en inglés y nombres comunes de músculos.
 const EJ_STOP=new Set(['de','con','en','el','la','los','las','a','al','y','del','para','un','una','en']);
 function ejStem(w){if(w.length>5&&/es$/.test(w)&&/[nrldz]$/.test(w.slice(0,-2)))return w.slice(0,-2);if(w.length>3&&w.endsWith('s'))return w.slice(0,-1);return w}
 function ejToks(t){return norm(t).replace(/\b(pull|chin|push|sit)[\s-]*ups?\b/g,'$1up').replace(/\bhip[\s-]*thrusts?\b/g,'hip thrust').replace(/[^a-z0-9ñ]+/g,' ').split(' ').filter(w=>w&&!EJ_STOP.has(w)).map(ejStem)}
-function EJ_SIN(){return {pecho:['pectoral'],pectoral:['pectoral'],espalda:['dorsal','espalda','trapecio','erectore'],dorsal:['dorsal'],hombro:['deltoide'],deltoide:['deltoide'],pierna:['cuadricep','isquiotibiale','gluteo','gastrocnemio','soleo','aductore'],
+function EJ_SIN(){return {kettlebell:['pesa','rusa'],banda:['liga'],elastico:['liga'],ligas:['liga'],estirar:['estiramiento'],estiramientos:['estiramiento'],calentar:['calentamiento','movilidad'],crossfit:['burpee','thruster','wall','box','cargada','arranque','trineo','cuerda'],funcional:['burpee','thruster','wall','box','trineo','cuerda'],calistenia:['peso','corporal'],foam:['rodillo'],roller:['rodillo'],pecho:['pectoral'],pectoral:['pectoral'],espalda:['dorsal','espalda','trapecio','erectore'],dorsal:['dorsal'],hombro:['deltoide'],deltoide:['deltoide'],pierna:['cuadricep','isquiotibiale','gluteo','gastrocnemio','soleo','aductore'],
   gluteo:['gluteo'],nalga:['gluteo'],abs:['abdominal','oblicuo'],abdomen:['abdominal','oblicuo'],abdominal:['abdominal'],core:['abdominal','oblicuo'],pantorrilla:['gastrocnemio','soleo','pantorrilla'],gemelo:['gastrocnemio','pantorrilla'],
   femoral:['isquiotibiale','femoral'],isquio:['isquiotibiale'],cuad:['cuadricep'],antebrazo:['antebrazo','flexore','extensore','braquiorradial'],brazo:['bicep','tricep','braquiorradial'],cuello:['cervicale'],
   bench:['banca'],squat:['sentadilla'],deadlift:['muerto'],pullup:['dominada'],pushup:['lagartija','flexion'],situp:['abdominal','crunch'],pull:['dominada','jalon','pull'],chinup:['dominada'],row:['remo'],fly:['apertura','cruce'],aperture:['apertura'],dip:['fondo'],lunge:['zancada'],curl:['curl'],
   pulldown:['jalon'],jalon:['jalon'],lat:['dorsal','jalon'],calf:['gemelo','pantorrilla','gastrocnemio'],shoulder:['deltoide','hombro'],chest:['pectoral'],back:['dorsal','espalda'],leg:['pierna','cuadricep','femoral'],press:['press'],
   militar:['militar'],mancuerna:['mancuerna'],maquina:['maquina'],polea:['polea'],barra:['barra'],smith:['smith'],trapecio:['trapecio'],encogimiento:['encogimiento'],shrug:['encogimiento']}}
 function ejLev(a,b,mx){if(Math.abs(a.length-b.length)>mx)return mx+1;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];let m=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));m=Math.min(m,c[j])}if(m>mx)return mx+1;p=c}return p[b.length]}
-let _EJIDX=null;function ejIndice(){if(_EJIDX&&_EJIDX.n===CAT.length)return _EJIDX.l;const l=CAT.map(c=>({c,nom:ejToks(c.n),grp:ejToks(c.g),otr:ejToks([c.e,c.s,c.pat].join(' '))}));_EJIDX={n:CAT.length,l};return l}
+let _EJIDX=null;function ejIndice(){if(_EJIDX&&_EJIDX.n===CAT.length)return _EJIDX.l;const l=CAT.map(c=>({c,nom:ejToks(c.n),grp:ejToks(c.g),otr:ejToks([c.e,c.s,c.pat,c.fl.includes('e')?'estiramiento movilidad calentamiento':''].join(' '))}));_EJIDX={n:CAT.length,l};return l}
 function ejCalza(q,toks){let mej=9;for(const t of toks){if(t===q)return 0;if(t.startsWith(q)&&q.length>=2)mej=Math.min(mej,1);else if(q.length>=4){const mx=q.length>=7?2:1;if(ejLev(q,t,mx)<=mx||(t.length>q.length&&ejLev(q,t.slice(0,q.length),1)<=1))mej=Math.min(mej,3)}}return mej}
 function buscarEjercicios(q){const qs=ejToks(q);if(!qs.length)return [];const SIN=EJ_SIN(),qn=norm(q).trim(),out=[];
   for(const it of ejIndice()){let sc=0,ok=true;
@@ -780,6 +784,7 @@ function empezarCorto(min){const r=rut(S.rut),P=planCorto(r,min);cerrar();empeza
 function metaSeries(e){const c=cortoDe(rut(S.rut));if(c)return c.s[e]||0;if(!enLigera())return 0;const n=antesLigera(e).length;return n?Math.max(2,Math.ceil(n/2)):2}
 // ---- Mi equipo: qué necesita cada ejercicio, por nombre y por la columna de equipo del catálogo. Cada grupo es «uno de estos» ----
 const _eq={};function pideEquipo(e){if(_eq[e])return _eq[e];const k=norm(e),c=CAT.find(x=>x.n===e),q=c?c.e:'',R=[],ya=/lagartija|escalador|superman|crunch abdominal|acostado$|peso corporal|salto|^plancha|^puente de gluteo$|puntas de pie/.test(k)||q==='Peso corporal'&&!/dominada|paralela/.test(k)||/^zancada|^split squat$|talones (unilateral )?de pie/.test(k);
+  if(c&&c.q!=null)return _eq[e]=c.q?c.q.split(',').map(g=>g.split('|')):[];
   if(ya&&!/colgado|polea|maquina|mancuerna|barra/.test(k))return _eq[e]=[];
   if(/dominada/.test(k)&&!/maquina/.test(k)||/colgado|colgarse/.test(k))R.push(['domi']);else if(/paralelas/.test(k))R.push(['para']);else if(/fondos en banco/.test(k))R.push(['banco']);else if(/rueda/.test(k))R.push(['rueda']);else if(/swing|pesa rusa/.test(k))R.push(['pesa','manc']);else if(/invertido/.test(k))R.push(['barra','domi']);
   else if(q==='Máquina'||q==='Banco / máquina'||/maquina|smith|prensa|arnes|hack|pec ?deck|contractora|glute drive|banco 45|talones sentado|flexion lateral cervical/.test(k))R.push(['maq']);
@@ -838,7 +843,7 @@ function tomarEj(ev,i){if(_arr||ev.button>0)return;const r=rut(S.rut),F=filasEj(
   try{asa.setPointerCapture(a.id)}catch(_){}asa.addEventListener('pointermove',mueve);['pointerup','pointercancel','lostpointercapture'].forEach(t=>asa.addEventListener(t,fin));a.raf=requestAnimationFrame(orilla)}
 // ---- Ejercicios por tiempo: la serie guarda seg y reps queda en 0 ----
 const RX_TIEMPO=/plancha|isometr|sujecion|paseo del granjero|farmer|wall ?sit|sentadilla (en|contra la|en la) pared|hollow|l-?sit\b|aguant|dead ?hang|colgarse/,RX_NO_TIEMPO=/dinamic|press|remo|peso muerto|lagartija|flexion/;
-const esTiempo=e=>{const v=(db.tiempoEj||{})[e],k=norm(e);return v!=null?v:RX_TIEMPO.test(k)&&!RX_NO_TIEMPO.test(k)};
+const esTiempo=e=>{const v=(db.tiempoEj||{})[e],k=norm(e);return v!=null?v:((catDe(e)||{fl:''}).fl.includes('t')||RX_TIEMPO.test(k)&&!RX_NO_TIEMPO.test(k))};
 const puedeTiempo=e=>esTiempo(e)||(db.tiempoEj||{})[e]!=null||!CAT.some(c=>c.n===e)||grupoDe(e)==='Core';
 const durTxt=x=>x<60?Math.round(x)+' s':fmtSeg(x)+' min';
 const serTxt=x=>x.seg?(x.peso?pU(x.peso)+' × ':'')+durTxt(x.seg):`${pU(x.peso)} × ${x.reps}`;
@@ -1165,13 +1170,13 @@ function pintarAli(){
   else if(!A.sel&&A.tab==='lista'&&!A.buscIng){h=A.rev?vistaRevisar():vistaLista()+barraAli()}
   else if(!A.sel){h=vistaBuscarAli()+(A.buscIng?'':barraAli())
   }else{
-    const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;
+    const a=A.sel,gr=grSel(a),f=gr/100;
     h=`<div class="row"><button class="back grow" style="text-align:left" onclick="A.sel=null;pintarAli()">‹ Volver</button>${A.buscIng?'':`<button class="x" style="font-size:22px" onclick="togFav('favAli',A.sel.n);pintarAli()">${(db.favAli||[]).includes(a.n)?'❤️':'🤍'}</button>`}</div><div class="row" style="gap:14px;align-items:center;justify-content:flex-start;margin-bottom:6px"><div class="recemo" style="width:68px;height:68px;flex:none">${icoAli(a,50)}</div><h2 class="grow" style="margin:0;overflow-wrap:anywhere">${esc(a.n)}${palomitaAli(a,23)}</h2></div>${a.marca?`<div class="mut">${esc(a.marca)}</div>`:''}${verificado(vkDe(a))?'<div class="mut" style="font-size:13px;margin-top:4px">Datos verificados por Repzo</div>':etiquetaOK(a)?'<div class="mut" style="font-size:13px;margin-top:4px">Etiqueta comprobada</div>':''}${esMX(a.n)?`<details class="mut" style="font-size:12px;margin-top:4px"><summary>Valor estimado con una receta casera típica</summary><div style="margin-top:4px">${MX_COMP[a.n].map(([q,g])=>esc(q)+' '+g+' g').join(' · ')}</div></details>`:''}${a.off?`<div class="mut" style="font-size:12px;margin-top:4px">Datos de Open Food Facts (ODbL), capturados por la comunidad de la etiqueta.</div>`:''}${/\((McDonald's|Domino's|Pizza Hut|Little Caesars)\)/.test(a.n)?`<div class="mut" style="font-size:12px;margin-top:4px">🍔 Valores aproximados publicados por la cadena en EUA; en México pueden variar.</div>`:''}
-    <div class="chips"><button class="${A.modo==='por'?'on':''}" onclick="A.modo='por';A.cant=1;pintarAli()">Por ${esc(a.por)}</button><button class="${A.modo==='g'?'on':''}" onclick="A.modo='g';A.cant=100;pintarAli()">En gramos</button></div>
-    <div class="stepper" style="margin-top:12px"><div class="lbl">${A.modo==='por'?esc(a.por)+'s':'Gramos'}</div><input class="val" aria-label="Cantidad" type="number" inputmode="decimal" value="${A.cant}" onchange="A.cant=Math.max(0,+this.value);pintarAli()">
-    <div class="ctr"><button aria-label="Menos cantidad" onclick="A.cant=Math.max(0,Math.round((A.cant-${A.modo==='por'?0.5:10})*10)/10);pintarAli()">−</button><button aria-label="Más cantidad" onclick="A.cant=Math.round((A.cant+${A.modo==='por'?0.5:10})*10)/10;pintarAli()">+</button></div></div>
+    <div class="chips"><button class="${A.modo==='por'?'on':''}" onclick="A.modo='por';A.cant=1;pintarAli()">Por ${esc(a.por)}</button>${chipsMedida(a)}<button class="${A.modo==='g'?'on':''}" onclick="A.modo='g';A.cant=100;pintarAli()">En gramos</button></div>
+    <div class="stepper" style="margin-top:12px"><div class="lbl">${A.modo==='por'?esc(a.por)+'s':A.modo==='g'?'Gramos':MEDK[A.modo][2]}</div><input class="val" aria-label="Cantidad" type="number" inputmode="decimal" value="${A.cant}" onchange="A.cant=Math.max(0,+this.value);pintarAli()">
+    <div class="ctr"><button aria-label="Menos cantidad" onclick="A.cant=Math.max(0,Math.round((A.cant-${pasoSel(a)})*100)/100);pintarAli()">−</button><button aria-label="Más cantidad" onclick="A.cant=Math.round((A.cant+${pasoSel(a)})*100)/100;pintarAli()">+</button></div></div>
     <div class="stats" style="margin-top:12px"><div class="stat"><b>${Math.round(a.kcal*f)}</b><span>kcal</span></div><div class="stat"><b>${Math.round(a.p*f*10)/10}</b><span>proteína g</span></div><div class="stat"><b>${Math.round(a.c*f*10)/10}</b><span>carbos g</span></div></div>
-    <div class="mut" style="text-align:center;margin:-4px 0 12px">${Math.round(gr)} g · grasa ${Math.round(a.g*f*10)/10} g · <span style="color:inherit">🍬 azúcar ${a.az==null?'sin dato':Math.round(a.az*f*10)/10+' g'}</span></div>${(()=>{try{const M=typeof MICROS!=='undefined'&&MICROS[a.n];if(!M)return '';const v=i=>M[i]==null?null:M[i]*f;const fb=v(1),na=v(5);if(fb==null&&na==null)return '';return `<div class="mut" style="text-align:center;margin:-6px 0 12px;font-size:13px">${fb!=null?`🌾 fibra ${Math.round(fb*10)/10} g`:''}${fb!=null&&na!=null?' · ':''}${na!=null?`<span style="color:${na>600?'var(--warnT)':'inherit'}">🧂 sodio ${Math.round(na)} mg</span>`:''}</div>`}catch(e){return ''}})()}
+    ${notaMedida(a)}<div class="mut" style="text-align:center;margin:-4px 0 12px">${grFmt(gr)} g · grasa ${Math.round(a.g*f*10)/10} g · <span style="color:inherit">🍬 azúcar ${a.az==null?'sin dato':Math.round(a.az*f*10)/10+' g'}</span></div>${(()=>{try{const M=typeof MICROS!=='undefined'&&MICROS[a.n];if(!M)return '';const v=i=>M[i]==null?null:M[i]*f;const fb=v(1),na=v(5);if(fb==null&&na==null)return '';return `<div class="mut" style="text-align:center;margin:-6px 0 12px;font-size:13px">${fb!=null?`🌾 fibra ${Math.round(fb*10)/10} g`:''}${fb!=null&&na!=null?' · ':''}${na!=null?`<span style="color:${na>600?'var(--warnT)':'inherit'}">🧂 sodio ${Math.round(na)} mg</span>`:''}</div>`}catch(e){return ''}})()}
     <button class="btn" onclick="guardarAli()">✓ ${A.linI!=null&&!A.buscIng?'Usar este':'Agregar a '+(A.buscIng?'la receta':A.comida)}</button>${a.com?`<div class="mut" style="font-size:12px;text-align:center;margin-top:10px">👥 Agregado por la comunidad · <button style="background:none;color:var(--warnT);font-size:12px;text-decoration:underline" onclick="reportarAlimento('${a.com}')">Reportar datos incorrectos</button></div>`:''}${esAdmin()&&vkDe(a)?`<button class="btn ghost" style="margin-top:12px" onclick="botonVerificar('${vkDe(a)}',${!verificado(vkDe(a))},this)">${verificado(vkDe(a))?'Quitar verificación':'Verificar alimento'}</button>`:''}`;
   }
   const foco=document.activeElement,fl=foco&&foco.dataset&&foco.dataset.lin!=null?[foco.id,foco.selectionStart]:null;const sh=$('#modal .sheet');const vk=A.recSel||A.sel||null,cambia=vk!==(A._vk||null);if(cambia&&vk&&!A._vk&&sh)A._sc=sh.scrollTop;A._vk=vk;/* al abrir un detalle se empieza arriba; al volver, la lista sigue donde estaba */
@@ -1196,7 +1201,7 @@ function leerLin(t){let x=String(t||'').trim().replace(/\s+/g,' ').replace(/^(me
   x=x.replace(/^(\d+|una?|dos|tres|cuatro|cinco|seis) y medi[oa](?=\s)/i,(z,a)=>n(a)+.5).replace(/^(\d+|una?|dos|tres|cuatro|cinco|seis) (tazas?|vasos?|cucharadas?|cucharaditas?|rebanadas?|piezas?|platos?|porci[oó]n(?:es)?|latas?) y medi[oa](?=\s)/i,(z,a,u)=>n(a)+.5+' '+u);
   return leerCant(x)}
 /* cuánto es en porciones de ese alimento. dud = no se pudo saber y se deja 1 porción para que la revises */
-function cantLin(a,L){const c=cantPara(a,L);if(c)return {modo:c.modo,cant:c.cant};const por=norm(a.por);if(!L.n)return {modo:'por',cant:1};
+function cantLin(a,L){const c=cantPara(a,L);if(c)return {modo:c.modo,cant:c.cant,mn:c.med?c.n:undefined,mu:c.med?MEDK[c.med][0]:undefined};const por=norm(a.por);if(!L.n)return {modo:'por',cant:1};
   if(/^(taza|vaso)$/.test(L.u)&&/^(taza|vaso)/.test(por))return {modo:'por',cant:L.n};
   if(L.u==='porcion'||L.u==='pieza'&&!/^(taza|cucharad|media taza|vaso|porcion)/.test(por))return {modo:'por',cant:L.n};
   return L.u?{modo:'por',cant:1,dud:true}:{modo:'por',cant:L.n,dud:L.n!==1}}
@@ -1214,7 +1219,7 @@ const linGr=l=>l.modo==='por'?l.cant*l.a.pg:l.cant,linK=l=>l.a?l.a.kcal*linGr(l)
 const _nc=n=>n===.5?'½':n===.25?'¼':n===.75?'¾':String(Math.round(n*100)/100).replace(/^(\d+)\.5$/,'$1½');
 function porTxt(n,por){if(/^\d/.test(por)||/^medi/.test(por)&&n!==1)return _nc(n)+' × '+por;if(/^medi/.test(por))return por;
   return _nc(n)+' '+(n<=1?por:por.split(' ').map((w,i)=>/^(\d|ml$|g$|de$|\()/.test(w)||i>1?w:/[aeiouñ]$/.test(w)?w+'s':/ón$/.test(w)?w.replace(/ón$/,'ones'):/[pcs]$/.test(w)?w:w+'es').join(' '))}
-const linCant=l=>l.modo==='g'?Math.round(l.cant)+' g':porTxt(l.cant,l.a.por)+(/\b(ml|g)\b/.test(l.a.por)?'':' · '+Math.round(linGr(l))+'\u00a0g');
+const linCant=l=>l.mu&&l.modo==='g'?porTxt(l.mn,l.mu)+' · '+grFmt(l.cant)+'\u00a0g':l.modo==='g'?Math.round(l.cant)+' g':porTxt(l.cant,l.a.por)+(/\b(ml|g)\b/.test(l.a.por)?'':' · '+Math.round(linGr(l))+'\u00a0g');
 function linSub(l,i){if(!l.t.trim()||!l.st)return '';
   if(l.st==='ok')return `<button class="lsub" onclick="linAb(${i})">${esc(l.a.n)}${palomitaAli(l.a)} · ${l.dud?`<span style="color:var(--goldT)">${esc(linCant(l))}, revisa</span>`:esc(linCant(l))}</button>`;
   if(l.sep)return `<button class="lsub pide" onclick="linSepara(${i})">Son ${l.sep.length} alimentos. <u>Separar</u></button>`;
@@ -1241,12 +1246,12 @@ function linSepara(i){linParte(i,A.lin[i].sep,true);SFX.tap()}
 function linSig(i){clearTimeout(linEsc.t);const l=A.lin[i];linLee(l);if(l.sep){linSepara(i);return}linPinta(i);const e=document.getElementById('lin'+(i+1));if(e)e.focus()}
 function linQuita(i){A.lin.splice(i,1);pintarAli()}
 function linAb(i){const l=A.lin[i];l.ab=!l.ab;linPinta(i);const e=document.getElementById('linF'+i);if(e&&l.ab)e.scrollIntoView({block:'nearest',behavior:'smooth'})}
-function linPon(l,a,modo,cant){Object.assign(l,{a,st:'ok',fijo:true,ab:false,sep:null,dud:false});if(modo){l.modo=modo;l.cant=cant}else Object.assign(l,cantLin(a,leerLin(l.t)))}
+function linPon(l,a,modo,cant){Object.assign(l,{a,st:'ok',fijo:true,ab:false,sep:null,dud:false,mu:undefined,mn:undefined});if(modo){l.modo=modo;l.cant=cant}else Object.assign(l,cantLin(a,leerLin(l.t)))}
 function linElige(i,k){const l=A.lin[i];linPon(l,l.L[k]);SFX.tap();linPinta(i);const f=document.getElementById('linF'+i);if(f)f.className='ren ok'}
 function linBuscar(i){A.linI=i;A.q=leerLin(A.lin[i].t).q;A.tab='buscar';A.sub='base';pintarAli()}
 function linCrear(i){A.linI=i;A.manual={n:leerLin(A.lin[i].t).q,kcal:'',p:'',c:'',g:'',az:'',pg:''};pintarAli()}
 function linUsar(a,modo,cant){const l=A.lin[A.linI]||(A.lin[A.linI]={t:a.n});if(a.off&&!db.misAli.some(x=>x.n===a.n)){const {off,mx,k,i,...x}=a;db.misAli.push(x);save()}linPon(l,a,modo,cant);l.tq=l.t.trim();l.q=norm(leerLin(l.t).q).trim();A.linI=null;A.sel=null;A.q='';A.tab='lista';pintarAli()}
-function linRec(i){const [a,c]=_linR[i],m=String(c.cant).match(/^(\d+(?:\.\d+)?) (.+?) \(\d+ g\)$/),g=String(c.cant).match(/^(\d+) g$/),l={t:a.n};l.tq=l.t;l.q=norm(a.n).trim();linPon(l,a,m&&m[2]===a.por?'por':g?'g':'por',m&&m[2]===a.por?+m[1]:g?+g[1]:1);
+function linRec(i){const [a,c]=_linR[i],m=String(c.cant).match(/^(\d+(?:\.\d+)?) (.+?) \(\d+(?:\.\d+)? g\)$/),g=String(c.cant).match(/\((\d+(?:\.\d+)?) g\)$/)||String(c.cant).match(/^(\d+) g$/),l={t:a.n};l.tq=l.t;l.q=norm(a.n).trim();linPon(l,a,m&&m[2]===a.por?'por':g?'g':'por',m&&m[2]===a.por?+m[1]:g?+g[1]:1);
   const v=A.lin.findIndex(x=>!x.t.trim());A.lin.splice(v<0?A.lin.length:v,0,l);SFX.tap();pintarAli();const k=A.lin.indexOf(l),f=document.getElementById('linF'+k);if(f&&!MOV.poco())movEntra(f,0,10,220);linPieAct()}
 function linRevisar(){clearTimeout(linEsc.t);A.lin.forEach(linLee);const i=A.lin.findIndex(l=>l.t.trim()&&l.st!=='ok');if(i>=0){A.lin[i].ab=true;pintarAli();const e=document.getElementById('linF'+i);if(e)e.scrollIntoView({block:'nearest'});aviso(`Dime qué es «${A.lin[i].t.trim()}» o quita ese renglón`);return}
   if(!linOK().length)return;if(document.activeElement)document.activeElement.blur();A.rev=true;SFX.tap();pintarAli();const s=$('#modal .sheet');s.scrollTop=0;if(!MOV.poco())s.querySelectorAll('.lrev').forEach((e,k)=>movEntra(e,18,0,220,Math.min(k,8)*25))}
@@ -1256,9 +1261,9 @@ function vistaRevisar(){const L=A.lin.map((l,i)=>[l,i]).filter(([l])=>l.a&&l.st=
    <button class="serM" onclick="A.rev=false;pintarAli();const e=document.getElementById('lin'+(A.lin.length-1));if(e)e.focus()">＋ Otro alimento</button></div>
   <div class="lpie rev"><div class="row" style="align-items:baseline;margin-bottom:12px"><b class="grow" style="font-size:22px">${K.toLocaleString('es-MX')} kcal</b><span class="mut" style="font-size:13px">P ${Math.round(s('p'))} g · C ${Math.round(s('c'))} g · G ${Math.round(s('g'))} g</span></div><button class="btn" id="linOK" onclick="linGuardar()">${PREG[A.comida][2]}</button></div>`}
 const linMin=l=>l.modo==='g'?10:.5;
-function linMas(i,d){const l=A.lin[i],p=l.modo==='g'?10:.5;if(d<0&&l.cant<=linMin(l)){linQuita(i);return}l.cant=Math.max(linMin(l),Math.min(l.modo==='g'?3000:50,Math.round((l.cant+d*p)*100)/100));l.dud=false;l.toc=true;hap('tick');pintarAli()}
+function linMas(i,d){const l=A.lin[i],p=l.modo==='g'?10:.5;if(d<0&&l.cant<=linMin(l)){linQuita(i);return}l.cant=Math.max(linMin(l),Math.min(l.modo==='g'?3000:50,Math.round((l.cant+d*p)*100)/100));l.mu=l.mn=undefined;l.dud=false;l.toc=true;hap('tick');pintarAli()}
 function linGuardar(){const L=linOK();if(!L.length||linGuardar.t&&Date.now()-linGuardar.t<600)return;linGuardar.t=Date.now();const n0=db.comidas.length,cm=A.comida;
-  L.forEach(l=>{const a=l.a,gr=linGr(l),f=gr/100;db.comidas.push({fecha:hoy(),comida:cm,n:a.n,cant:l.modo==='por'?`${l.cant} ${a.por} (${Math.round(gr)} g)`:`${Math.round(gr)} g`,kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f,az:(a.az||0)*f})});
+  L.forEach(l=>{const a=l.a,gr=linGr(l),f=gr/100;db.comidas.push({fecha:hoy(),comida:cm,n:a.n,cant:l.modo==='por'?`${l.cant} ${a.por} (${Math.round(gr)} g)`:l.mu?`${l.mn} ${l.mn>1?l.mu+'s':l.mu} (${grFmt(gr)} g)`:`${Math.round(gr)} g`,kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f,az:(a.az||0)*f})});
   _linB={};save();vib(30);SFX.comida();cerrar();render();caenComidas(n0,cm);aviso(`✓ ${L.length} alimento${L.length===1?'':'s'} en ${cm}`)}
 /* los alimentos caen en su comida y la flama da un brinquito */
 function caenComidas(n0,cm){if(S.view!=='nutricion')return;const F=db.comidas.slice(n0).map((c,k)=>document.querySelector(`#app [onclick="borrarComida(${n0+k})"]`)).filter(Boolean).map(e=>e.closest('.set'));if(!F.length)return;
@@ -1268,10 +1273,27 @@ function caenComidas(n0,cm){if(S.view!=='nutricion')return;const F=db.comidas.sl
 const agregando=()=>!!document.querySelector('#modal .modal[data-ali="1"]:not(.out)');
 /* los festejos esperan a que cierres la ventana de agregar */
 function festejosPend(){if(document.querySelector('#modal .modal:not(.out)'))return;try{revisarRacha()}catch(e){}if(document.querySelector('#modal .modal:not(.out)'))return;if(_cola.length){mostrarLogro();return}try{revisarReto()}catch(e){}}
-function guardarAli(){const a=A.sel,gr=A.modo==='por'?A.cant*a.pg:A.cant,f=gr/100;if(!gr)return;if(A.linI!=null&&!A.buscIng){linUsar(a,A.modo,A.cant);return}if(a.off&&!db.misAli.some(x=>x.n===a.n)){const {off,mx,k,i,...x}=a;db.misAli.push(x)}
+function guardarAli(){const a=A.sel,gr=grSel(a),f=gr/100;if(!gr)return;if(A.linI!=null&&!A.buscIng){linUsar(a,MEDK[A.modo]?'g':A.modo,MEDK[A.modo]?Math.round(gr*10)/10:A.cant);return}if(a.off&&!db.misAli.some(x=>x.n===a.n)){const {off,mx,k,i,...x}=a;db.misAli.push(x)}
   if(A.buscIng){A.rec.ings.push({n:a.n,gr:Math.round(gr),kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f,az:(a.az||0)*f});A.buscIng=false;A.sel=null;A.q='';pintarAli();return}
-  db.comidas.push({fecha:hoy(),comida:A.comida,n:a.n,cant:A.modo==='por'?`${A.cant} ${a.por} (${Math.round(gr)} g)`:`${Math.round(gr)} g`,kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f,az:(a.az||0)*f});
+  db.comidas.push({fecha:hoy(),comida:A.comida,n:a.n,cant:cantTxtSel(a,gr),kcal:a.kcal*f,p:a.p*f,c:a.c*f,g:a.g*f,az:(a.az||0)*f});
   save();vib(30);SFX.ok();trasAgregar(a.n)}
+// ===== Medidas caseras: taza, cucharada, cucharadita y pizca (USDA) =====
+const MEDK={taza:['taza',.25,'Tazas'],cda:['cucharada',.5,'Cucharadas'],cdita:['cucharadita',.5,'Cucharaditas'],pizca:['pizca',1,'Pizcas']};
+const ESPECIA_RX=/^(especia|sal\b|pimienta|comino|oregano|canela|paprika|pimenton|chile en polvo|chile piquin|ajo en polvo|cebolla en polvo|curcuma|jengibre en polvo|nuez moscada|clavo|tajin|sazonador|consome en polvo|polvo para hornear|bicarbonato)|en polvo$/;
+const TIPO_MED=[[/^(aderezo|mayonesa)/,'aderezo'],[/^(salsa|catsup|chamoy)/,'salsa'],[/^(jarabe|miel)/,'jarabe'],[/^(mermelada|ate\b)/,'mermelada'],[/^(crema (liquida|para cafe|para batir|batida|acida|agria)|queso crema|crema de coco)/,'crema'],[/^aceite/,'aceite'],[/^(crema de (cacahuate|almendra|nuez|avellana)|mantequilla|margarina|nutella)/,'untable']];
+const _med={};
+function medidasDe(a){const id=a.n+'|'+a.por+'|'+a.pg;if(_med[id])return _med[id];const n=norm(a.n),por=norm(a.por||''),m=((typeof MEDIDAS_ALI!=='undefined'&&MEDIDAS_ALI[a.n])||[0,0,0,0]).slice();let ap=false;
+  if(/^cucharadita/.test(por)){m[2]=m[2]||a.pg;m[1]=m[1]||a.pg*3}else if(/^cucharada/.test(por)){m[1]=m[1]||a.pg;m[2]=m[2]||a.pg/3}else if(/^taza\b/.test(por)&&!m[0])m[0]=a.pg;
+  /* salsas y aderezos sin medida propia: lo que pesa en promedio una cucharada de su tipo según el USDA */
+  if(!m[1]&&!m[2]){const t=TIPO_MED.find(x=>x[0].test(n)),g=t&&typeof MEDIDA_TIPO!=='undefined'&&MEDIDA_TIPO[t[1]];if(g){m[1]=g;m[2]=g/3;ap=true}}
+  if(m[1]&&!m[2])m[2]=m[1]/3;if(m[2]&&!m[1])m[1]=m[2]*3;if(m[2]&&!m[3]&&ESPECIA_RX.test(n))m[3]=m[2]/16;/* una pizca es 1/16 de cucharadita */
+  return _med[id]=[['taza',m[0]],['cda',m[1]],['cdita',m[2]],['pizca',m[3]]].filter(([k,g])=>g>0&&!por.startsWith(MEDK[k][0])).map(([k,g])=>({k,g:Math.round(g*10)/10,ap:ap&&k!=='taza'}))}
+const grFmt=g=>g<10?Math.round(g*10)/10:Math.round(g);
+function grSel(a){if(A.modo==='por')return A.cant*a.pg;if(A.modo==='g')return A.cant;const m=medidasDe(a).find(x=>x.k===A.modo);return m?A.cant*m.g:A.cant}
+function pasoSel(a){return A.modo==='g'?10:A.modo==='por'?(/^taza\b/.test(norm(a.por||''))?.25:.5):(MEDK[A.modo]||[0,.5])[1]}
+function cantTxtSel(a,gr){if(A.modo==='g')return `${Math.round(gr)} g`;if(A.modo==='por')return `${A.cant} ${a.por} (${Math.round(gr)} g)`;const u=MEDK[A.modo][0];return `${A.cant} ${A.cant>1?u+'s':u} (${grFmt(gr)} g)`}
+function chipsMedida(a){return medidasDe(a).map(m=>`<button class="${A.modo===m.k?'on':''}" onclick="A.modo='${m.k}';A.cant=1;pintarAli()">${MEDK[m.k][0][0].toUpperCase()+MEDK[m.k][0].slice(1)} · ${m.ap?'≈':''}${grFmt(m.g)} g</button>`).join('')}
+function notaMedida(a){const m=medidasDe(a).find(x=>x.k===A.modo);return m&&m.ap?'<div class="mut" style="font-size:12.5px;text-align:center;margin:-4px 0 10px">Medida aproximada: lo que pesa en promedio una cucharada de este tipo de alimento, según el USDA.</div>':''}
 // ---- Calorías rápidas: para cuando no sabes o no quieres buscar cada alimento ----
 function formRapidas(){const m=A.rap,f=(k,l,p,num)=>`<div style="flex:1"><div class="mut" style="margin:12px 0 4px">${l}</div><input id="rap_${k}" aria-label="${l}" ${num?'type="number" inputmode="decimal"':'maxlength="60"'} value="${esc(m[k])}" placeholder="${p}" oninput="A.rap.${k}=this.value"></div>`;
   return `<button class="back" onclick="A.rap=null;pintarAli()">‹ Buscar</button><h2>Calorías rápidas</h2><div class="mut" style="font-size:14px;margin-top:4px">Anota el total sin buscar cada alimento</div>
@@ -1431,7 +1453,7 @@ function interpretarLocal(texto){
   return r;
 }
 
-var EQUIPO=[['manc','Mancuernas'],['barra','Barra y discos'],['banco','Banco'],['domi','Barra para dominadas'],['para','Paralelas'],['pesa','Pesa rusa'],['polea','Polea'],['rueda','Rueda abdominal']];
+var EQUIPO=[['manc','Mancuernas'],['barra','Barra y discos'],['banco','Banco'],['domi','Barra para dominadas'],['para','Paralelas'],['pesa','Pesa rusa'],['polea','Polea'],['rueda','Rueda abdominal'],['liga','Ligas'],['trx','TRX o anillas'],['cajon','Cajón o step'],['balon','Balón medicinal'],['cuerda','Cuerda para saltar'],['rodillo','Rodillo de espuma']];
 /* zona: [patrones del catálogo, nombres que también la cargan, nombres que no, cómo se dice] */
 var ZONAS={Cuello:[['Flexión-extensión cervical','Elevación escapular'],/tras ?nuca|encogimiento|remo al menton/,null,'el cuello'],
  Hombro:[['Empuje vertical','Empuje horizontal','Aducción horizontal','Abducción','Abducción horizontal','Tracción vertical','Rotación externa','Rotación interna'],/press (de|militar|incl|decl|plano|arnold)|fondo|lagartija|dominada|elevacion (lateral|frontal)|remo al menton|pullover/,/press de pierna/,'el hombro'],
@@ -1548,7 +1570,7 @@ function DESC_INFO(){return {hip:{e:'💪',n:'Hipertrofia',base:150,min:120,max:
 function metaEnt(){return ['hip','fuerza','res'].includes(db.metaEntreno)?db.metaEntreno:'hip'}
 function descansoMeta(g){g=g||metaEnt();const v=db.descansoObj&&db.descansoObj[g];return v!=null?v:DESC_INFO()[g].base}
 function descansoPara(e){const c=db.sesion&&db.sesion.corto;return c&&c.s[e]?descCorto(e):descansoBase(e)}
-function descansoBase(e){const v=db.descansoEj&&db.descansoEj[e];if(v!=null)return v;if(db.descansoPorTipo!==false)try{return descansoTipo(tipoEjercicio(e))}catch(x){}return descansoMeta()}
+function descansoBase(e){const v=db.descansoEj&&db.descansoEj[e];if(v!=null)return v;if(esEst(e))return 15;/* entre lados de un estiramiento basta con cambiar de postura */if(db.descansoPorTipo!==false)try{return descansoTipo(tipoEjercicio(e))}catch(x){}return descansoMeta()}
 function fmtSeg(x){x=Math.round(+x||0);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
 function cambiarDescansoMeta(g,d){const I=DESC_INFO()[g];db.descansoObj=db.descansoObj||{};db.descansoObj[g]=Math.max(I.min,Math.min(I.max,descansoMeta(g)+d));save();RT&&RT.config({secs:descansoMeta()}).catch(()=>{});render()}
 function tarjetaDescansoAjustes(){const D=DESC_INFO(),g=metaEnt(),I=D[g],on=!!db.descanso,nEj=Object.keys(db.descansoEj||{}).length;
@@ -2022,7 +2044,15 @@ function iconoDe(ej){if(_icoCache[ej])return _icoCache[ej];const c=CAT.find(x=>x
 const _svgCache={};
 function svgEj(k){if(_svgCache[k])return _svgCache[k];const t=typeof TRAZOS!=='undefined'&&TRAZOS[k];if(!t)return '';const F={gris:'var(--maq)',equipo:'var(--equipo)',ropa:'var(--ropa)',piel:'var(--piel)'};
   return _svgCache[k]=`<svg viewBox="0 0 ${t.w} ${t.w}" width="100%" height="100%" style="display:block">${['gris','equipo','ropa','piel'].filter(n=>t.p[n]).map(n=>`<path d="${t.p[n]}" fill="${F[n]}" fill-rule="evenodd"/>`).join('')}</svg>`}
-function icoEj(ej,sz=46,hecho=false){const k=iconoDe(ej),sv=svgEj(k);return `<div class="icoej" style="width:${sz}px;height:${sz}px">${sv||`<img src="ejercicios-img/${k}.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`}${hecho?'<span class="icok">✓</span>':''}</div>`}
+const _musIco={},ATRAS_M=new Set(['Espalda','Trapecio','Glúteos','Isquiotibiales','Tríceps','Pantorrillas']);
+function icoMus(ej,sz,hecho){let s=_musIco[ej];if(!s){const c=catDe(ej);let m=musculosDe(ej);if(!Object.keys(m).length&&c&&_M12[c.g])m={[_M12[c.g]]:1};
+    const lado=Object.entries(m).reduce((t,[k,w])=>t+(ATRAS_M.has(k)?w:-w),0)>0?'back':'front',col=w=>w>=.6?'var(--accL)':w>=.3?'color-mix(in srgb,var(--accL) 45%,#4a5266)':'#4a5266';
+    /* se acerca a los músculos que trabaja para que se distingan en un icono chico */
+    const ys=CUERPO[lado].filter(([n])=>(m[n]||0)>=.6).flatMap(([,ps])=>ps.flatMap(p=>p.split(' ').filter((_,i)=>i%2).map(Number)));
+    const y1=ys.length?Math.min(...ys):0,y2=ys.length?Math.max(...ys):200,H=Math.max(104,y2-y1+36),y0=Math.max(-4,Math.min(204-H,(y1+y2)/2-H/2));
+    s=_musIco[ej]=`<svg viewBox="${50-H/2} ${y0} ${H} ${H}" width="100%" height="100%" aria-hidden="true">${CUERPO[lado].map(([n,ps])=>ps.map(p=>`<polygon points="${p}" fill="${col(m[n]||0)}" stroke="var(--card2)" stroke-width=".8"/>`).join('')).join('')}</svg>`}
+  return `<div class="icoej" style="width:${sz}px;height:${sz}px">${s}${hecho?'<span class="icok">✓</span>':''}</div>`}
+function icoEj(ej,sz=46,hecho=false){{const c=catDe(ej);if(c&&c.x&&!EJ_DIB[ej]&&typeof CUERPO!=='undefined')return icoMus(ej,sz,hecho)}const k=iconoDe(ej),sv=svgEj(k);return `<div class="icoej" style="width:${sz}px;height:${sz}px">${sv||`<img src="ejercicios-img/${k}.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`}${hecho?'<span class="icok">✓</span>':''}</div>`}
 const GR_ES={Pectoral:'Pecho','Serrato anterior':'Pecho',Deltoide:'Hombro','Deltoide lateral':'Hombro','Deltoide posterior':'Hombro','Dorsal ancho':'Espalda','Espalda media':'Espalda',Trapecio:'Trapecio','Erectores espinales':'Lumbar','Bíceps braquial':'Bíceps','Tríceps':'Tríceps','Cuádriceps':'Cuádriceps',Isquiotibiales:'Femoral','Glúteo mayor':'Glúteo','Glúteo medio y menor':'Glúteo',Aductores:'Aductor',Gastrocnemio:'Pantorrilla','Sóleo':'Pantorrilla','Tibial anterior':'Tibial','Recto abdominal':'Abdomen',Oblicuos:'Oblicuos'};
 function subEj(ej){const c=CAT.find(x=>x.n===ej);if(c)return (GR_ES[c.g]||c.g)+' · '+c.e.split('/')[0].trim();const m=Object.entries(musculosDe(ej)).sort((a,b)=>b[1]-a[1])[0];return m?m[0]:''}
 
@@ -2045,8 +2075,9 @@ const _K12=[[/fondos en banco|bench dip/,{Tríceps:1,Hombros:.3,Pecho:.3}],[/swi
  [/encogim/,{Trapecio:1,Antebrazo:.3}],[/martillo|inverso|mu[nñ]eca|granjero|antebrazo/,{Antebrazo:1,Bíceps:.4}],[/curl/,{Bíceps:1,Antebrazo:.3}],[/tr[ií]ceps|extensi[oó]n de tr|press franc|patada/,{Tríceps:1}],
  [/sentadilla|prensa|zancada|hack|extensi[oó]n de cu[aá]d|cu[aá]driceps|bulgara/,{Cuádriceps:1,Glúteos:.5}],[/hip thrust|gl[uú]te|puente/,{Glúteos:1,Isquiotibiales:.3}],[/pantorrilla|gemelo|talon/,{Pantorrillas:1}],[/abdom|crunch|plancha|obl[ií]cu|elevaci[oó]n de piernas/,{Abdomen:1}]];
 const _cacheMus={};
-function musculosDe(ej){if(_cacheMus[ej])return _cacheMus[ej];const k=norm(ej);let r=null;
-  for(const [re,m] of _K12)if(re.test(k)){r={...m};break}
+function musculosDe(ej){if(_cacheMus[ej])return _cacheMus[ej];if(esEst(ej))return _cacheMus[ej]={};const k=norm(ej),cx=catDe(ej);let r=null;
+  /* los ejercicios nuevos ya traen su músculo bien puesto: no se adivinan por el nombre */
+  if(!(cx&&cx.x))for(const [re,m] of _K12)if(re.test(k)){r={...m};break}
   if(!r){const c=CAT.find(x=>x.n===ej);if(c&&_M12[c.g]){r={[_M12[c.g]]:1};const s=norm(c.s||'');for(const [mm,g] of Object.entries(_M12))if(g!==_M12[c.g]&&s.includes(norm(mm.split(' ')[0])))r[g]=Math.max(r[g]||0,.4)}}
   return _cacheMus[ej]=r||{Pecho:.5}}
 const VEL={rapida:[.75,'🐇','Rápida'],normal:[1,'⚖️','Normal'],lenta:[1.35,'🐢','Lenta']};
@@ -2349,8 +2380,9 @@ function abrirMolestias(){window._ml={...(db.molestias||{})};modal(`<h2>¿Qué t
 function guardarMolestias(){db.molestias=window._ml;const n=Object.keys(db.molestias).length;save();cerrar();render();hap('ok');aviso(n?'✓ Marcamos los ejercicios que cargan esa zona':'✓ Sin molestias. ¡Qué bueno!')}
 function avisoMolestia(e){const Z=zonasDe(e);if(!Z.length)return '';const hay=alternativos(e).length;return `<div class="card" style="border-color:color-mix(in srgb,var(--gold) 45%,transparent);padding:12px 14px"><b>Este ejercicio carga ${conY(Z.map(z=>ZONAS[z][3]))}</b><div class="mut" style="font-size:13px;margin-top:4px">${hay?'Hay otros que trabajan el mismo músculo sin cargar esa zona.':'No encontré otro del mismo músculo que no la cargue. Mejor sáltalo hoy.'}</div>${hay?'<button class="pill" style="margin-top:10px;width:100%" onclick="verAlternativos()">Ver opciones</button>':''}</div>`}
 const alternativos=e=>candidatos(e).slice(0,14);
-function candidatos(e){const ms=musculosDe(e),prin=Object.entries(ms).sort((a,b)=>b[1]-a[1])[0][0],yo=CAT.find(c=>c.n===e);
-  return CAT.filter(c=>c.n!==e&&_M12[c.g]===prin&&!zonasDe(c.n).length&&!falta(c.n).length).sort((a,b)=>(yo&&a.e!==yo.e?0:1)-(yo&&b.e!==yo.e?0:1)).map(c=>({...c,prin}))}
+function candidatos(e){const ms=musculosDe(e),yo=catDe(e),top=Object.entries(ms).sort((a,b)=>b[1]-a[1])[0],prin=top?top[0]:_M12[yo&&yo.g]||'Pecho',est=esEst(e);
+  /* un estiramiento se cambia por otro estiramiento del mismo músculo */
+  return CAT.filter(c=>c.n!==e&&c.fl.includes('e')===est&&_M12[c.g]===prin&&!zonasDe(c.n).length&&!falta(c.n).length).sort((a,b)=>(yo&&a.e!==yo.e?0:1)-(yo&&b.e!==yo.e?0:1)).map(c=>({...c,prin}))}
 function verAlternativos(){const r=rut(S.rut),e=r.ejercicios[S.ej],al=alternativos(e);window._alt=al.map(a=>a.n);
   modal(`<h2><svg class="ic"><use href="#i-cambiar"/></svg> Alternativas a ${esc(e)}</h2><div class="mut" style="margin:4px 0 10px">${Object.keys(db.molestias||{}).length?'Trabajan el mismo músculo y no cargan la zona que te molesta':'¿Máquina ocupada? Estos trabajan el mismo músculo'} (${al[0]?al[0].prin.toLowerCase():'—'}).</div>
    ${al.map((a,i)=>`<div class="ex" style="padding:9px 12px">${icoEj(a.n,38)}<div class="grow"><div>${esc(a.n)}</div><div class="mut" style="font-size:12px">${esc(a.e)}</div></div>
@@ -3047,7 +3079,7 @@ function tarjetaAnalisis(){const regV=db.registros.filter(r=>r.ver!==false);if(r
     const act=Math.max(0,...rs.filter(r=>semanaDe(r.fecha)>=ws[ws.length-2]).map(r=>e1rm(r.peso,r.reps)))||Math.max(...porSem),ant=Math.max(0,...rs.filter(r=>semanaDe(r.fecha)<=w4&&semanaDe(r.fecha)>=ws[0]).map(r=>e1rm(r.peso,r.reps)));
     const pct=ant?((act-ant)/ant*100):null;return {ej,porSem,act,pct}}).filter(x=>x.act>0);
   // 2) series por músculo (promedio últimas 4 semanas)
-  const ult4=ws.slice(-4),gs={};regV.filter(r=>ult4.includes(semanaDe(r.fecha))).forEach(r=>{const g=grupoDe(r.ej);if(g!=='Cardio')gs[g]=(gs[g]||0)+1});
+  const ult4=ws.slice(-4),gs={};regV.filter(r=>ult4.includes(semanaDe(r.fecha))).forEach(r=>{const g=grupoDe(r.ej);if(g!=='Cardio'&&g!=='Movilidad')gs[g]=(gs[g]||0)+1});
   const series=Object.keys(GRUPOS).filter(g=>g!=='Cardio').map(g=>({g,v:Math.round((gs[g]||0)/4*10)/10}));
   // 3) nutrición
   let nut='';if(db.perfil){const m=metas(),dias=[];for(let i=1;i<=28;i++){const f=fstr(new Date(Date.now()-i*864e5));const t=totDia(f);if(t.kcal>300)dias.push(t)}
@@ -3792,16 +3824,17 @@ function buscarAlimentos(base,q){const qn=norm(q).trim(),V=[ejToks(qn)];for(cons
   return out.filter(x=>x.niv===nm).sort((x,y)=>x.sc-y.sc||x.a.n.length-y.a.n.length).map(x=>x.a).filter(a=>{const k=a.n+'|'+(a.off?a.marca:'');return !vistos.has(k)&&vistos.add(k)})}
 /* «2 huevos», «100g pollo», «media taza de arroz» → alimento y cantidad */
 function leerCant(q){const t=String(q||'').trim();if(/^(7 ?up|3 leches|tres leches)/i.test(t))return {q:t};
-  const N={un:1,una:1,medio:.5,media:.5,dos:2,tres:3,cuatro:4,cinco:5,seis:6},m=norm(t).match(/^(\d+\/\d+|\d+(?:[.,]\d+)?|(?:una?|medi[oa]|dos|tres|cuatro|cinco|seis)(?=\s))\s*(?:(kg|kilos?|gramos?|grs?|g|ml|tazas?|cucharaditas?|cucharadas?|rebanadas?|piezas?|vasos?|latas?|platos?|porcion(?:es)?|scoops?|barras?)\b\.?)?\s*(?:de\s+)?(\S.*)$/);
+  const N={un:1,una:1,medio:.5,media:.5,dos:2,tres:3,cuatro:4,cinco:5,seis:6},m=norm(t).match(/^(\d+\/\d+|\d+(?:[.,]\d+)?|(?:una?|medi[oa]|dos|tres|cuatro|cinco|seis)(?=\s))\s*(?:(kg|kilos?|gramos?|grs?|g|ml|tazas?|cucharaditas?|cucharadas?|pizcas?|rebanadas?|piezas?|vasos?|latas?|platos?|porcion(?:es)?|scoops?|barras?)\b\.?)?\s*(?:de\s+)?(\S.*)$/);
   if(!m||(!m[2]&&/^\d/.test(m[1])&&/^[%x]/.test(m[3])))return {q:t};let n=N[m[1]];if(n==null){const [a,b]=m[1].replace(',','.').split('/');n=b?+a/+b:+a}if(!(n>0)||n>5000)return {q:t};
   const u=m[2]||'';if(/^(k|g|ml)/.test(u)){const gr=/^k/.test(u)?n*1000:n;return gr<=5000?{q:m[3],gr}:{q:t}}return n>50?{q:t}:{q:m[3],n,u:u.replace(/(on)es$/,'$1').replace(/s$/,'')}}
 function cantPara(a,L){if(!L)return null;if(L.gr)return {modo:'g',cant:L.gr,g:L.gr,txt:L.gr+' g'};if(!L.n)return null;const por=norm(a.por),d=/^media?o? /.test(por)?.5:+(por.match(/^(\d+) /)||[])[1]||1;
+  {const mk={taza:'taza',cucharada:'cda',cucharadita:'cdita',pizca:'pizca'}[L.u],md=mk&&!new RegExp('\\b'+L.u+'s?\\b').test(por)&&medidasDe(a).find(x=>x.k===mk);if(md){const g=Math.round(L.n*md.g*10)/10;return {modo:'g',cant:g,g,med:mk,n:L.n,txt:`${porTxt(L.n,L.u)} · ${grFmt(g)} g`}}}
   if(L.u?!new RegExp('\\b'+L.u+'s?\\b').test(por):/^(porcion|taza|cucharad|media taza|paquete)/.test(por))return null;const c=Math.round(L.n/d*100)/100;return {modo:'por',cant:c,g:c*a.pg,txt:`${c===1&&/^\d/.test(por)?'':c+' × '}${a.por} · ${Math.round(c*a.pg)} g`}}
-function elegirRes(i){const a=ALI_RES[i],c=cantPara(a,leerCant(A.q));guardarBusq(A.q);A.sel=a;A.modo=c?c.modo:'por';A.cant=c?c.cant:1;pintarAli()}
+function elegirRes(i){const a=ALI_RES[i],c=cantPara(a,leerCant(A.q));guardarBusq(A.q);A.sel=a;A.modo=c?(c.med||c.modo):'por';A.cant=c?(c.med?c.n:c.cant):1;pintarAli()}
 
 // ---- Descanso automático según el tipo de ejercicio: compuesto (varios músculos) o aislado (uno) ----
 const PAT_AISLADO=/flexi[oó]n de codo|extensi[oó]n de codo|abducci[oó]n|aducci[oó]n|flexi[oó]n de rodilla|flexi[oó]n plantar|dorsiflexi|mu[nñ]eca|cervical|rotaci[oó]n|elevaci[oó]n escapular|protracci[oó]n|flexi[oó]n lateral|flexi[oó]n de columna|anti-extensi|agarre isom/i;
-function tipoEjercicio(e){const n=norm(e);if(/(^|[^a-z])press(?! franc)|sentadilla|squat|prensa|zancada|lunge|remo(?! posterior)|dominad|jal[oó]n al pecho|pulldown|peso muerto|buenos d[ií]as|hip thrust|glute drive|fondos(?! en banco)|granjero|swing|step-?up|clean|snatch|thruster/.test(n)&&!/^jm press|press de banca plus|press de serrato/.test(n))return 'comp';if(/extensi[oó]n (unilateral )?de (piernas|cu[aá]driceps)|curl|elevaci[oó]n (lateral|frontal)|apertura|cruce|pec ?deck|p[aá]jaro|face pull|patada|press franc|encogim|tal[oó]n|pantorrilla|crunch|plancha|abdominal/.test(n))return 'ais';
+function tipoEjercicio(e){if(esEst(e))return 'ais';const n=norm(e);if(/(^|[^a-z])press(?! franc)|sentadilla|squat|prensa|zancada|lunge|remo(?! posterior)|dominad|jal[oó]n al pecho|pulldown|peso muerto|buenos d[ií]as|hip thrust|glute drive|fondos(?! en banco)|granjero|swing|step-?up|clean|snatch|thruster/.test(n)&&!/^jm press|press de banca plus|press de serrato/.test(n))return 'comp';if(/extensi[oó]n (unilateral )?de (piernas|cu[aá]driceps)|curl|elevaci[oó]n (lateral|frontal)|apertura|cruce|pec ?deck|p[aá]jaro|face pull|patada|press franc|encogim|tal[oó]n|pantorrilla|crunch|plancha|abdominal/.test(n))return 'ais';
   const c=CAT.find(x=>x.n===e);if(c&&c.pat)return PAT_AISLADO.test(c.pat)?'ais':'comp';const m=Object.values(musculosDe(e)).filter(w=>w>=.5).length;return m>=2?'comp':'ais'}
 function descansoTipo(t,g){g=g||metaEnt();const v=db.descansoAis&&db.descansoAis[g];if(t!=='ais')return descansoMeta(g);if(v!=null)return v;const I=DESC_INFO()[g];return Math.max(I.ais||30,Math.round(descansoMeta(g)*2/3/5)*5)}
 function cambiarDescansoAis(g,d){db.descansoAis=db.descansoAis||{};db.descansoAis[g]=Math.max(30,Math.min(600,descansoTipo('ais',g)+d));save();render()}
