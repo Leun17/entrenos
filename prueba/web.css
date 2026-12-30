@@ -1,9 +1,0 @@
-/* En pantallas anchas la app va en una columna centrada */
-@media(min-width:640px){
-html.web{--lado:calc((100vw - 580px)/2)}
-html.web body{padding-left:var(--lado);padding-right:var(--lado)}
-html.web .tabs,html.web .timer,html.web .composer,html.web .composer2,html.web #barraSes{left:var(--lado);right:var(--lado)}
-html.web .tabs{border-radius:22px 22px 0 0}
-html.web .modal{justify-content:center}html.web .sheet{max-width:580px}
-html.web .topbtn{right:var(--lado)!important}html.web .mcaja{right:var(--lado)}
-}
