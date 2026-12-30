@@ -63,7 +63,7 @@ function admAgregarRec(pid,b){const p=(ADM.d.recetas||[]).find(x=>x.id===pid);if
 // ---- recetas de la comunidad que ya entraron al recetario (lectura pública, guardadas para usarse sin internet) ----
 let _RCOM=null;
 function recetasCom(){if(_RCOM)return _RCOM;let L=[];try{L=JSON.parse(localStorage.getItem('recCom')||'[]')}catch(e){}
-  return _RCOM=L.map(d=>{const r=recDePost(d.rec,'m'+d.id);if(!r)return null;const an=tapar(String(d.an||'Atleta').slice(0,30));return {...r,cat:true,tipos:'DCNS',foto:'',faltan:[],fuente:{nombre:'Receta de '+an,uid:String(d.autor||'').slice(0,40)}}}).filter(Boolean)}
+  return _RCOM=L.map(d=>{const r=recDePost(d.rec,'m'+d.id);if(!r)return null;const an=tapar(String(d.an||'Atleta').slice(0,30));return {...r,cat:true,tipos:'DCNS',foto:'',faltan:[],fuente:{nombre:an,creado:true,uid:String(d.autor||'').slice(0,40)}}}).filter(Boolean)}
 async function syncRecCom(f){if(!navigator.onLine)return;if(!f&&Date.now()-(+localStorage.getItem('recComT')||0)<6*36e5)return;
   try{const r=await fetch(`${FS_BASE}/recetasCom?pageSize=300&key=${FB.key}`);if(!r.ok)return;const j=await r.json(),L=(j.documents||[]).map(docObj).filter(d=>typeof d.rec==='string'&&d.rec.length<9000).map(d=>({id:d.id,rec:d.rec,autor:d.autor,an:d.an}));
     localStorage.setItem('recCom',JSON.stringify(L));localStorage.setItem('recComT',String(Date.now()));_RCOM=null;if(typeof _RCAT!=='undefined')_RCAT=null}catch(e){}}
