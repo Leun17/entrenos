@@ -48,7 +48,7 @@ const _bs=C=>(C.Plugins&&C.Plugins.BarcodeScanner)||C.registerPlugin('BarcodeSca
 const ESF=['EAN_13','EAN_8','UPC_A','UPC_E'];
 async function escanear(){if(ESC.on||ESC.abre)return;ESC.abre=true;try{const C=_nat();if(C)await escNativo(C);else await escWeb()}finally{ESC.abre=false}}
 /* escanear un ingrediente desde el editor; si cancelas, regresas al editor */
-async function escIng(){A.buscIng=true;A.sel=null;await escanear();if(!ESC.on&&!A.sel&&!A.manual){A.buscIng=false;if(agregando())pintarAli()}}
+async function escIng(){A.buscIng=true;A.sel=null;A._escEd=true;await escanear();if(!ESC.on&&!A.sel&&!A.manual){A.buscIng=false;if(agregando())pintarAli()}}
 async function escNativo(C){const BS=_bs(C);
   try{let p=(await BS.checkPermissions()).camera;if(p!=='granted'&&p!=='limited')p=(await BS.requestPermissions()).camera;
     if(p!=='granted'&&p!=='limited'){if(await dialogo({t:'Falta el permiso de la cámara',m:'Sin la cámara no se puede escanear. Puedes activarla en los ajustes del celular o escribir los números del código.',si:'Abrir ajustes',no:'Escribir el código'}))BS.openSettings().catch(()=>{});else await teclearCodigo();return}
@@ -75,7 +75,8 @@ const esIc=p=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" strok
 function escTip(){clearTimeout(ESC.tt);ESC.tt=setTimeout(()=>{const e=document.getElementById('esTip');if(e&&ESC.st==='busca')e.textContent='Acércate un poco, sin reflejos ni dobleces'},7000)}
 function escSuelta(){if(ESC.oy){try{const r=ESC.oy.remove();if(r&&r.catch)r.catch(()=>{})}catch(e){}ESC.oy=null}clearTimeout(ESC.t);clearTimeout(ESC.tt);if(ESC.vid){const s=ESC.vid.srcObject;if(s)s.getTracks().forEach(t=>t.stop());ESC.vid=null}}
 function escCierra(sin){if(!ESC.on)return;ESC.on=false;escSuelta();const C=_nat();if(C&&!ESC.web)_bs(C).stopScan().catch(()=>{});document.documentElement.classList.remove('escan');const d=document.getElementById('escan');if(d)d.remove();
-  if(ESC.ing&&!sin)A.buscIng=false;if(!sin&&agregando())pintarAli()}
+  /* desde el editor se vuelve al editor; desde «Agregar ingrediente», si no escaneaste nada, sigues buscando */
+  if(ESC.ing&&!sin&&(ESC.n||A._escEd))A.buscIng=false;A._escEd=false;if(!sin&&agregando())pintarAli()}
 function escAtras(){if(ESC.st==='busca')escCierra();else escOtro()}
 async function escLuz(){const C=_nat();if(!C)return;try{ESC.luz=!ESC.luz;await _bs(C)[ESC.luz?'enableTorch':'disableTorch']();const b=document.getElementById('esLuz');if(b){b.classList.toggle('on',ESC.luz);b.setAttribute('aria-pressed',ESC.luz);b.setAttribute('aria-label',ESC.luz?'Apagar la luz':'Encender la luz')}hap('tick')}catch(e){ESC.luz=false}}
 async function escLeido(c){c=String(c||'').replace(/\D/g,'');if(!ESC.on||ESC.st!=='busca'||c.length<8)return;const k=++ESC.k;ESC.st='carga';ESC.cod=c;SFX.escaner();vib(30);escPinta();
