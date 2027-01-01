@@ -43,6 +43,8 @@ jobs:
           EOF
           cat >> android/app/build.gradle <<'EOG'
           android { defaultConfig { applicationId "com.leun.repzo"; minSdkVersion 24 } }
+          // El lector de texto (etiquetas) va dentro de la app, no se descarga después: así funciona sin internet
+          configurations.all { resolutionStrategy.dependencySubstitution { substitute module('com.google.android.gms:play-services-mlkit-text-recognition') using module('com.google.mlkit:text-recognition:16.0.1') } }
           dependencies {
               implementation "androidx.credentials:credentials:1.3.0"
               implementation "androidx.credentials:credentials-play-services-auth:1.3.0"
@@ -86,6 +88,7 @@ jobs:
             cp app/build/outputs/apk/release/app-release.apk ../Repzo.apk
             unzip -p ../Repzo-PlayStore.aab base/assets/public/version.js | grep -q TIENDA
             ! unzip -p ../Repzo.apk assets/public/version.js | grep -q TIENDA
+            unzip -l ../Repzo.apk > /tmp/apk.txt; grep -iE "ocr" /tmp/apk.txt | head; grep -qi "ocr_pipeline" /tmp/apk.txt
             rm -f app/release.jks
           else
             echo "::warning::Sin llave de firma: se genera APK de prueba (debug)"

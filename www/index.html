@@ -277,6 +277,7 @@ html.escan,html.escan body{background:transparent!important}html.escan body{visi
 .rcomidas{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}.rcomidas button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;border-radius:14px;background:var(--card2);color:var(--txt);font-size:12.5px;font-weight:600;white-space:nowrap}.rcomidas button .ic{width:20px;height:20px}.rcomidas button.on{background:var(--acc);color:#fff}
 .recPost{margin-top:12px;background:var(--card2);border-radius:16px;padding:12px}.recPost .pill{margin:0;min-height:44px;background:var(--card)!important;border:1px solid var(--line)}.recPost .pill[disabled]{opacity:.6}.aviso{border:1.5px solid var(--acc)}
 .lrev .lico{align-self:flex-start;margin-top:2px}.ledit{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.ledit .lpm input{width:64px;height:44px;background:none;border:0;padding:0;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--txt)}.ledit .lpm button[disabled]{opacity:.3}.lunid{display:flex;background:var(--card2);border-radius:14px;padding:3px}.lunid button{background:none;color:var(--mut);min-height:38px;padding:0 12px;border-radius:11px;font-size:13.5px;font-weight:600}.lunid button.on{background:var(--acc);color:#fff}
+.etAv{display:flex;gap:12px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card2);font-size:14px;line-height:1.4}.etAv.ok b{color:var(--okT)}.etAv.ojo b{color:var(--goldT)}.etBase{display:flex;background:var(--card2);border-radius:14px;padding:3px;margin-top:8px}.etBase button{flex:1;background:none;color:var(--mut);min-height:44px;border-radius:11px;font-size:15px;font-weight:600}.etBase button.on{background:var(--acc);color:#fff}
 .lrev{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.lrev b{font-size:16px;line-height:1.25}.lpm{display:flex;align-items:center;background:var(--card2);border-radius:14px;flex:none}.lpm button{background:none;color:var(--txt);width:44px;height:44px;font-size:20px;font-weight:700}.lpm b{min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
 .fagua{padding:12px 14px}.fagua .abre{display:flex;gap:12px;align-items:center;background:none;padding:4px 0;text-align:left;min-width:0;min-height:44px}.fagua .abre>.ic{width:24px;height:24px;flex:none}.fagua .abre>.grow{display:block;min-width:0}.fagua b{font-size:17px;font-variant-numeric:tabular-nums}.fagua b i{font-style:normal;font-weight:600;font-size:14px;color:var(--mut)}.fagua .bar{display:block;height:5px;margin:6px 0 0}.fagua .bar span{display:block;height:100%;border-radius:inherit;background:var(--water);transition:width .4s cubic-bezier(.23,1,.32,1)}
 .fagua .crb{flex:none;width:auto;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--txt)}.fagua .crb .ic{width:18px;height:18px;color:var(--mut)}.fagua .crb.on{background:color-mix(in srgb,var(--acc2) 18%,var(--card2))}.fagua .crb.on .ic{color:var(--okT)}
@@ -375,7 +376,7 @@ html[data-tema=claro] .tabs button.on:not(.centro){color:var(--acc)}
 <script src="ejercicios.js"></script><script src="ejercicios-extra.js"></script><script src="tecnica.js"></script><script src="tecnica-extra.js"></script>
 <script src="cuerpo.js"></script>
 <script src="ejercicios-svg.js"></script>
-<script src="alimentos.js"></script><script src="medidas.js"></script><script src="micros.js"></script><script src="platillos.js"></script><script src="mexicanos.js"></script><script src="productos-mx.js"></script><script src="escaner.js"></script><script src="recetas-social.js"></script>
+<script src="alimentos.js"></script><script src="medidas.js"></script><script src="micros.js"></script><script src="platillos.js"></script><script src="mexicanos.js"></script><script src="productos-mx.js"></script><script src="escaner.js"></script><script src="recetas-social.js"></script><script src="etiqueta.js"></script>
 <script src="recetario.js"></script><script src="recetario-extra.js"></script><script src="recetario-nhlbi.js"></script><script src="recetas-fotos.js"></script><script src="sonidos.js"></script><script src="comida-iconos.js"></script><script src="iconos-linea.js"></script>
 <script src="conocimiento.js"></script>
 <script>
@@ -1176,7 +1177,7 @@ function pintarAli(){
     const a=A.sel,gr=grSel(a),f=gr/100;
     h=`<div class="row"><button class="back grow" style="text-align:left" onclick="A.sel=null;pintarAli()">‹ Volver</button>${A.buscIng?'':`<button class="x" style="font-size:22px" onclick="togFav('favAli',A.sel.n);pintarAli()">${(db.favAli||[]).includes(a.n)?'❤️':'🤍'}</button>`}</div><div class="row" style="gap:14px;align-items:center;justify-content:flex-start;margin-bottom:6px"><div class="recemo" style="width:68px;height:68px;flex:none">${icoAli(a,50)}</div><h2 class="grow" style="margin:0;overflow-wrap:anywhere">${esc(a.n)}${palomitaAli(a,23)}</h2></div>${a.marca?`<div class="mut">${esc(a.marca)}</div>`:''}${verificado(vkDe(a))?'<div class="mut" style="font-size:13px;margin-top:4px">Datos verificados por Repzo</div>':etiquetaOK(a)?'<div class="mut" style="font-size:13px;margin-top:4px">Etiqueta comprobada</div>':''}${esMX(a.n)?`<details class="mut" style="font-size:12px;margin-top:4px"><summary>Valor estimado con una receta casera típica</summary><div style="margin-top:4px">${MX_COMP[a.n].map(([q,g])=>esc(q)+' '+g+' g').join(' · ')}</div></details>`:''}${a.off?`<div class="mut" style="font-size:12px;margin-top:4px">Datos de Open Food Facts (ODbL), capturados por la comunidad de la etiqueta.</div>`:''}${/\((McDonald's|Domino's|Pizza Hut|Little Caesars)\)/.test(a.n)?`<div class="mut" style="font-size:12px;margin-top:4px">🍔 Valores aproximados publicados por la cadena en EUA; en México pueden variar.</div>`:''}
     <div class="chips"><button class="${A.modo==='por'?'on':''}" onclick="A.modo='por';A.cant=1;pintarAli()">Por ${esc(a.por)}</button>${chipsMedida(a)}<button class="${A.modo==='g'?'on':''}" onclick="A.modo='g';A.cant=100;pintarAli()">En gramos</button></div>
-    <div class="stepper" style="margin-top:12px"><div class="lbl">${A.modo==='por'?esc(a.por)+(/^medi|\d|\(|s$/.test(norm(a.por))?'':'s'):A.modo==='g'?'Gramos':MEDK[A.modo][2]}</div><input class="val" aria-label="Cantidad" type="number" inputmode="decimal" value="${A.cant}" onchange="A.cant=Math.max(0,+this.value);pintarAli()">
+    <div class="stepper" style="margin-top:12px"><div class="lbl">${A.modo==='por'?esc(plural(a.por)):A.modo==='g'?'Gramos':MEDK[A.modo][2]}</div><input class="val" aria-label="Cantidad" type="number" inputmode="decimal" value="${A.cant}" onchange="A.cant=Math.max(0,+this.value);pintarAli()">
     <div class="ctr"><button aria-label="Menos cantidad" onclick="A.cant=Math.max(0,Math.round((A.cant-${pasoSel(a)})*100)/100);pintarAli()">−</button><button aria-label="Más cantidad" onclick="A.cant=Math.round((A.cant+${pasoSel(a)})*100)/100;pintarAli()">+</button></div></div>
     <div class="stats" style="margin-top:12px"><div class="stat"><b>${Math.round(a.kcal*f)}</b><span>kcal</span></div><div class="stat"><b>${Math.round(a.p*f*10)/10}</b><span>proteína g</span></div><div class="stat"><b>${Math.round(a.c*f*10)/10}</b><span>carbos g</span></div></div>
     ${notaMedida(a)}<div class="mut" style="text-align:center;margin:-4px 0 12px">${grFmt(gr)} g · grasa ${Math.round(a.g*f*10)/10} g · <span style="color:inherit">🍬 azúcar ${a.az==null?'sin dato':Math.round(a.az*f*10)/10+' g'}</span></div>${(()=>{try{const M=typeof MICROS!=='undefined'&&MICROS[a.n];if(!M)return '';const v=i=>M[i]==null?null:M[i]*f;const fb=v(1),na=v(5);if(fb==null&&na==null)return '';return `<div class="mut" style="text-align:center;margin:-6px 0 12px;font-size:13px">${fb!=null?`🌾 fibra ${Math.round(fb*10)/10} g`:''}${fb!=null&&na!=null?' · ':''}${na!=null?`<span style="color:${na>600?'var(--warnT)':'inherit'}">🧂 sodio ${Math.round(na)} mg</span>`:''}</div>`}catch(e){return ''}})()}
@@ -1228,7 +1229,8 @@ function linSub(l,i){if(!l.t.trim()||!l.st)return '';
   if(l.sep)return `<button class="lsub pide" onclick="linSepara(${i})">Son ${l.sep.length} alimentos. <u>Separar</u></button>`;
   return `<button class="lsub pide" onclick="${l.st==='duda'?`linElige(${i},0)`:`linAb(${i})`}">${l.st==='duda'?`¿Quisiste decir <u>${esc(l.L[0].n)}</u>?`:l.L.length?'No lo encontré. <u>¿Es uno de estos?</u>':'No lo encontré. <u>Buscarlo o crearlo</u>'}</button>`}
 /* editor de cantidad: − y +, escribir la cantidad exacta y cambiar entre porciones y gramos */
-function linUnidad(l){const p=String(l.a.por||'porción');return l.modo==='g'?'Gramos':(/^medi|\d|\(|s$/.test(norm(p))?p:p+'s').replace(/^./,x=>x.toUpperCase())}
+const plural=u=>{u=String(u||'porción');return /^medi|\d|\(|s$/.test(norm(u))?u:/ión$/.test(u)?u.replace(/ión$/,'iones'):u+'s'};
+function linUnidad(l){const p=String(l.a.por||'porción');return l.modo==='g'?'Gramos':plural(p).replace(/^./,x=>x.toUpperCase())}
 function linEditor(l,i){const min=linMin(l),v=l.modo==='g'?Math.round(l.cant):Math.round(l.cant*100)/100;
   return `<div class="ledit"><div class="lpm"><button aria-label="Menos ${esc(l.a.n)}" ${l.cant<=min?'disabled':''} onclick="linMas(${i},-1)">−</button><input type="number" inputmode="decimal" aria-label="Cantidad de ${esc(l.a.n)}" value="${v}" min="${min}" step="${l.modo==='g'?1:.25}" onfocus="this.select()" oninput="linCantIn(${i},this.value)" onchange="linCantFin(${i},this)" onkeydown="if(event.key==='Enter')this.blur()"><button aria-label="Más ${esc(l.a.n)}" onclick="linMas(${i},1)">+</button></div>
    <div class="lunid" role="group" aria-label="Medir en"><button class="${l.modo==='por'?'on':''}" aria-pressed="${l.modo==='por'}" onclick="linModo(${i},'por')">${esc(linUnidad({...l,modo:'por'}))}</button><button class="${l.modo==='g'?'on':''}" aria-pressed="${l.modo==='g'}" onclick="linModo(${i},'g')">Gramos</button></div></div>`}
@@ -1325,16 +1327,18 @@ function formManual(){const m=A.manual;
   const f=(k,l,t='number')=>`<div style="flex:1"><div class="mut" style="margin:8px 0 4px">${l}</div><input ${t==='number'?'type="number" inputmode="decimal"':''} value="${esc(m[k]??'')}" oninput="A.manual.${k}=this.value"></div>`;
   return `<button class="back" onclick="A.manual=null;pintarAli()">‹ Buscar</button><h2>${m.codigo?'📦 Producto nuevo':'✍️ Alimento manual'}</h2>
   ${m.aviso?`<div class="mut" style="margin-top:6px">${m.aviso}</div>`:''}${m.codigo?`<div class="mut" style="margin-top:4px">Código: ${esc(m.codigo)}</div>`:''}
-  <button class="btn" style="margin-top:12px;padding:12px" onclick="leerTabla()">📸 Tomar foto de la tabla nutrimental</button>
-  ${m.ocr?`<div class="mut" style="margin-top:8px;color:var(--okT)">${m.ocr}</div>`:''}
+  ${_nat()?`<button class="btn${m.ocr&&m.ocr.st!=='mal'?' ghost':''}" style="margin-top:12px;padding:12px" ${m.ocr&&m.ocr.st==='va'?'disabled':''} onclick="leerTabla()">${m.ocr?'Tomar otra foto':'Leer la etiqueta con la cámara'}</button>`:''}${avisoEtiqueta(m)}
   ${f('n','Nombre','text')}${f('marca','Marca (opcional)','text')}
-  <div class="mut" style="margin-top:14px"><b style="color:var(--txt)">Por cada 100 g</b> (viene en la tabla nutrimental)</div>
+  <div style="margin-top:16px;font-weight:600">Los números son</div><div class="etBase" role="group" aria-label="Los números son por"><button class="${m.base!=='porcion'?'on':''}" aria-pressed="${m.base!=='porcion'}" onclick="manBase('100')">Por 100 g</button><button class="${m.base==='porcion'?'on':''}" aria-pressed="${m.base==='porcion'}" onclick="manBase('porcion')">Por porción</button></div>
+  ${m.base==='porcion'?f('pg','Tamaño de la porción en g o ml'):''}
   <div class="row" style="gap:8px">${f('kcal','Calorías')}${f('p','Proteína g')}</div><div class="row" style="gap:8px">${f('c','Carbos g')}${f('g','Grasa g')}</div><div class="row" style="gap:8px">${f('az','🍬 Azúcares g')}<div style="flex:1"></div></div>
-  ${f('pg','Tamaño de porción en g (opcional)')}
+  ${m.base==='porcion'?'':f('pg','Tamaño de la porción en g (opcional)')}
   ${localStorage.getItem('fbAuth')?`<label class="row" style="gap:10px;margin-top:14px;font-size:14px"><input type="checkbox" style="width:22px;height:22px;flex:none" ${m.compartir!==false?'checked':''} onchange="A.manual.compartir=this.checked"> 👥 Compartir con la comunidad para que a todos les aparezca</label>`:`<div class="mut" style="font-size:12px;margin-top:12px">👥 Inicia sesión para compartir tus alimentos con la comunidad</div>`}
   <button class="btn" style="margin-top:16px" onclick="guardarManual()">Guardar y continuar</button>`}
 function guardarManual(){const m=A.manual;if(!m.n.trim()||m.kcal===''){aviso('Pon al menos el nombre y las calorías');return}
-  const a={n:m.n.trim(),marca:(m.marca||'').trim(),kcal:+m.kcal,p:+m.p||0,c:+m.c||0,g:+m.g||0,az:m.az===''||m.az==null?null:+m.az,por:'porción',pg:+m.pg||100,codigo:m.codigo||''};
+  if(m.base==='porcion'&&!(+m.pg>0)){aviso('Escribe cuántos gramos tiene la porción');return}const v=man100(m);
+  if(v.kcal>905||v.p+v.c+v.g>105){aviso(m.base==='porcion'?'Revisa los números o el tamaño de la porción: no caben en 100 g':'Revisa los números: no caben en 100 g. ¿Serán por porción?',4500);return}
+  const a={n:m.n.trim(),marca:(m.marca||'').trim(),...v,por:'porción',pg:+m.pg||100,codigo:m.codigo||''};
   if(a.codigo)db.misAli=db.misAli.filter(x=>x.codigo!==a.codigo);db.misAli.push(a);save();
   if(m.compartir!==false&&localStorage.getItem('fbAuth'))compartirAlimento(a);
   A.manual=null;A.sel={...a};A.modo='por';A.cant=1;pintarAli()}
@@ -1427,31 +1431,8 @@ function tarjetaRec(r,pp,i,extra){return `<div class="reccard" onclick="A.recSel
 function filtrarRec(rs,q){const qn=norm(q).trim(),V=[ejToks(qn)];for(const [rx,b] of ALI_OTRO){const x=qn.replace(rx,b);if(x!==qn)V.push(ejToks(x))}const voc=vocAli();
   const R=rs.map(r=>{const T=[...new Set(ejToks(r.n+' '+r.ings.map(x=>x.n).join(' ')))];return {r,n:Math.min(...V.map(ws=>ws.length?Math.max(...ws.map(w=>{const sw=suena(w),e=voc.has(w)&&T.includes(w);return Math.min(9,...T.map(t=>{const c=calzaAli(w,t,e,sw);return c?c[0]:9}))})):9))}}),m=Math.min(9,...R.map(x=>x.n));return m>=9?[]:R.filter(x=>x.n===m).map(x=>x.r)}
 // ===== Lectura de tabla nutrimental (OCR) =====
-function leerTabla(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');
-  inp.onchange=()=>{const f=inp.files[0];if(f)procesarTabla(f)};inp.click()}
 function aBase64(file,max=1600,q=0.9){return new Promise((ok,err)=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height)),cv=document.createElement('canvas');
   cv.width=img.width*sc;cv.height=img.height*sc;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(img.src);ok(cv.toDataURL('image/jpeg',q))};img.onerror=err;img.src=URL.createObjectURL(file)})}
-async function procesarTabla(file){
-  const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform())){aviso('Leer la tabla solo funciona en la app instalada');return}
-  A.manual.ocr='📖 Leyendo la etiqueta…';pintarAli();
-  try{
-    const Ocr=(C.Plugins&&C.Plugins.CapacitorPluginMlKitTextRecognition)||C.registerPlugin('CapacitorPluginMlKitTextRecognition');
-    const b64=await aBase64(file);
-    const res=await Ocr.detectText({base64Image:b64.slice(b64.indexOf(',')+1),rotation:0});
-    const lineas=[];(res.blocks||[]).forEach(bk=>(bk.lines||[]).forEach(l=>lineas.push({t:l.text,y:(l.boundingBox.top+l.boundingBox.bottom)/2,x:l.boundingBox.left,h:l.boundingBox.bottom-l.boundingBox.top})));
-    lineas.sort((a,b)=>Math.abs(a.y-b.y)<Math.max(8,a.h*0.5)?a.x-b.x:a.y-b.y);
-    const filas=[];lineas.forEach(l=>{const f=filas[filas.length-1];if(f&&Math.abs(f.y-l.y)<Math.max(8,l.h*0.5))f.t+='  '+l.t;else filas.push({...l})});
-    const texto=filas.length?filas.map(f=>f.t).join('\n'):(res.text||'');
-    if(texto.replace(/\s/g,'').length<15)throw new Error('No se alcanzó a leer texto. Toma la foto más cerca, derecha y con buena luz.');
-    A.manual.ocr='🤖 Interpretando la tabla…';pintarAli();
-    let d=null;try{d=await interpretarIA(texto)}catch(e){}
-    if(!d)d=interpretarLocal(texto);
-    const m=A.manual,r1=v=>v==null||isNaN(v)?'':Math.round(v*10)/10;
-    if(d.kcal!=null)m.kcal=Math.round(d.kcal);m.p=r1(d.p)||m.p;m.c=r1(d.c)||m.c;m.g=r1(d.g)||m.g;if(d.az!=null&&!isNaN(d.az))m.az=r1(d.az);if(d.pg)m.pg=Math.round(d.pg);if(d.n&&!m.n)m.n=d.n;
-    m.ocr=d.kcal!=null?'✓ Tabla leída. Revisa que los números coincidan con la etiqueta y guarda.':'⚠️ No encontré las calorías. Revisa la foto o captúralas a mano.';
-    vib(40);pintarAli();
-  }catch(e){A.manual.ocr='⚠️ '+(e.message||'No se pudo leer la tabla');pintarAli()}
-}
 async function interpretarIA(texto){
   const prompt=`Este es el texto (OCR, puede tener errores) de una tabla nutrimental de un producto:\n"""\n${texto.slice(0,3000)}\n"""\nDevuelve SOLO un JSON con los valores POR CADA 100 g (o 100 ml). Si la tabla solo trae valores por porción, conviértelos a 100 g usando el tamaño de porción. Usa la energía en kcal (no kJ). Carbohidratos = hidratos de carbono disponibles/totales. Azúcares = azúcares totales (no añadidos). Formato exacto: {"nombre":string|null,"porcion_g":number|null,"kcal":number|null,"proteina":number|null,"carbos":number|null,"grasa":number|null,"azucares":number|null}`;
   const out=await iaGenerar({parts:[{text:prompt}]});
@@ -1459,19 +1440,6 @@ async function interpretarIA(texto){
   if(o.kcal==null)return null;
   return {n:o.nombre,pg:o.porcion_g,kcal:+o.kcal,p:+o.proteina,c:+o.carbos,g:+o.grasa,az:o.azucares==null?null:+o.azucares};
 }
-function interpretarLocal(texto){
-  texto=texto.replace(/(\d)[oO]/g,'$10').replace(/[oO](\d)/g,'0$1').replace(/(\d) (\d{3})\b/g,'$1$2');
-  const L=texto.split('\n'),num=s=>{const m=(s||'').replace(/(\d),(\d)/g,'$1.$2').match(/(\d+(?:\.\d+)?)/);return m?+m[1]:null};
-  const busca=(re,no)=>{for(let i=0;i<L.length;i++){const n0=norm(L[i]);if(re.test(n0)&&!(no&&no.test(n0))){const n=num(L[i].replace(/^[^\d]*/,''));if(n!=null)return n;const n2=num(L[i+1]);if(n2!=null)return n2}}return null};
-  let kcal=null;const mk=norm(texto).replace(/(\d),(\d)/g,'$1.$2').match(/(\d+(?:\.\d+)?)\s*kcal/);if(mk)kcal=+mk[1];
-  else{const kj=norm(texto).replace(/(\d),(\d)/g,'$1.$2').match(/(\d+(?:\.\d+)?)\s*kj/);if(kj)kcal=Math.round(+kj[1]/4.184)}
-  const pg=busca(/tamano/)??busca(/porcion/,/por 100|100 ?(g|ml)\b/);
-  const r={kcal,p:busca(/prote/),c:busca(/hidratos de carbono|carbohidrat/),g:busca(/grasas? total|lipidos|grasas?\b|grasa total/),az:busca(/azucar/,/anadid/)??busca(/azucar/),pg};
-  const tiene100=/por 100|100 ?(g|ml)\b/.test(norm(texto));
-  if(!tiene100&&pg&&pg!==100){const f=100/pg;for(const k of ['kcal','p','c','g','az'])if(r[k]!=null)r[k]=Math.round(r[k]*f*10)/10}
-  return r;
-}
-
 var EQUIPO=[['manc','Mancuernas'],['barra','Barra y discos'],['banco','Banco'],['domi','Barra para dominadas'],['para','Paralelas'],['pesa','Pesa rusa'],['polea','Polea'],['rueda','Rueda abdominal'],['liga','Ligas'],['trx','TRX o anillas'],['cajon','Cajón o step'],['balon','Balón medicinal'],['cuerda','Cuerda para saltar'],['rodillo','Rodillo de espuma']];
 /* zona: [patrones del catálogo, nombres que también la cargan, nombres que no, cómo se dice] */
 var ZONAS={Cuello:[['Flexión-extensión cervical','Elevación escapular'],/tras ?nuca|encogimiento|remo al menton/,null,'el cuello'],
@@ -2858,7 +2826,7 @@ function vistaBuscarAli(){const LC=leerCant(A.q),qa=LC.q,ws=norm(A.q).split(/\s+
     const buscandoNet=sub==='base'&&qn.length>=3&&navigator.onLine&&(OFF.q!==qn||OFF.cargando);
     let gen=false;if(sub==='base'&&!lista.length){lista=sinMarca(base.filter(a=>!a.tec),qa);gen=lista.length>0}
     if(sub==='base'&&(gen||!lista.length)&&!buscandoNet&&OFF.q===qn&&OFF.bien===qn)anotarFalta(A.q);
-    cuerpo=(gen?`<div class="mut" style="font-size:13px;padding:12px 2px 4px">${buscandoNet?'Buscando esa marca…':'No tenemos esa marca.'} Estos son parecidos, con valores aproximados.</div>`:'')+lista.map((a,i)=>(i===corte?`<div class="seccion">${marcaN?'Otros de '+esc(marcaN):'Productos de tienda'}</div>`:i===corte2?'<div class="seccion">Más resultados</div>':'')+(c=>fila(a,i,c&&esc(c.txt),c?a.kcal*c.g/100:null))(cantPara(a,LC))).join('')||(buscandoNet?'<div class="mut" style="padding:14px 4px">Buscando…</div>':`<div class="mut" style="padding:14px 4px">No encontré ese alimento. Escanea su código o créalo tú.</div><button class="pill" style="width:100%" onclick="A.manual={n:A.q,kcal:'',p:'',c:'',g:'',az:'',pg:''};pintarAli()">＋ Crear alimento</button>`);
+    cuerpo=(gen?`<div class="mut" style="font-size:13px;padding:12px 2px 4px">${buscandoNet?'Buscando esa marca…':'No tenemos esa marca.'} Estos son parecidos, con valores aproximados.</div>`:'')+lista.map((a,i)=>(i===corte?`<div class="seccion">${marcaN?'Otros de '+esc(marcaN):'Productos de tienda'}</div>`:i===corte2?'<div class="seccion">Más resultados</div>':'')+(c=>fila(a,i,c&&esc(c.txt),c?a.kcal*c.g/100:null))(cantPara(a,LC))).join('')||(buscandoNet?'<div class="mut" style="padding:14px 4px">Buscando…</div>':`<div class="mut" style="padding:14px 4px">No encontré ese alimento. ${_nat()?'Toma foto de su etiqueta':'Escanea su código'} o créalo tú.</div>${_nat()?'<button class="btn" style="margin-bottom:10px" onclick="leerEtiqueta(A.q)">Leer su etiqueta</button>':''}<button class="pill" style="width:100%" onclick="A.manual={n:A.q,kcal:'',p:'',c:'',g:'',az:'',pg:''};pintarAli()">＋ Crear alimento</button>`);
     if(lista.length&&(hayMas||hayTec))cuerpo+=`<button class="pill" style="width:100%;margin-top:12px" onclick="${hayMas?'A.masQ=A.q':'A.verTec=A.q'};pintarAli()">${hayMas?'Ver más resultados':'Ver más variantes ('+Math.min(40,tec.length)+')'}</button>`;
 }
   else if(sub==='fav'){lista=(db.favAli||[]).map(aliPorNombre).filter(Boolean);cuerpo=lista.map((a,i)=>fila(a,i)).join('')||'<div class="empty"><div>🤍</div>Toca el corazón en un alimento para tenerlo aquí</div>'}
@@ -2875,7 +2843,7 @@ function vistaBuscarAli(){const LC=leerCant(A.q),qa=LC.q,ws=norm(A.q).split(/\s+
 function guardarBusq(q){q=String(q||'').trim().slice(0,40);if(q.length<2)return;db.busqAli=[q,...(db.busqAli||[]).filter(x=>norm(x)!==norm(q))].slice(0,5);save()}
 function busqRecientes(){const L=db.busqAli||[];if(!L.length)return '';return `<div class="row" style="gap:6px;flex-wrap:wrap;margin:12px 0 2px"><span class="mut" style="font-size:12px;width:100%">Búsquedas recientes</span>${L.map((q,i)=>`<button class="pill" style="padding:6px 12px;font-size:13px;flex:none" onclick="A.q=db.busqAli[${i}];pintarAli();const e=$('#qa');if(e){e.focus();e.setSelectionRange(99,99)}">🕘 ${esc(q)}</button>`).join('')}</div>`}
 function masOpcionesAli(){A.opc=!A.opc;const box=$('#aliOpc');if(box){box.remove();return}const d=document.createElement('div');d.id='aliOpc';d.className='card';d.style.cssText='margin:10px 0 0;padding:6px;animation:menuIn .22s both;transform-origin:top right';
-  d.innerHTML=[['⚡','Calorías rápidas',"A.rap={kcal:'',p:'',n:''};pintarAli();setTimeout(()=>$('#rap_kcal')?.focus(),60)"],['✍️','Crear alimento manual',"A.manual={n:'',kcal:'',p:'',c:'',g:'',az:'',pg:''};pintarAli()"],['⌨️','Teclear código de barras','teclearCodigo()'],['📸','Leer tabla nutrimental',"A.manual={n:'',kcal:'',p:'',c:'',g:'',az:'',pg:''};leerTabla()"]].map(([e,t,f])=>`<button class="mitem" onclick="${f}"><span>${e}</span>${t}</button>`).join('');
+  d.innerHTML=[['⚡','Calorías rápidas',"A.rap={kcal:'',p:'',n:''};pintarAli();setTimeout(()=>$('#rap_kcal')?.focus(),60)"],['✍️','Crear alimento manual',"A.manual={n:'',kcal:'',p:'',c:'',g:'',az:'',pg:''};pintarAli()"],['⌨️','Teclear código de barras','teclearCodigo()'],...(_nat()?[['📸','Leer etiqueta con la cámara','leerEtiqueta()']]:[])].map(([e,t,f])=>`<button class="mitem" onclick="${f}"><span>${e}</span>${t}</button>`).join('');
   ($('#linCab')||$('#qa').parentNode).after(d)}
 function repetirGrupo(i){const g=(window.ALI_GRUPOS||[])[i];if(!g)return;g.its.forEach(c=>db.comidas.push({...c,fecha:hoy(),comida:A.comida}));save();vib(30);SFX.comida();trasAgregar(g.its.length+' alimento'+(g.its.length>1?'s':''),g.its.length)}
 // --- Recetario ---
