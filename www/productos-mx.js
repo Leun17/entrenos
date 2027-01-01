@@ -9999,4 +9999,1017 @@ Banzitos|Banzitos|432|13|55.8|17.4|4.9|100||7401176100625
 Barra De Chocolate|Wild Protein|0|0|0|0||100||7804673911051
 Bayas Goji|Mister Natural|343|12|58|7||100||808806885858
 BellaVitano Sartori|Kirkland|414|27|0|34||100||11863125113
-Berry Medley|H-E-B|50|1|12|0|7|100||197870248752`;
+Berry Medley|H-E-B|50|1|12|0|7|100||197870248752
+Bocadillos de Espinaca y Alcachofa|Ocean Pier|292|8|20|20|3|100||772358031851
+Bollo Rústico|Kirkland Signature|257|7.9|51.6|2.1|4.7|100||648311
+Botanas De Camote Con Sal De Mar|Jackson’s|490|5|50|30|12|100||810192261284
+Burger Bun|Member's Mark|256|8.2|48|3.2|5.5|100||78742067148
+Cacao En Polvo|Turin|299|0.6|46|12.5|2.5|100||756774041045
+Cacao Sin Azucar|H-E-B|240|23|11|11||100||41220274772
+Camarones Al Coco|H-E-B|240|10|26|11|6|100||41220704088
+Camaron|Kirkland|57|12|0|1||100||196633960658
+Camarón Laguna Cocido|Miramar|41|8.3|1.1|0||100||6063791000158
+Caren De Cerdo Deshebrada Ahumada|Kirkland|197|19|1|13||100||196633926258
+Carne Al Pastor Veggie|Healthy Evolution|175|35|6.8|0.6||100||6503014016264
+Carne Molida De Res 88/12|Kirkland Signature|216|19.5|0.1|15.3|0|100||2616355024356
+Carne Molida De Res|Kirkland|216|19.5|0.1|15.3||100||2616355031828
+Carne Seca|H-E-B|370|64.8|0|11.8||100||41220750160
+Cashew Butter|Prime Earth|576|20.1|15.5|48.2|3.9|100||5060762030016
+Cecina de Res Extrafina de Centro|Real de Plata|120|19|2|3.5|0|100||2509596016306
+Cereal Cinammon Roll|Dyfferent|320|7|66|2|4|100||7757050000766
+Champiñones En Trozos|Great Value|25|3.3|3|0|0|100||605388343192
+Cheddar Premium|Ricos|88|0.6|8.5|5.7|1.4|100||79426921800
+Chicharrones Chile Limón|Alsuper|529|55.7|4.1|32.2|1.1|100||2080105161170
+Chile en Nogada|Kirkland Signature|214|7.3|6.5|17.6|6.5|100||4599887000006
+Chiles Chipotle en Adobo|H-E-B|20|0.4|4.1|0.2|4.1|100||197870054995
+Chipotlitas Galletas Con Arándanos Y Mantequilla|Hecho A Mano Cómo Antaño|503|7|67|23|17|100||665938040025
+Chocolate Amargo 70%|Puratos|515|8|30|42|0|100||8405310702187
+Chocolate Amargo con Caramelo y Sal de Mar|Lindt|402|5|55|18|53|100||9542444662
+Chocolate De Leche 34% Cacao|Puratos|550|6|54|35|50|100||8405310702033
+Chocolate|Holex|430|8|24|32|8.5|100||4000155000302
+Chorizo Cantimpalo|Daniele|290|39|2|14|0|100||736436839005
+Chorizo De Champiñón|H-E-B|167|11|6|11|0|100||197870245669
+Chorizo|Tapas Essentials|390|18|0|35|0|100||8410060889583
+Claras de Huevo|H-E-B|42|10|1|0|0|100||41220225378
+Classic Yellow Mustard|French's|59|4.2|1.2|4.2|0.4|100||41500767374
+Comolete Buttermilk Pancake Mix|First Street|342|8.3|71.7|2.5|11.7|100||41512186806
+Corazones De Lechuga|H-E-B|5|0.7|0.1|0.2||100||41220861873
+Costillas de Cerdo en Salsa BBQ sin Hueso|Member's Mark|181|11|14|9|13|100||4500543003767
+Cottage Griego|Lyncott|89|9.4|7.3|2.5|5.7|100||50109210637
+Coyotas De Guayaba|Coyotas Lourdes|402|5.8|61.3|14.9|44.9|100||6622105647023
+Crackirrones|Crickis|496|7.4|55.6|27.2|2.7|100||20859770
+Cranberry Walnut Loaf|Kirkland Signature|265|7.7|42.9|7|14.4|100||4701236000005
+Cream Cheese|Raskas|352|5.4|6|34|5.6|100||742832666381
+Crema De Avellana|Promanuez|603|14|22|51|17|100||660896019328
+Crema de Chile Habanero|Iik|742|0|1|82|1|100||543410566075
+Crujiente De Almendra|Kirkland|436|8.3|42.1|26.1|18.9|100||4688813000002
+Crujientes De Quinoa Con Chocolate Con Leche|Undercover|481|7|66|21|28|100||810070171254
+Crumble Manzana Y Canela|La Dispensa Italiana|409|3|68|13|27|100||8001918103212
+Crumble Pera|La Dispensa Italiana|409|3.6|68|13|27|100||8001918103236
+Danish Butter Cookies|Kelsen|523|5|65|27|26|100||77330349161
+Dijon Mustard Classic|Clovis|143|7.8|4.2|10.6|2.2|100||3077310521720
+Enkanton|Encanto|519|16|34.8|35.1|3|100||604722011452
+Ensalada Cesar|H-E-B|98|1.7|7.3|6.8|1.1|100||41220850693
+Ensalada Primavera|Orgánic|12|2|1|0|1|100||32601953935
+Espinacas|Taylor Farms|16|3|1|0||100||30223062288
+Fettuccine|Barilla|171|6.5|35.1|0.5|0.9|100||8076809576246
+Fideos Udon Salteados Estilo Teriyaki|Pulmuone|200|5|38|3|4|100||753214710790
+Fiery Gummi Bears|Seven Select|380|5|90|0|65|100||52548616922
+Flautas de Pollo|H-E-B|250|9|32|10|4|100||41220331499
+Fresa Enchilada|H-E-B|300|3|72|0|61|100||197870316376
+Fresas + Chile|Casa De Las Fresas|315|2.5|78|1|61|100||649453750041
+Fresas Rebanadas|H-E-B|32|2|6|0|0|100||41220134588
+Fresas y Zarzamoras|H-E-B|50|1|11|0|6|100||197870265179
+Frijoles Refritos Bayos con Jalapeño|H-E-B|90|6|13|1|1|100||9787022736
+Frijoles Refritos|San Miguel|90|6|13|1|1|100||24456001251
+Frutos Rojos|H-E-B|50|1|12|0|6|100||19787026519
+Fusilli Trigo Entero|Barilla|160|6.5|30.8|1.2|0.8|100||8076809579919
+Galletas Con Mantequilla|Aunt Baker|511|6|70|23|27|100||400000677460
+Galletas Glaseadas|Kimberleys|399|3|63|15|38|100||770981830216
+Galletas Sabor Canela|Zulema Repostería Y Pan Case|514|7.1|60.3|27.2|19.6|100||610985189265
+Galletas Sabor Chocolate con Relleno Cremoso|Toscanas|472|5.8|70|18.8|39.7|100||77204003533
+Galletas Sabor a Chocolate|Maribel|466|6.3|70.6|17.6|27.5|100||77204003588
+Gatorade Powder|Gatorade|26|0|6.4|0|6.4|100||36731400000
+Gelatina Cereza+Fresa|D'Gari|6|1.5|0|0||100||735257003268
+Ghee|H-E-B|900|0|0|100||100||41220365012
+Gomi Ramen|Grupo Altero|64|0|16|0|16|100||788843360016
+Gomitas|Gomitas|344|5|81|0|67|100||197870095738
+Gomitas|Wonkandy|340|4|81|0|73|100||8436602614055
+Gouda Cheese Sticks|H-E-B|404|22.9|3.1|33.3|2.2|100||197870230313
+Grated Parmesan Cheese|H-E-B|440|35|7|32|0|100||41220124442
+Gummi Worms|7-Select|373|7|84|1|63|100||525485883356
+HEB Olive Oil Extra Virgen|H-E-B|830|0|0|92||100||41220703494
+Haabero Y Flamas|Zaaschila|40|0|8|0.5||100||636817262654
+Harina De Almendra|Higher Harvest|610|20|13|53|7|100||41220359097
+Harina de Maiz Masarepa|Goya|389|7.4|89.9|0||100||41331057769
+Highland Collection Shortbread|Campbells|515|5.8|61.7|27.5|21.6|100||5010909003403
+Hot & Spicy Ramen|Nissin|364|8.9|46.5|15.9|1.1|100||703057810163
+Hummus Pepita De Girasol|H-E-B|236|8.1|4.9|20.5|0|100||41220233236
+I Can’t Believe It’s Not Butter Untable|I Can’t Believe It’s Not But|546|0|0|60.7||100||8719200196582
+Iceberg Lettuce|Mr. Lucky|15|1|2|0|0|100||796631731320
+Jamón Serrano HEB|H-E-B|253|30.3|0.9|14.2||100||41220583997
+Jamón Serrano|Loriente|250|34|1|12|1|100||8421384126094
+Jamón Serrano|Tapas Essentials|227|28.6|0|12.5|0|100||854485006220
+Jamón de Pavo Virginia|Hill Country Fare|143|12|8|7|0|100||197870077611
+Jugo De Manzana|H-E-B|42|0|10.4|0||100||41220228348
+Kewpie Mayo|Kewpie USA|705|2|1|77|0|100||33357051272
+Lasagna De Quesos|O'sole Mio|148|7|12|8|3|100||779566260714
+Leche Saborizada Sabor A Helado De Capuccino|Santa Clara|58|1.7|7.1|1.9|2.4|100||6508055364220
+Lomo De Cerdo Deshiesado Y Adobado|Adaptable Meals|155|21|2|7|0.6|100||2540483010588
+Lomo de Cerdo en Trozo|Wild Fork|206|20|0|14|0|100||282166007608
+Macarrones Con Queso|Panera|217|8|17|13|3|100||77958791496
+Macarrones Helados|Papila|318|8|40|14||100||843657741199
+Mejillónes Enteros|Camanchaca Premium|95|13.7|4.3|2.6|0|100||793573267085
+Mezcla Califronia|La Huerta|19|2|2.8|0|2.3|100||2564047903017
+Milanesa De Pechuga De Pollo Cruda|Pilgrim|102|19.8|3|1.2||100||2511827024103
+Milanesa De Pollo Organico|Terramaya Organica|99|21.9|0.7|1|0|100||201161376571
+Milanesa de Lomo de Cerdo|Wild Fork|206|20|0|14|0|100||234332539147
+Molida De Pavo|Kirkland|135|18.5|0|6.8||100||2112979153477
+Monk Fruit Sweetener|Splenda|360|0|90|0|90|100||722776005316
+Monterey Jack|Sargento|376|22|0|32||100||46100357392
+Monterrey Jack|Sargento|369|23|1.7|30||100||46100309261
+Mozzarella Enrollado En Pierna De Cerdo|Daniele- Inc|283|25|3|19||100||736436709575
+Muffins Chocolate|Kirkland|422|5.6|54.3|20.3|29.2|100||4696932000001
+Muffins Frambuesa Limón|Kirkland Signature|354|4.2|43.3|18.2|23.2|100||4703491000004
+Muffins Surtido|Costco|374|5.2|51.6|16.3|30.1|100||4900800000001
+Muskox Sin Piel|H-E-B|141|25.9|0.3|4|0|100||41220526550
+Nueces Mix Sin Sal|H-E-B|610|19|13|53|4|100||197870253152
+Obleas De Amaranto|Natured|76|11.3|3.5|1.4|0|100||754169518028
+Orange Marmalade|Smucker´s|141|0.4|34.8|0.1|30.9|100||51500782767
+Oreo Pastel De Cumpleaños|Nabidco|470|5|68.1|19.7|37.3|100||7622202836848
+Original Pasta Sauce|Panzani|55|1.5|6.5|2.6|5.8|100||3038354216201
+Paleta De Coco Base Agua|Helados Regia|119|1.3|21.3|3.2|16.2|100||781159045486
+Paleta PicaFresa Intenso|Vero|353|1.5|84.6|0.3|74.7|100||622202374050
+Pan para Hamburguesa|Hill Country Fare|274|8.6|46.9|5.8|3.3|100||197870280189
+Papas Con Aceite De Aguacate Y Chile Verde|Boulder Canyon|517|8|56|29|3|100||708163261107
+Papas de Idaho|Lamb Weston|168|3.7|28|4.6|0.7|100||44979992072
+Pasta Alfredo Con Pollo|Costco|150|10.8|14.4|5.5|0|100||2611634017821
+Pastas de Sémola de Trigo Duro con Ají y Espinacas|Tarall'Oro|185|7|37|1|1|100||659920006021
+Pasta|Yemina|173|5.5|36.7|0.5|0.3|100||10248765197
+Pastel De Zanahoria|Kirkland Signature|380|4.4|43|20.9|31.3|100||4697995000007
+Pastel Quedo Con Guayaba|Costco|292|4.6|30.2|17||100||4702584000006
+Pastel Vegancito|Mimosa|268|2|47|8|33|100||799192526466
+Peanut Butter|Delicious Cream|610|29|15|46|7|100||591360649614
+Pechuga De Pollo Rostizada Y Sazonada Dorada En Aceite|Columbus Craft Meats|106|21|1|2||100||73007102565
+Pechuga de Pavo Horno|Kirkland Signature|100|22|1|1|1|100||2047500018164
+Pechuga de Pavo al Horno|Kirkland Signature|100|22|1|1|1|100||2047500017006
+Peeler Gomitas Sabor Uva|AMOS|362|3.2|87.3|0|52.3|100||6936756263977
+Peelera Gomitas Sabor Durazno|AMOS|357|3.2|86|0|55.7|100||810179084015
+Peelerz Gomitas Sabor Lichi|AMOS|365|3.3|88|0|53|100||400000714066
+Peelerz|AMOS|355|6.1|81.2|0.6|60.7|100||6936756264011
+Peele|AMOS|355|3.4|85.3|0|51.7|100||810179084028
+Pierna Y Muslo De Pollo Organico|Terramaya Organica|219|15.4|3.9|15.3|0|100||2632612018869
+Pitted Black Olives|Carbonell|130|1|0|14||100||8410010404262
+Pollo Criado Sin Antibióticos Añadidos|Kirkland|183|19|11|7|2|100||1766800
+Polvo Para Preparar Budin|D'Gari|100|2.5|19.1|1.5|14.9|100||735257003794
+Proteína Vegana sabor Cacao|H-E-B|344|70|2.8|6|0.7|100||197870149356
+Pudin Arroz Con Leche|D'Gari|100|2.5|19.1|1.5|14.9|100||735257003817
+Puré de Papa Yukon Gold|Main St. Bistro|132|2|13|8|1|100||71117617320
+Puré de Pera|Heinz|81|0.2|19.9|0|13|100||608875010515
+Pétalos De Salchichón Extra|Charcutería Noel|380|23|5|30|4|100||8410783354856
+Queso Chester|Laurel|368|26|3|28||100||503015205024
+Queso Chihuahua Menonita Rebanado|H-E-B|370|23|0|31|0|100||197870107462
+Queso Crema con Mango Habanero|H-e-b Deli|310|8|9|27|8|100||197870138480
+Queso Feta|Athena’s|261|15.3|3.5|20.6||100||70277626296
+Queso Gouda Rebanado|H-E-B|355|24.9|2.2|27.4|2.2|100||41220304684
+Queso Gruyere|Elite|400|27|1|32||100||2509142004559
+Queso Mezcla Mexicana|Hill Country Fare|347|24|2|27||100||197870057651
+Queso Parmesano Reggianito|Hill Country Fare|362|32|0|26||100||41220960460
+Queso Tipo Cheddar Rallado|H-E-B|403|21.4|7.1|32.1|0|100||41220067589
+Queso de Cabra Finas Hierbas|H-E-B|274|14.8|4.9|21.7|0|100||41220651313
+Rub Para Carnes Blancas|Modelo|292|4|60|4|27|100||760573096205
+Salchicha Ahumada Polaca|HCF|160|18|3|8|1|100||197870042312
+Salmon Atlántico Ahumado Candy|Latitude 45|348|21.1|10.5|24.6|10.5|100||688264498896
+Salmon Wellington|Es al|270|10|17|18|2|100||327331191116
+Salmon|Member's Mark|189|18.8|0|12.6|0|100||78742188072
+Salmón del Atlántico|Member's Mark|214|18|0.5|15.6|0.5|100||7874218807
+Salsa Agridulce de Zarzamora|Cocina Mestiza|76|0|19|0|18|100||701662007092
+Salsa Arrabiata|Ammorialimentos|100|1|5|8|2|100||733109382776
+Salsa Blanca Piquín|HEB Experts|274|0.9|9.9|25.7|4.3|100||197870053240
+Salsa La Mandona|Del Primo|13|0|4|0|0|100||790208008044
+Salsa Para Alitas Mango Habanero|H-E-B|124|0.4|29.8|0.4|28.1|100||197870320588
+Salsa Para Pasta Garlic & Herb|H-E-B|50|1.7|9.2|0.7|4.7|100||197870072227
+Salsa Roja Jalapeño|HEB Experts|334|3|4|34|3|100||197870053264
+Sazonador Pimienta Limon|Hill Country Fare|80|2|15|1|6|100||41220075997
+Selection By Rimi Salchichon|Rimi|333|24|3|25|2|100||4752050611458
+Semillas De Girasol Original|Leo|300|11.5|5.3|25.9|0|100||604722012169
+Skippy Reduced Fat Creamy|Skippy|559|21|41|35|12|100||62646592622
+Sour Gummy Bears|7-Select|380|5|90|0|64|100||52548616878
+Sriracha|Thai Prestige|87|0.9|19.2|0.7|12.5|100||8850866114906
+Strawberry Blend|H-E-B|50|1|11|0|6|100||197870265186
+String Cheese|H-E-B|294|29|4|18||100||197870091280
+Sugar Free Chocolate Covered Pistachios|Mister|531|15|39|35|8|100||808806886596
+Sushi Rice Oriental Food|Keemaki|111|5.2|22.1|0.2|0.3|100||654032005115
+Talapia Filete Empanizado|H-E-B|200|14|16|9|1|100||41220704163
+Tiramisu|Kirkland|310|4.3|26.5|20.8|24.1|100||4648087000009
+Tiramisù|Dessert Italiano|273|4.3|35.6|11.3|18.8|100||816854020381
+Tortillas de Harina de Trigo|H-E-B|320|7|49|11|0.5|100||41220969609
+Tortillas de Maíz con Proteína de Chícharo|Santo Corral|200|14|34|1.5|0|100||503061867085
+Tostadas Artesanales|Tosthadas|450|5|55|23|0|100||7713042219585
+Tostadas De Maíz|Hill Country Fare|470|7|57|24|1|100||41220049998
+Totopos (Elaborados con Ligeritas)|H-E-B|460|6|66|19|0|100||197870283890
+Turkey Bacon|Costco|165|21|0|9||100||791241502001
+Tuxedo|Costco|358|5.5|37.9|20.5||100||4681266000001
+Té de Jengibre con Kombucha Sin Cafeína|H-E-B|5|0.3|0.3|0.2|0.1|100||41220958825
+Vegetales Mediterráneos Sazonados|Chef Hak’s|45|1|8|1|3|100||810047632467
+Vegetales Para Asar|Tattoed Cheff|99|2|7|7|3|100||850044599882
+Vleesproduct Van Gegaard Rundvlees In Saus|Brookland Products|148|15.6|5.1|7.2|1.7|100||8710871412827
+Waffles Mantequilla|Smart|190|4.7|32.5|4.5|2.4|100||760571112723
+White Truffle Extra Virgin Olive Oil|Preferisco|140|0|0|15||100||889398060403
+Arándano|La Campagnola|276|0|69|0|58|20||7793360806308
+SANISSIMO Galletas de Arroz y Quinoa||344|7.1|78.1|0.3|0|360|q|7501030455363
+Aceite de Oliva||900|0.2|0|100|0|100||7501791608640
+Leche Deslactosada||44|3|4.6|1.5|4.6|100||7501161500222
+Bon o Bon Chocolate|Arcor|533|6.7|46.7|33.3|40|15||7802225511186
+Sal con Ajo||0|0|0|0|0|70|q|7501020301632
+Cofler Blanco con Chocolinas|Arcor|545|8.2|57|32|51|25||7790580127336
+Pasta de Tomate|Kern's|45|1|9|0|0|30||88313326062
+Grapeseed Oil|Coppola Salerno|124|0|0|13.9|0|500|q|5060323902912
+Organic Chopped Tomatoes|Hillfield|22|1.2|3.5|0.1|3.5|400|q|5060323907825
+Colline Salernitane Extra Virgin Olive Oil PDO|Coppola Salerno|824|0|0|91.6|0|500|q|5060323901830
+Extra Virgin Olive Oil (100% Italian)|Coppola Salerno|824|0|0|91.6|0|100||5060323900192
+Extra Virgin Olive Oil Monocultivar Coratina|Coppola Salerno|824|0|0|91.6|0|500|q|5060323905456
+Extra Virgin Olive Oil Monocultivar Nocellara|Coppola Salerno|824|0|0|91.6|0|500|q|5060323905449
+Extra Virgin Olive Oil Monocultivar Ogliarola|Coppola Salerno|824|0|0|91.6|0|500|q|5060323905463
+Extra Virgin Olive Oil With Basil|Coppola Salerno|900|0|0|99.1|0|250|q|5060323905432
+Extra Virgin Olive Oil With Black Truffle|Coppola Salerno|824|0|0|91.6|0|250|q|5060323907443
+Extra Virgin Olive Oil With Chilli Pepper|Coppola Salerno|900|0|0|99.1|0|250|q|5060323902615
+Extra Virgin Olive Oil With Lemon|Coppola Salerno|900|0|0|99.1|0|250|q|5060323902820
+Clarificado de Manzana||32|0|8|0|8|100||7501013105414
+Anteaox / Zaaté||10|0|2|0|0|100||7503037020384
+Yoghurt sabor Durazno||83|2.8|14.1|1.7|12.2|125||7501040075674
+Chorizo Argentino||340|16|4|29|0|300|q|7501182301075
+Chorizo de Cerdo||340|16|4|29|0|100||7501182300368
+Cumbre|Juan Valdez|397|14.4|40.2|15.4||454|q|7701362003540
+Flan con Fructosa|Santiveri|392|1.4|96.4|0|94|128|q|8412170006119
+Gran Tradición||850|0|0|92||100||7501039123898
+Lactibu sabor Fresa||72|1.5|11|2.5|9|100||7502261265431
+Agua Purificada Retornable||0|0|0|0|0|100||7501055305681
+Frijoles Bayos Enteros||62|4.1|9.7|0.6|0.5|100||7501052424613
+Queso Oaxaca||307|22.5|2.5|23|2.5|100||7501040080319
+Galleta La Oliva Chocolate y Platano 48 G||420|7|50|19|21|48||7503020977206
+Chokis||469|5.5|64.7|20.9|30.9|38||7500478008247
+Aceite Comestible Puro de Soya||900|0|0|100|0|100||7506495010874
+Helado con Grasa Vegetal sabor Chocolate y Vainilla||162|0.9|29.4|4.5|27|100||7506390201520
+12 Grain||283|11.6|37.2|4.7|9.3|100||7503027068075
+Corn Tostada de Maiz||483|6.9|65.5|24.1|3.4|100||7501184200215
+Salsa de Chile Fresco||20|1|4|0|3|100||7501102300171
+Galleta Chocolate||446|8.7|62.3|18.1|7.8|100||7500462863210
+Matcha Latte Powder||21|0|3|1|0|100||7502264763903
+Super Cookies||509|7.4|58|27.4|15.5|100||7502249132069
+Crunchy Pinut Spreds||572|26|19|42||15||7503017189070
+Hotcakes - Pearl Milling||208|8|32.2|5.2|7.5|40||7500478034147
+Ket Bar||480|17.8|23.4|35|4.4|30||7503037074684
+Pepitas de Girasol||577|19.3|12.9|48.9|2.7|15||7501071304705
+Pilgrims||252|16|11.5|16||100||7502004716794
+Rice Cake Integral||391|9.8|81.3|3|0.4|10||7500478035182
+Simisure||240|12|43|2|21|290||7502229432363
+Tortillas de Harina||290|9|46.9|7.4|6|26||7506495022280
+Yogurt Griego con Monk Fruit||74|7.1|6.8|2||100||7501040076091
+Aceite de Oliva Extra Virgen||840|0|0|93.3|0|15||7500093376202
+Fresh Medjool Dates||282|1.8|62.2|0.1|62|46||7500464254429
+Jamón de Pavo y Cerdo||100|11|7.6|2.9||17||7501020564389
+Proteína Simi||393|86.7|8.3|0|0.8|30||7501709451023
+Karate con Churrumais con Limoncito - Karate||494|13.8|49.5|26.8|6.9|140||7500478031054
+Super Rebanaditas||360|0|80|2|48|100||7502225960020
+Chilorio el Original||336|23.6|0.2|26.7|0|100||7501023508267
+Emperador||457|3.3|73.3|16.7|33.3|100||7500478015153
+Galletas de Arroz||373|8.1|78.6|2.9|0|100||7503022068049
+Jumbopack Cal-C-Tose||374|1.8|88.5|1.4|80|100||7506205804700
+Sealect Trucha Arcoiris||131|23|2|3|2|100||7501475500871
+Stevia||4|0|1|0|1|100||7501096202697
+Vermicelli Fideo Chino||340|0.8|85|0|0.8|100||7501413507238
+Brachis Malanga||460|3.1|76|16|2.6|30||7501146011811
+Granola Don Luis Cereales Horneados||464|8|64|13.2|24|25||750148580085
+Granola Don Luis sin Azúcar Añadida||436|12|66.7|11.7|6.7|30||750148580074
+Griego sin Azúcar - Danone||72|5.9|7.6|2||120||7506443107670
+Mayonesa Balance Aceite de Aguacate||261|0.7|10.1|24.3|5.8|100||7501003306333
+Mayonesa||644|1.3|1|70.5|1|100||7501005103084
+Milk||60|3|5|3|5|100||7501216820602
+Mostaza Preparada||84|4|8|4|2|5||7501003303653
+Totopos de Maíz||464|6|58|23|4|100||7501411614051
+Yogurt Estilo Griego con Coco - Lala||118|6.2|15|3.8|13.8|125||7501020567601
+Papas Fritas con sabor Chile y Limón Ardiente||459|7.1|51|25.2|1.5|56|q|7503032991894
+Zuko Jamaica||1|0|0.4|0|0|100||7503032460062
+Nuggets Pechuga de Pollo||220|15.5|17.5|10|0.5|20||7501518494594
+Refresco Squirt sabor Toronja||36|0|9|0|9|100||7501071120305
+Kombucha||30|0|8|0|1|377|q|7503026985069
+Americano Le Castell||240|1|18|18||100||7501032601058
+Atún Aleta Amarilla con Soya en Agua con Aceite||109|16|1|4.5||90||7501041420039
+Avena Instantanea Manzana y Canela - Quaker||345|10|65|5|20|40||7500478033294
+Gerber Snack||55|0.8|11|0.8|7.5|95||7506475115421
+Pop Queso Cheddar||586|5.2|36.2|46.7|0.9|30||7500810013564
+Arroz a la Mexicana Listo para Comer||155|2.8|35.3|0.3|4|100||7501071307843
+Lala Plenia Pechuga Pavo||70|14|1.1|1.1||17||7501020569568
+Queso Americano||346|20.5|3|28||100||7501040078002
+Brilliante Tehuacán Sparkling Natural Water||0|0|0|0|0|100||7501480700075
+Pita Crisp Ajonjoli||400|15.2|59.3|11.3|1.3|100||7502209113046
+Arroz||353|8|78|1|78|100||7501079310203
+Café Punta del Cielo||30|1|3.8|1.2|2.2|100||7503004722044
+Harina de Quinoa||370|16.5|69|6.3|0|100||7503027540144
+Harina para Brownies||244|10.8|34.1|7.2|20.3|330|q|7503020188817
+Leche Star Milk||46|3|5|1.5|5|100||7501173401043
+Leche||57|3|5|3|0|100||7503005126032
+Orange Juice Without Pulp||45|1|10|0|10|100||7500093839691
+Organic Oat Milk||51|1|8|1|5|100||7503024877236
+Protein Bar||466|28.6|32.7|24.5|18.7|100||7503033983386
+Purified Water||0|0|0|0|0|100||7501055342600
+Queso Orgánico Semi Maduro y Oaxaca||330|20|8|24|8|100||7501639311343
+Red Fruits Té||1|0.1|0|0|0|100||7502252482236
+Ventresca de Atún||185|26.8|0|10.9|0|100||7501007809809
+We Are Water People||0|0|0|0|0|100||7503016859394
+Arroz Integral y Quinoa||131|3.9|26.3|1.1||100||7501071304774
+Avena||336|12.6|58.7|5.7||100||7501253612536
+Bigotes sabor a Chocolate||338|6.3|40.6|16.7||80||7500810030974
+Cal C Tose Licuado Avena Plátano - Cal-c-tose - Cal-c-tose||54|3.6|9.5|0.2|6.3|13||7506205815942
+Cariocas||445|7|66|17|2|100||7501393200389
+Carne para Hamburguesa||250|13.4|8.7|17.9||56||7501389320473
+Cereal de Trigo||317|11.3|63.1|2.1|12.9|100||7506495022143
+Cetonas Bhb||77|0.9|3.8|6.5|0.3|240||7503041640912
+Crema Levia||260|3|6|25|3|100||7501052572482
+Crujisanas||364|5.7|61.9|10.4|11.7|30||7503025019161
+Fajitas||270|18.4|5.6|19.3||100||7501040047732
+For-T||344|11|66|4|26|12||7503003741572
+Galletas||483|4.9|67.4|21.5|26.8|30||7501030433712
+Granos Ancestrales||106|3.8|21.5|0.5||100||7501071304644
+Great Value Leche Deslactosada - Great Value - Great Value||48|3.1|4.8|1.8|4.8|100||7506495014216
+Harina de Almendra||637|21|19|53|5|100||7506495007553
+Hot Cakes de Trigo y Amaranto||162|8.6|24.5|3.3|2|40||7500464220103
+Ketopia||520|11.4|10.6|48|2.4|12||7502280922896
+La Lechera - Nestle||418|8.7|80.5|6.8|80.5|22||7506475113854
+LacDel Plus||57|3.1|4.8|2.8||100||7501055905706
+Lacdel||36|3.1|4.8|0.5|4.8|240||7501055915583
+Liconsa||44|3|4.8|1.4|4.8|100||7503023812733
+Lomo de Cerdo Ahumado||132|18.8|0.6|6|0.5|100||7501703720514
+Lucky Charms - LC||383|6.7|83.3|3.7|29.7|30||7506475115032
+Malvinas||451|8|72|14.6|25|100||7502233118734
+Mermelada||220|0.2|54.5|0.1|42.4|10||7502261268678
+Müsli Almendrasi||368|7.5|78.9|2.5|33|100||7501008044032
+Nieve de Almendras y Nuez||193|2.4|25.8|9|17.8|54||7506306417939
+Pan Multigrano||287|26.6|28.2|7.5||60||7503006425400
+Pan Árabe Blanco||314|11|63|2|13.8|65||7503001862477
+Panecillos de Salvado||445|8.2|57.6|20.2|23.3|20||7502249131857
+Papatinas||486|6.6|47.7|29.9|1.4|31||7500810012284
+Penne Rigate||76|2.9|15|0.6||100||7502261271197
+Queso Gouda de Leche Entera y Pasteurizado de Vaca||370|21|2|31||100||7503006791666
+Ruffles Mega Crunch Flamenco Hot||392|5.6|46.7|20.3|2.5|36||7500478033843
+Salchicha de Pavo Aleman||201|16|0.8|14||136||7501689025047
+Sustituto de Crema||21|0.1|3|0.9|3|15||7501058642172
+Tostadas||481|6.8|58.3|24.5|0.8|100||7506495069292
+Vegetales Listos||144|1.5|8.3|11.6|1.1|149||7503004046164
+Waffles de Mantequilla||242|5.2|35.5|8.8|3.2|35||7501791670371
+Cacahuate Blanco Tostado||600|26|13|50|3|100||7503018053127
+Cheetos Switch Ruffles||563|5|52.3|37|0.7|30||7500478041008
+Yogurt Natural||76|2.9|12.4|1.6|10.6|900||7501040075995
+Barritas Goji & Fresa||460|20.3|56.6|13|8.4|100||7500464121530
+Granola Branli 5 Semillas||436|15.3|56.9|16.4|8.9|300|q|750107130434
+Granola Quaker Almendras Pasas y Miel||386|9.5|63.4|10.5|40.3|360|q|750176180421
+Granola Quaker Miel y Almendras||398|10.4|62|12|36.9|360|q|750176180423
+Fideo 2||346|11.8|71.2|1.6|2.8|100||7501018310035
+Amaranto con Chocolate||515|8|59|27|41|100||7503000013450
+Barra de Cacao, Arandano y Almendra||460|17|19|35|10|100||7503016015516
+Barras Orgánicas de Amaranto||401|7.3|78.2|6.6|30.4|100||7502219831039
+Claras de Huevo||42|10|1|0|0|100||7502232252002
+Crosse Blackwell||79|4.5|10.7|2|3.2|100||7501001604387
+Frubotanas||420|6|63|16|17|100||7502254330139
+Galleta de Avena con Nuez||390|7|46|20|15|100||7503014208026
+Granola Almendra Coco||435|10.8|56|18.6|25.1|100||7503027946199
+Habits||370|70.5|13.6|5.3|1.1|100||7501468149797
+Harina de Amaranto||387|16.7|68.1|7.5|63.2|100||7503027540168
+I Am Nutz||557|13|43|37|12|100||7503028419067
+Jamon de Pierna York||115|18.2|1.1|4.2|0.6|100||7501040076763
+Jugo de Mango 100%||56|0|14|0|1.4|100||7501036100328
+Lápiz de Color||83|0|20.7|0|17.5|100||7506390202213
+Manzanita Deliciosa||19|0|4.8|0|4.8|100||7501479300057
+Mct Oil||130|0|0|14|0|100||7503025737362
+Miguelito||380|1|95|0|79|100||7502263310306
+Natures Heart||1|0|0|0.6|0|100||7502252484896
+Pan Pita Integral||260|9|53|0|5|100||7503023861014
+Polvorones||572|10.9|3.4|57.3|0|100||7503027304340
+Proteine Vegetale||283|52.8|11.4|2.8|0|100||7503027679035
+Queso Panela Desmoronado||328|22.5|2|25.5|2|100||7501594377392
+Salsa||0|0|0|0|0|100||7501012800037
+Skittles||403|0|91.4|4.2|74|100||7502226817064
+The Priginal Ranch||420|1|3|44|3|100||7501071905049
+Tostadas de Maiz con Nopal||500|8.3|75|16.7|0|100||7503024268362
+Aderezo Cesar||305|2|9|29|6|500||7501791664165
+Filete de Tilapia||216|9.4|28.7|7.1|1.8|250||7501891602159
+Huevo de Libre Pastoreo||145|12|0.2|10||100||7503044340048
+Leche - Lucerna - Lucerna - Lucerna - Lucerna||55|3|4|3|4|1000||7501837601017
+Leche Deslavtosada Light||36|3.1|4.8|0.5|4.8|100||7501158400252
+Leche Querétaro Deslactosada||44|3|4.6|1.5||250||7501300800213
+Leche Óptima 2%||50|3.1|4.8|2||100||7501052510217
+Mantequilla sin Sal||729|0.8|1.4|80|1.4|100||7501253650484
+Palomitas Inferno - Act II||456|6.7|41.1|34.4|1.1|90||7501006560435
+Pan Pita Don Elias||278|10.8|56.5|1||60||7503022178359
+Pesto||400|5|7|40|3|45||7503020264061
+Polvorones - Milena - Milena||490|5|65|23|43|100||7502261260962
+Queso Cabras Finas Hierbas||267|15.3|8|19.3||140||7501791670524
+Salchicha Viena||193|10|10|12||100||7503007631435
+Tilapia Emoanizada||216|9.4|28.7|7.1|1.8|100||7501791602259
+Trozos de Pechuga||224|15.4|20.6|8.9|1.3|130||7501072212887
+Veggie Soup||28|0.9|4.7|0.1|1.9|357||7500464563934
+Yogurt Bebible sabor Berries||76|2|12|2|12|220||7501052500263
+Yogurt de Fresa||80|2.5|15|1.1||100||7502261257900
+Yogurt||64|2.1|11.5|1.1|9.5|50||7501104000628
+Yoplait sin Azúcar Añadida Fresa Natural||57|3.6|6.8|1.7|5.5|100||7501040075230
+Arroz Bomba||300|6|66|2||50||7503017898309
+Arroz Super Extra||125|2.7|28|0.3|0.1|100||7501071300165
+Queso Monterrey||370|23|2|30||100||7501173415262
+Norteňas||394|3.9|48.8|20.1|0.4|100||7501478412034
+Totopos||430|6|52|22|0|100||7500366002005
+Colichip Chile Natural||328|7|53|10||50||7503030075138
+Dark Bites||511|5.4|56|29.5|52.2|43||7501024524242
+Hershey's Fresas con Crema||526|5.1|64.4|27.5|43.7|100||7501024599356
+Hershey's Kisses Cereza||447|5.7|65.7|17.3|62.2|5||7501024546138
+Lasco||450|17.5|60|15||40||750001243851
+Not Chicken Spicy Bites||156|15.8|4|8.5||100||7500464985880
+Nutri Yogurt sabor Nuez y Cereales 450g||151|3.9|26.7|3.6||200||7501020567847
+Orejitas||559|7.4|60.4|32|21.1|71||7501030431169
+Requerido||260|16|14|18||100||7502217720823
+Rikopollo Tomate||121|3|16|5|2.5|100||7506192508773
+Stick de Pepperoni||355|27.7|4.9|24.9|1.2|28||7501040072475
+Tostadas Horneadas - Cuadraditas - Cuadraditas||360|8.3|60|10|1|12||7503035279029
+Totis||500|6|51|30||55||7500366004832
+Trail Mix Bar||398|7.7|63.4|12.6|20.3|30||7503015772113
+Triki-trakes Bombón||490|4.3|67.8|22.1|30.9|100||7500810032251
+Aderezo Jalapeño||274|0.8|11.2|25.1|7|15||7501003308498
+Pollo en Mole||258|9.6|44.4|6|8.7|100||7501052488004
+Queso Asadero||288|21.3|5.7|20||100||7501158413221
+Chocolate en Polvo||68|3.8|12.4|0.3|11.2|100||7501014302164
+Aceitunas con Hueso La Costeña||121|0|0|13|0|100||7501017043798
+Aderezo de Mayonesa||377|0|11.8|36.2|4.7|100||7501003302489
+Agua Alcalina||0|0|0|0|0|100||7500525197146
+Arroz Salvaje||286|11.8|59.9|0.9|2|100||7501111105118
+Chilorio||163|13|3|11|0|100||7501542570103
+Choco Krispis||381|5|86|1|29|35|q|7501008019443
+Chocolate con Leche||550|7|54|34|44|100||7503021333476
+Corn Flakes||380|8|86|0|10|100||7500525159656
+Galletas Decoradas a Mano||447|6|72|15|38|100||7502230621466
+Jamón a las Finas Hierbas||115|19.5|2.3|3.2|0|100||7503001475943
+Jocoque Seco||184|10.9|13|9.9|0|100||7501852912501
+Jugo de Manzana||50|1|12|0|2|100||7503008307100
+Jus Zanahoria||30|1|8|0|0|100||7500462118013
+Kefir con Coco||59|3|5|3|5|100||7503027123064
+Leche Entera||58|3.1|4.7|3|0|100||7503035841233
+Mafer Premium||540|27|10|45|3|100||7500478010134
+Milanesa de Pechuga de Pollo Natural||117|23.4|0.7|2.3|0|100||7503022686922
+Mándolin Kombucha||21|0|4.8|0.2|0.2|100||7500464290342
+Pulpa de Aguacate||183|2|10|15|1|100||7503036841027
+Queso Amarillo Rebanado||260|16|0|22|0|100||7500525212115
+Salsa Jalapeño||180|0|5|17|3|100||7503018274485
+Salsa Teriyaki||200|2|47|0|38|100||7503009765558
+Salsa Tomate Receta Casera||302|7.9|54.2|5.9|1.2|100||7503039045637
+Aderezo Arúgula||538|2.5|3|57||100||7503018987293
+Aderezo con Salsa Picante Frank's||281|0.9|10|26.5|5|15||7501003303950
+Aemeja Preparada||173|5.9|35.6|0.8|1.4|100||7501018314583
+Albóndigas Fully Cooked de Res Premium Beef||294|22|2|22||100||7501389321999
+Alitas Jalapeño||216|21|3.1|13.3|1.8|100||7501101501838
+Alma Dulce Cajeta Artesanal||435|6.7|83.3|8.3||100||7500463171543
+Amaranthine||90|2|19|2|2|30||7500464094513
+Arroz con Frijoles||109|2.9|21|1.5|0.2|100||7501018315603
+Avena Gourmet Artesanal Pistache||127|2.4|21.7|3.4|7.1|25||7503025742151
+BP Isolate Protein||112|25|1.3|0.8||32||7503032224480
+Barritas de Pescado Empanizado||231|7.6|28.8|9.5|3.6|100||7501135900812
+Beef Jerky||340|6.9|42.9|15.7||100||750251513773
+Berries And Seeds||446|9|61.2|18.4|28.7|35||7503039263260
+Bisquet||460|8|44|28|9|160||7501621920010
+Bistec Adobado||138|27|5.2|0.7||100||7500463581540
+Blueberry Waffles||330|7|47|13|18|100||7500525357199
+Burger Käse||281|15|5.4|22|5.4|100||750874021068
+Bye Bye Muu Light - Silk - Silk||40|1.6|4.9|1.6|0.9|100||7506443107168
+Cacahuate Estilo Español||420|25|50|13||100||7503013377020
+Cacao Tortuga||510|7|23|39|20|100||7500465061620
+Cacao en Polvo Organico - La Casa Del Jugo||117|6|12|5|2|20||7503021919113
+Capuchino Moka Gardello - Caffe Gardell9||458|6.7|65.8|18.3|35.8|12||7503011960361
+Carne Seca - Botanas SEÑECTAS||313|40|23.2|7.2||50||7503000739060
+Carne para Hamburguesa de Res y Cerdo||264|13.8|4.3|21.3|0.8|113||7506276782648
+Cereal Aritos de Frutas||390|6.7|86.7|1.7|30|30||7502233116242
+Cereal Artesanal||455|12.5|55.4|20.4|15.9|100||7503313385190
+Chantilly||297|1|26|21|24|100||7503028925032
+Chapetones||530|5.3|50.9|33.9|11.9|50||7501575503338
+Cheese And Garlic Baguette||331|8.9|35|16.7|2.5|50||750605022203
+Chertos Ruleta||540|5.3|54.5|33.4|0.7|59||7500478037834
+Chile en Polvo con Sal y Limon||172|5|32.5|2.5|32.5|5||7500093757537
+Choco Pay||256|7.3|20.6|16||100||7501040098604
+ChocoOats - YuPick||389|4.1|51.4|16.2|26.5|10||7503027790105
+Chocolade Druppels Wit||528|6.6|63.2|27.6|62.8|5||750606521705
+Chocolate Chip Waffles||330|7|44|14|21|100||7500525357205
+Chocolate Maya Ah Cacao||400|10|63|10|57|30||7503028329274
+Chocolate de Mesa||450|4|77|14|69|100||7501216400026
+Chops Carne Seca||365|67|4|9||23||7503023741583
+Chorizo de Cerdo (ranchero) - Don Caballero||353|12|2|33||50||7501699001505
+Chorizo de Cerdo Artesanal - Don Caballero - Don Caballero||296|13.6|3.8|25.1||50||7501699008405
+Chuleta Ahumada de Cerdo||152|18.3|3.9|7||100||7503004740079
+Churritos de Nopal||525|9.6|58.7|28|0.7|80||7503036416041
+Coco Rayado||415|3.8|36.4|28.2|7.3|10||7506409010457
+Conchas sabor Chocolate||357|10.4|48.7|13.4|14.9|60||7500810016817
+Crema Cacahuate + Whey||567|34.3|13.3|41.8||35||7503026409626
+Crema Light||159|3.3|5|14|4|15||7501478314666
+DeliCo||123|9|6|7|2.7|100||7502244270483
+Empanizador - El Alamito||370|10|60|10||10||7502228960652
+Evolution Wp100||336|80|0|1.5||30||7503014971593
+Fajitas de Pavo Finas Hierbas||167|25.1|1.1|6.9||100||7503032390390
+Farfalle Pasta||365|15|71|1.5|2.2|100||750885305669
+Fibo Barra Alta en Proteínas sabor Chocolate||350|34|28|9|7|65||7503023743006
+Fibra||362|14.5|67.5|3.7|14.1|15||7503046131217
+Filete de Robalo||96|22|1|0.5||150||7502229940295
+Fitmingo Protein||140|22|5|3.5|2|34||7503037273575
+Flor de Piña - Galletas Caseras - Galletas Caseras||473|4|55.7|24.7||30||7503017757125
+Fresas con Azúcar||109|0.3|25.7|0.6||226||7506495002480
+Frijol Pinto Cocido - Ke Precio - Ke Precio||110|9|17|0.6||100||7506409012239
+Frijoles Refritos Bayos||121|5.1|11.2|6.2||100||7501253679584
+Fritos Switch Colmillos||533|7.2|53.8|32.1||30||7500478041237
+Frituras||449|7|67.6|16.8||100||7503010407140
+Friturinas||531|5.1|59.7|30.2|3.2|100||7500462204709
+Full Protein||369|65.7|20|2.9|11.4|35||7503024821222
+Galleta Mini Toddy Clásica - Pepsico||469|6.2|71.3|17.1|34.1|39||7501000674732
+Galletas Saladas Best Choice||436|11.3|76.7|9.3|5.3|30||7506233804307
+Giant Bread||187|9|31|3||100||7503027068099
+Gourmet Brotchen||86|2.6|16|1|0.8|32||750360402654
+Granola||451|10|59|19|20|40||750222406264
+Griego con Cereales||95|6.6|12.1|2.2|7|125||7501040095474
+Habanero Bites Rufles||516|5.7|46.4|34.2||41||7500478037735
+Iced Moka||59|1|9|2.1|7.8|240||7502276304521
+Imitación Queso Chihuahua||252|2|16|20||100||7503027884781
+Isolate - Pur3 L1fe Nutrition||358|84.6|2.6|1||38||7503028024803
+Jugo Verde - Vita||26|0.9|4.7|0.3|3.9|150||7501790202177
+Kellogg's Extra sabor Chocolate con Almendras||413|5.5|81|7.4|35|100||7501008049730
+Keto Cookies||584|18.9|23.6|46|0.6|20||7501065001634
+Kiubo Caseras Limón||446|8|63|20||26||7502247428492
+La Moderna Tornillo||173|5.9|35.6|0.8||100||7501018314750
+Lasagne Chèvre Épinard - Auchan - Auchan||127|5.3|9.1|7.4|0.5|350||7500042400781
+Lechada de Amaranto||373|33.3|45|6.7||30||7500463311666
+Leche Deslactosada Alpura||45|3.1|4.8|1.8|4.8|100||7501055916740
+Leche Deslactosada Caramelo||84|3|10.9|3.1|6.4|315||7501055915828
+Leche Vainilla||62|3|6.3|2.8|4.7|100||7500525497451
+Leche de Almendra sin Endulzar||16|0.5|1|1.1||100||7501055373710
+Leche sabor Vainilla||61|3|6.1|2.7|6.1|200||7506495009779
+Leche sabor a Chocolate - Cuadritos - Cuadritos||67|3|7|3|1.6|100||7501639310674
+Liconsa Plus||68|2.6|10.8|1.6|6|250||7503023812115
+Magnum Mini Vegana||348|3|33|22.7|24.3|44||7506306417427
+Mais Tortillas||218|4|45|2.9|0.9|21||7503008520530
+Malangas||257|4.2|48|5||100||7503037100802
+Mango Berris||48|1.7|8.1|1|3.8|100||7503030405355
+Mantequilla Eugenia||692|0.2|0.7|76.5||100||7501111022026
+Mantequilla Gloria||736|1|1.8|80.5|1.8|100||7501013610178
+Marlin Ahumado||99|22|1|0.5||100||7501045404684
+Matcha Latte||17|0.2|3|0.4||100||7502264764900
+Medallones de Elote||157|4.2|14.9|9||60||7501047908197
+Media Crema||208|2|5|20|5|100||7506495020224
+Mermelada Frutos Rojos||264|0.4|64.9|0.3||50||7501003304254
+Mezcla Primavera||65|2.9|12.1|0.6|3.8|100||7501253674572
+Mezcla de Botanas||593|14.7|32.6|38.9||100||7502294223262
+Mezcla de Nueces - Natures Heart||577|21.3|10|50|3.3|30||7502252481901
+Micellarcasein||388|67.9|10.6|7.4|7.7|50||750754366340
+Milk And Pecan Candy||395|7|76|10|73|100||7503007098030
+Monke - My Keto Lifestyle - My Keto Lifestyle||262|13|18|18|7|100||7503036374785
+Mucha Proteína - Olin Foods||350|27.7|50.3|5|1|30||7500463443657
+Myhappytreat||393|23.7|42.6|19.9|15.4|45||7503031225617
+Mágnum Sunlight||217|2.4|21.1|13.6|19.1|67||7506306417502
+Nakládaný Camembert||195|13.2|1.3|15.5|0.8|100||7504019064839
+Nepro-hp||183|8.1|16|9.6||237||7501033950636
+Not Chicken Dinos||248|11.8|18.5|14.1||100||7503045520142
+Nue de la India||605|17.7|29.5|46.2||100||7506495020545
+Nueces Mixtas con Sal||587|18.2|8.8|53.2|6.6|100||7506409016183
+Nuez de la India||590|20|23|46|7|3||7503018053332
+Obleas Volcán Cacao||429|8|57|19|32|35||7503031033427
+Obleas con Chocolate||81|1.7|17.5|1.9||28||7503023865722
+Oh Joy||140|3.9|15.2|6.5||35||7501414102333
+Oikos Coco Mango||98|6.7|10.5|3.2|9.5|440||7506443106284
+Paleta Nieve Keto||44|4.4|5.6|1.1||90||7503037235023
+Paleta Pay de Limón||180|2|26|8|24|92||7503001670362
+Palomitas de Cheddar||507|7.3|42.6|34.1||28||7503027758648
+Pan Artesanal||259|8.1|49.1|3.3|5.9|63||7501293200069
+Pan Dulce Francesa||420|9|62|15|24|160||7501621940056
+Pan Granos Germinados - Stonemill||242|19|36.9|2.1||52||7503034672906
+Pan Tostado||361|11|72.2|7.6||90||7500810029343
+Pan para Hot Dog||296|7.9|55.1|4.5||100||7501253612079
+Panecillos de Salvado - Don Luis||342|7.9|49.5|12.5|14.6|25||7501485801661
+Panela Canasta||288|14|4|24|2|100||7501303990027
+Papas Fuego||460|7|51|25.3|1.7|30||7503016966573
+Papas Gajos||148|2.2|20.7|6.2|0.3|250||7503038930927
+Papas Trufa Negra Parmesano||464|7.8|53.2|24.5|1.1|100||7503039263215
+Pasta Integral||164|6.6|32.3|1.2|1.9|100||7501186800437
+Pasta Pluma - La Perla||173|5.9|35.6|0.8||100||7501204102024
+Pasta Ravioli Fresca||150|7|29|1|1|100||7503037488085
+Pasta Rotini||172|5.9|35.4|0.8||100||7501018311049
+Pasta Yemina Fibra||129|5.4|25.5|0.6|0.1|100||7501024800230
+Pera||57|0.4|15|0.1|10|120||7503034025832
+Peumus Boldus Tea - Vidanat||2|0.1|0.5|0||236||7501060860823
+Plant Protein Shake||42|6.1|2.1|1.4||330||750370006958
+Poliges Polvo sabor Natural||420|16|59|13||100||7500326869952
+Polvo de Proteina||117|15|13|0.7|0.1|32||7503045372277
+Popcorn||130|2|22|3.5|9|30||750515021853
+Protein Powder - YAOCA||368|73.5|6.6|5.3||32||7503036171445
+Proteína - Essentials||409|80|5.2|6||25||7503021487766
+Prowinner||390|91|2|2||20||7501062914326
+Queso Asader||294|21|3|22|3|100||7503005898250
+Queso Azul||352|20|0.5|30||30||7501092181071
+Queso Crema||310|7|3|30|3|100||7502261262430
+Queso Manchego||365|22|3.6|29.2||100||7501020565287
+Rancheras Nacho Cinemas||500|7.1|71.4|21.4||28||750894613144
+Ranchitas||150|2|18|7|1|25||750894612772
+Rebanada Tipo Manchego Premium||195|13|11|11|9.4|19||7501002204272
+Red Raspberries||52|1.2|11.9|0.7|4.4|170||7503019515587
+Rich&low||138|12|1.2|11.1||100||7503008948297
+Rosar Beef||100|18|4|2||20||7501057600838
+Ruffles Salsa Negra||494|6.1|59.1|25.9|1.7|30||7500478030859
+Runners Watz||498|5.6|52.2|26.9|3.1|42||7500810022917
+S'mores||450|5.1|66.8|18.1||100||7500655035707
+Sabritas Sal - Sabritas||538|3.8|53.8|34.6||26||7500478026005
+Sabritas Switch sabor Doritos Nacho||509|6.5|45.6|33.4|3.4|51||7500478041060
+Sal con Pimienta||49|1.6|9.6|0.5|0.1|100||7506495008857
+Salchicha Jumbo||126|9|4.5|8|0.5|100||7503025813455
+Salchicha Polaca con Queso y Chile - Prosazon||244|11|8|19||400||7501500410854
+Salchicha Rosarito||191|19|4|11|1|100||7501199120102
+Salchicha Vegetariana||190|17|10|2||20||7501738410114
+Salchicha con Pavo||150|7.5|11.6|8.2|0.3|100||7501057720895
+Salchicha||200|12.5|7.5|12.5||40||750454018570
+Salchipollo||162|10|8|10||100||7501720800275
+Salsa Verde||36|1.7|6.5|0.3|1.8|100||7502236172009
+Santa Clara||79|3|7.8|1.7||135||7501055367849
+Sazonador para Pescado||180|14|28|1|3|5||7501864101351
+Sello de Oro||286|18|4|22|2|100||7501303902518
+Semilla de Girasol Garapiñado||569|10|55|34|40|100||7508006199214
+Skinny Chocolate Hazelnuts||123|1.7|7.7|9.5|1.3|30||7500464761613
+Slim Fit||317|9.3|66.8|1.4|15.4|30||7506495022136
+Snakin For You||375|20.8|42.8|13.5||40||7501040072604
+Snaky||560|7.2|53.5|33.5|2.5|100||750122818389
+Sodimel - Farmapiel||60|0|14.4|0.2||100||7502002460897
+Sopa Instantanea - Orkesta - Orkesta||74|1.7|9.2|3.4|0.1|64||7503030821674
+Sopa Integral||164|6.1|32.3|1.2||100||7501018319069
+Stir Fry Bulgur Og Qinoa||118|3.8|14|4.3|1.6|400||7500277511214
+Suplemento Alimenticio - Farmacias del Ahorro||97|4|14.4|2.5|5.2|237||7506472800962
+Taquitos de Pollo Prefritos||293|12.6|27.4|14.8|0|36||7503038930828
+Taro Chile Limón||193|0.9|20.5|11.3|1.9|100||7503000633016
+Tartas Mic||436|4.2|64.5|13.4|28.4|100||7501030427506
+Tenders de Pollo||200|13.7|14.5|9.7||100||7501100647971
+Tiritas de Maíz||343|7.1|29.4|21.9|2|20||7502261265936
+Tortilla Integral||460|7.6|56.2|22.8|0.2|22||7503009612012
+Tortilla de Harina de Trigo||238|7.1|40.5|4.8|4.8|42||7503032008011
+Tortilla de Maíz con Aguacate y Chile Jalapeño||142|4.2|28.2|1.4||28||7503032603834
+Tortilla de Nopal||45|1|6|0.5||12||7500326750939
+Tortitas de Arroz - Grand Brand||379|8|83.2|0.4||5||7501630211062
+Tostadas Asoleadas - El Petacal||416|7.3|64|14.3||30||7503021370112
+Tostadas Cariocas||480|7|59|24|4|20||7501393200020
+Tostadas Tradicional - Las Cazuelas||477|6.7|68|22||30||7500463467332
+Tostadas de Maiz Deshidratadas Caseras||450|7|63|19||17||7503004613090
+Tostada||497|8.8|52.9|27.6||34||7503005027186
+Tostitadas - BYFA - BYFA||436|6.9|60.4|18.5||100||7503006761294
+Vanilla Cake Protein||110|24|2|1||100||750952839196
+Veggie Pops Chickpea Snack - Snacking For You||376|21|42.4|13.6|9.2|40||7501040072444
+Vita Deli Jamón de Pavo||115|13.9|8.7|3.1|2.1|100||7501689000266
+Whey Ner Suplemento||121|24|1.8|1.8|1.7|301||7503017154467
+Whey Proteín Isolate||375|81.2|6.2|3.1|3.1|32||7502022000172
+Zambos Plátano Ceviche||500|3.6|67.9|25|3.6|28||750894611843
+Zero||32|2.7|4.8|0.2||100||7501020563399
+Česnakinis Padažas||300|0.5|10|29|7.8|40||750155521744
+100% Jugo Naranja||42|0|10.4|0|0|100||7501253675814
+Aderezo Cilantro Cero||0|0|1.5|0|0|100||7503000217049
+Agua de Frutas||40|0.1|8.9|0.1|3.8|100||7505401200088
+Almejitas||530|5|48|35|0|100||7501008845905
+Atún en Hojuelas en Agua||90|20|2|0|0|100||7500525177698
+Biblos||312|12.5|60|2.5|2.5|100||7501345600021
+Cacahuette||639|25.9|21.4|50|0|100||7502271153506
+CarlosV Original||517|5.2|61|27.9|61|100||7501058638090
+Cero Cero Medias Noches||233|10.4|44.7|1.4|0.1|100||7500810000090
+Chamoy Culiacan||6|0|1.7|0|1.2|100||7503003211037
+Chewies Jamacia Deshidratada con Chile||100|1|21|0|0|100||7500464295873
+Chocolate Cacao||576|12|24|48|16|100||7503030050272
+Chocolate Powder||28|1.4|4.5|0.5|4.5|100||7500093679884
+Chorizo Salamanca||370|19|3.8|31|3.5|100||7502250190904
+Coconut||31|0.3|3|2|3|100||7502252483332
+Colageno Hidrolizado||360|93|0|0|0|100||7500462889944
+Crunchy Quinoa||499|12.7|47|28.9|14.6|100||7500608000004
+Cúrcuma||34|1|6|0.5|1|100||7503026641163
+Dark Chocolate||620|10.3|40.2|46.7|14.1|100||7500463522512
+Dark Kakaw Chocolate||495|8|57|31|29|100||7503021293282
+Delike Veggie Burger||127|4|19|3.8|3.4|100||7500464395252
+Dried Prunes||212|2.5|55.3|0.4|0|100||7500608000059
+Eau Petillante||0|0|0|0|0|100||7500462969653
+Fresas Lioflizadas||48|0.9|11.4|0|7.2|100||7503026643044
+Galletas Cracker||468|7.1|63.3|20.7|11.9|100||7502271150147
+Galletas Integrales||399|8.9|41.2|22|1.5|100||7502249130287
+Gluconato de Zinc Vitamina E||48|0.4|9.9|0.7|0|100||7503021001207
+Granola Chocolate||449|12|53|21|14|100||7502236173426
+Granola Noisette Cacao||470|11.6|50.1|24.9|16.5|100||7503027946182
+Granolas y Cereales||400|11|57|14|19|100||750222406226
+Hamburguesa de Frijol||241|14|48|4|1|100||7503025653495
+Harina Preparada para Hotcakes||440|13.5|81|6.8|0|100||7503005273606
+Healthy Papas||466|1|60.2|27|0|100||7500326298608
+Jamaicool||1|0|0|0|0|100||7503003498155
+Jugo 100% Natural||38|0.4|9|0|6.6|100||7503021827364
+Jus Lab||15|0|4|0|4|100||7500462133313
+Kakaw||458|3.8|40.4|32.4|30.4|100||750300845190
+Manzana Horneada con Chile||240|1|58|0.4|0|100||7500463171574
+Matcha||37|2.5|6.1|0.3|1.2|100||7503026641248
+Merengues Light sabor a Capuchino||140|12.5|9.4|0|9.4|100||7502259040286
+Mr. Atún||93|21|0|1|0|100||7503006273261
+Organic Lentil Protein Thins||326|11|65|2.5|0|100||7503024877090
+Pan Arabe||340|9.8|64|5|5|100||7503012263270
+Pan con Quinoa y Ajonjolí||267|11.2|46.7|3.9|6.4|100||7503031361940
+Peperani Hot||424|27|3.6|33.5|1.2|100||7501057740435
+Premium Rice Cakes||23|1|5|0|0.2|100||7503022068070
+Rellenitos||447|5.8|51.9|24.1|30.7|100||7500326929342
+Rojamaica Salsa de Jamaica||59|2.4|5.1|3.2|1.1|100||7500464816719
+Rollo de Dátil con Almendra||367|3.3|65|8.6|60|100||7503019513088
+Salsa Casera Roja||19|0|4|0|0|100||7503008029323
+Salsa Chingona||2|0|4|0|2|100||7503000208634
+Semillas y Granos||265|8.7|45|5.7|3.7|100||7501290100331
+Tinkirice||375|8|79|3|0|100||7500462205003
+Tomates Molidos Condimentados||26|1.2|5.3|0|3.3|100||7501003100948
+Tortillas Nopal Y Linaza||264|7.6|46.8|5.2|5.2|100||7500463024061
+Tostada Horneada de Harina de Maíz||359|0|75|3|0|100||7503006761287
+Tostadas Deshidratadas||365|10.5|69.3|5.1|1.5|100||7503006299100
+Tostadas Norteñas Rojas||443|8.2|62.2|16.9|1.4|100||7503006299131
+Tostado sin Sal||589|26.3|7.8|50.3|4.1|100||7500478024049
+Vainilla Creamy Caramel||146|1.9|20|6.5|2.9|100||7502280921110
+Vanilla Ice Cream||95|1.2|10|5.6|9.6|100||7500093671857
+Veggie Burgers||106|4|11.5|4.9|0.8|100||7500464395245
+Xilonen||450|9|70|15|0|100||7502259260615
+Yogurt Natural sin Azucar||70|3.2|8.9|2.4|8.9|100||7503035607112
+Zink con Germen de Trigo||554|31.8|19.6|38.6|0|100||7503019537787
+Cereal Kelloggs All Bran||275|10|50|3.5|15|100||9783894767112
+Very Good Milk||58|3.2|4.9|3||100||7501209700065
+Mijitos Maíz Inflado||524|6|50.8|32.8|0|50|q|7060495901292
+Bac’n Bites||357|42.9|28.6|14.3|14.3|7||41220717361
+Bocadin Bocadin||500|0|60|30|40|10|q|25046150137
+Vida Blanca||42|0.8|6|1.6|6|100||604498702585
+ARIZONA TÉ VERDE (con Jugo y Miel)||28|0|7.1|0|7.1|460||613008765255
+Pepppers||25|0.8|4.5|0.3|2.7|50||57836000018
+Colonial Times Strawberry Blueberry Granola||240|8|36|8|8|100||610708965091
+Jarrito de Tamarindo||39|0|9.8|0|9.7|100||744886365050
+Cereal||394|3|87.9|3|54.5|33||42400189022
+Cereal Great Value Slim Fit Trigo y Arroz||346|8.7|74|1.7|12.3|100||2000000147337
+Aguas Frescas (Jamaica)||4|0|1|0|0|560|q|754177509612
+Crema de Almendras||506|5|9|50|3|100||851065007394
+Nucolato Crunchy||550|4|54|36|3|330|q|8317035
+Diblo||422|0|54.6|18.6|0|100||70662247150
+Gelatina Light Durazno||6|1.5|0|0|0|100||735257003022
+Pancho’s||300|0|75|0|60|57|q|16757631114
+Manguitos||320|0|80|0|68|100||744218100120
+Almendras||475|10|20|40|5|40||7862107784060
+Barra Farnat Nutrition Avena, Cocoa y Nuez 6 Piezas||267|9.5|38|8.6|5.8|27|q|2000000146214
+Barras de Granola Dasavena Receta Original 6 Pzas||504|11.5|44.1|31.3|14.2|35|q|2000000146220
+Konjac Noodles||10|0|5|0|0|100||653246100074
+Sanissimo||379|7.8|86.2|0.3|0|100||5501470011367
+Cereal Kellogg's Special K Antioxidantes Cosecha Roja||366|8|80|1.5|6.5|100||2000000147350
+Sal & Pimienta||570|21|18|46|8|100||14113913270
+Salsa Tipo Chamoy||15|0|4|0|3|100||738545020015
+Aioli||565|1.6|11.5|56.7|11.1|100||5060699970393
+Jugo Verde Pura Vida||38|0.4|9|0|6.6|100||165656040500
+Mazapan Mazapan||233|4|36|9|29|100||724869001397
+Salsa para Pasta Champiñones||70|2|12|1.5|9|100||51000274601
+Granola Mayu||361|11|64.8|6.4|25.9|30||2000000145169
+Granola N1 con Pasas y Coco||380|10|70|7.5|20|40||1456300400
+Cereal M de Maní Querida Quinoa Original||480|16.7|43.3|26.7|6.7|30||2000000147341
+Cátsup Heinz Orgánica||141|0|35.3|0|23.7|30||2000000147130
+Tortillas de Harina Tía Rosa Tortillinas Burritos Tamaño XL||153|4|24|4.5|1|50||2000000123932
+Tortillas de Harina Tía Rosa Tortillinas||79|2|12|2.5|0|22||2000000123918
+Yoghurt Oikos Estilo Griego Natural||95|8|8.1|3.4|4.6|125||2000000147216
+Chilarines||380|0|86|1|60|100||605391414452
+Chunky Salsa||33|0|6.7|0|3.3|30||781138709118
+Aloe Pina||5|0|1.5|0|0|100||4250604
+Biocros||25|1|5.2|0|0|100||2075722
+Kirkland Signature -Mini Bakes Italianos||177|6.5|23.7|6.2|4.5|100||683528007255
+Vigilante Sardinas en Tomate||150|20|0|7.3|0|120|q|410234241056
+Crutones sabor Ajo y Mantequilla||431|9.6|64|15.2|3.4|100||74714086063
+ENRE-2||500|6|46|32|0|100||730399012062
+Gomitas||124|0|29|0|0|100||744218100014
+Salsa de Tomate Catsup||107|0|26.7|0|23.3|30||2000000147134
+Salsa de Tomate para Pasta Hunts Tradicional||62|1.9|11.5|0.9|8.5|130||2000000147049
+Galletas de Trigo y Avena||141|2|20|5.9|0|100||94331791553
+Cereal Kellogg's Extra sabor Chocolate con Almendras||388|5.6|76.7|6.5|34.1|100||2000000147346
+Cereal Post Great Grains con Moras Azules y Almendras||372|7.2|75.1|4.8|27.2|100||2000000147353
+Cereal Post Great Grains con Nueces Almendras y Plátanos||379|9.5|67.6|7.8|16.7|100||2000000147352
+Cereal Post Honey Bunches Of Oats de Almendras||391|8|74|7|20.9|100||2000000147348
+Granola Branli Granos y Semillas||412|13.8|62.7|11.8|8.1|100||2000000147315
+Granola Cruji Nola Yogurt||451|10.6|70|14.3|23.9|100||2000000147299
+Granola Don Luis de Cereales Horneados||407|8|64|13|24|100||2000000147308
+Granos de Elote Clemente Jacques||69|2.3|12.3|1.2|4.4|100||2000000029333
+Leche Alpura Selecta Entera||62|3.1|4.8|3.4|4.8|100||2000000147364
+Leche Entera Lala Orgánica Fresca||58|3|4.8|3|4.8|100||2000000147374
+Leche Fresca Lala Entera||61|3.1|4.8|3.3|4.8|100||2000000147368
+Leche Santa Clara Entera||61|3|5.6|3|5|100||2000000147363
+Mantequilla Great Value sin Sal||729|0.8|1.4|80|1.4|100||2000000123902
+Mantequilla Président sin Sal||745|0.7|1|82|1|100||2000000123901
+Mantequilla sin Sal Gloria en Barra||736|1.1|1.9|80.4|1.9|100||2000000123899
+Mayonesa McCormick con Limón||745|1.3|2|81.3|2|100||2000000147054
+Mermelada La Costeña de Fresa||252|0|63|0|61|100||2000000147283
+Mermelada de Fresa Smucker's||262|0.4|65|0.3|60|100||2000000147281
+Producto Lácteo Combinado Nutri Entera||53|2|4.5|3|4.5|100||2000000147359
+Producto Lácteo Forti Leche||37|1.9|4.5|1.3|4.5|100||2000000147366
+Producto Lácteo Nutri Fresca Entera||58|1.8|5.9|3|4.4|100||2000000147371
+Tortillas Great Value de Harina de Trigo||315|6.5|48.4|10.6|0.5|100||2000000123925
+Tortillas de Harina Del Barrio Estilo Casero||316|6.5|48.6|10.6|0.5|100||2000000123928
+Tortillas de Harina Del Hogar||293|7.2|49.1|7.6|1.8|100||2000000123926
+Tortillas de Harina Great Value de Trigo Integral||285|8|41.9|9.5|1.6|100||2000000123927
+Tortillas de Harina Mission Burritos||283|6.6|50|6.3|1.3|100||2000000123931
+Tortillas de Harina Tía Rosa Tortillinas Integrales||258|6.3|42.3|5.9|0.8|100||2000000123921
+Alimento Líquido de Coco||22|0|1|2|1|100||2000000146973
+Atún Great Value en Agua||84|19.8|0.2|0.5|0|100||2000000028445
+Atún Herdez en Agua||96|22.2|0|0.8|0|100||2000000147141
+Cereal Dasavena Artesanal Arándanos y Almendras||455|12.5|55.4|20.4|15.9|100||2000000147326
+Cereal Dasavena Artesanal Quinoa y Almendras||441|13|55.5|18.6|14.2|100||2000000147325
+Cereal Golden Mix Taro y Amaranto||260|7.7|51.1|2.8|5.9|100||2000000147356
+Cereal Great Value Bran Fibra Flakes||303|11.7|58|2.7|9.7|100||2000000147339
+Cereal Great Value Bran Fibra con Pasas||314|10.5|62.5|2.5|19.2|100||2000000147335
+Cereal Kellogg's All Bran Cosecha Frutal||294|10|60|1.5|13.5|100||2000000147343
+Cereal Kellogg's All Bran Nutri Fibra Natural||322|12|65|1.5|8|100||2000000147338
+Cereal Kellogg's All Bran Original||272|10|50|3.5|15|100||2000000147340
+Cereal Kellogg's All Bran Pasas||300|9.5|62|1.5|16|100||2000000147336
+Cereal Kellogg's Corn Flakes||367|6|84|0.8|9|100||2000000147355
+Cereal Kellogg's Müsli Miel||376|6.3|82.6|2.3|30.3|100||2000000147334
+Cereal Nestlé Cheerios Avena Integral||362|13|64|6|5|100||2000000147347
+Cereal Nestlé Fitness Nutrición + Energía con Avena Integral||267|10.3|51|2.4|5.8|100||2000000147328
+Cereal Post Great Grains con Uvas Pasa Dátiles y Nueces||367|8.1|66.9|7.4|23.1|100||2000000147354
+Cereal Special K Energía sabor Chocolate||393|7|80|5|21|100||2000000147351
+Conserva McCormick Balance Fresa||126|0.3|30.8|0.2|22.3|100||2000000147285
+Conserva de Fresa Smuckers sin Azúcar||111|0.2|27.2|0.1|2.9|100||2000000147287
+Crema Untable Reese's de Cacahuate||600|25|12.5|50|9.3|100||2000000146946
+Crema de Cacahuate Jif Reducida en Grasa||549|19.6|40.1|34.5|12.4|100||2000000146947
+Crema de Cacahuate On+Top Natural sin Azúcar||572|29.9|19.5|41.6|0|100||2000000030068
+Granola Berry Nuts con Cobertura sabor Chocolate||428|8|72|12|12|100||2000000147312
+Granola Cruji Nola Estilo Americano||457|11.7|66.9|15.8|21|100||2000000147305
+Granola Dasavena Artesanal Almendras y Nueces||474|10.9|41.1|29.5|22.8|100||2000000147292
+Granola Granvita 9 Semillas||393|10.8|63|10.9|24.1|100||2000000147316
+Granola Granvita Frutos Rojos||385|9.2|65.9|9.4|26.1|100||2000000147311
+Granola Granvita Gourmet Chocolate, Coco & Quinua||403|8.3|50.6|18.6|24.4|100||2000000147302
+Granola Granvita Orgánica con Canela, Manzana y Pasas||396|8.2|66.2|10.9|20.3|100||2000000147322
+Granola Granvita con Frutas, Cacahuate, Nuez y Almendra||374|10.7|56.8|11.5|26.1|100||2000000147293
+Granola Great Value con Avena, Frutas y 5 Semillas||347|13|58|7|4|100||2000000147290
+Granola Healthy Brand Keto con Trozos de Chocolate||529|16.9|11.2|46.3|4.8|100||2000000147320
+Granola Hergran con Arándanos||520|11|42|34|17|100||2000000147318
+Granola Quaker 3 Minutos Avena, Amaranto, Pasas y Cacahuates||386|9|62.6|11|17.7|100||2000000147300
+Granola Tía Ofilia Endulzada con Miel de Abeja||433|13|48|21|16|100||2000000147317
+Granola Tía Ofilia con Miel de Agave||433|13|48|21|16|100||2000000147314
+Leche Alpura Clásica Parcialmente Descremada||57|3.1|4.8|2.8|4.8|100||2000000147362
+Leche Lala Entera||61|3.1|4.8|3.3|4.8|100||2000000147360
+Leche Los Volcanes Entera||63|3.1|4.8|3.5|4.8|100||2000000147369
+Leche Regular Lac Del||44|3.1|4.8|1.4|4.8|100||2000000147370
+Leche San Marcos Entera Ultrapasteurizada||60|3.1|4.8|3.2|4.8|100||2000000147365
+Mantequilla Alpura sin Sal||734|0.3|0.5|81.2|0.5|100||2000000123898
+Mantequilla NocheBuena sin Sal||734|0.8|1.5|80.5|1.5|100||2000000123900
+Mermelada Extra Special de Fresa sin Azúcar||40|0.5|6.9|0.5|3.2|100||2000000147276
+Mermelada McCormick Fresa||253|0|63.3|0|63.3|100||2000000147275
+Mermelada de Fresa Bonne Maman||241|0.4|59|0.1|59|100||2000000147282
+Mermelada de Fresa Helios Extra||178|0.5|44|0|4.2|100||2000000147280
+Mermelada de Fresa Smucker's Reducida en Calorías||134|0.4|32.7|0.2|29.5|100||2000000147286
+Mermelada de Fresa St. Dalfour||212|0|52|0.4|47|100||2000000147279
+Salsa Pesto Filippo Berio Albahaca Clásica||460|5.3|5.5|46|2.4|100||2000000147158
+Salsa al Pesto Cirio||409|4|6|41|2|100||2000000147159
+Salsa de Tomate Helios Frito||90|1|14|3.3|2.9|100||2000000029163
+Salsa para Pasta Bertolli de Tomate y Albahaca||53|1.6|8|2|5.6|100||2000000029332
+Salsa para Pasta Great Value Pesto con Albahaca||386|5|15.1|34|5.2|100||2000000147157
+Tamborines||384|0|96|0|86|450|q|634130100011
+Tortillas de Harina Del Barrio de Trigo||316|6.5|48.6|10.5|0.5|100||2000000123922
+Tortillas de Harina Torti Ricas de Trigo de Mesa||316|6.5|48.6|10.6|0.5|100||2000000123933
+Tortillas de Harina Tía Rosa Tortillinas Ligeras||270|7.4|50.5|4.3|0.8|100||2000000123920
+Tortillas de Harina de Trigo Mission Alta Proteína||163|15.3|9.4|7.1|0.3|100||2000000123929
+Yoghurt Fage Griego sin Grasa Nautral||50|10|3|0|3|100||2000000147206
+Yoghurt Griego Vitalínea Endulzado||71|5.2|7.7|1.9|5.5|100||2000000147205
+Yoghurt Lala Griego Natural||147|5.3|15.8|7|15.2|100||2000000147213
+Yoghurt Yoplait Griego Natural Bajo en Grasa||84|7.3|8.7|2.2|8.7|100||2000000147211
+Yoghurt Yoplait Griego Natural sin Azúcar Añadida||74|7|7.1|2|6.1|100||2000000147214
+Yoghurt Yoplait Griego Skyr Batido Natural||60|10|5|0|5|100||2000000147212
+Yogurt Chobani Griego Non-fat Plain||56|10|4|0|4|100||2000000147202
+Alimento Líquido Coco Natural||16|0.1|1.3|1.2|0|100||2000000146972
+Alimento Líquido de Coco Orgánica||31|0|1|3|1|100||2000000146979
+Alimento Líquido de Coco sin Azúcar||23|0.3|0.2|2.3|0.2|100||2000000146976
+Almond Butter Pumpkin Spice||607|21.4|32.1|50|14.3|100||8600029695090
+Cereal Special K Equilibrio sabor Vainilla con Almendras||385|8|77|5|5|100||2000000147349
+Conserva McCormick Light Fresa||24|0|6|0|6|100||2000000147278
+Crema de Cacahuate Aladino Cremosa||618|23.4|26.6|46.5|11.4|100||2000000146945
+Crema de Cacahuate Great Value con Trocitos||604|23.2|19.8|48|9.4|100||2000000146941
+Crema de Cacahuate Skippy Super Chunk con Trozos||559|21|41|35|12|100||2000000146942
+Fibrextra||439|8.4|63|17|25|100||608875008215
+Galletitas Dulces Dieteticas||303|6.7|46.7|10|0|100||7794767000467
+Granola Branli Almendra y Coco Tostado||426|11.3|61|15.2|12.8|100||2000000147304
+Granola Eat Natural Lima Limón Lima Limón Frutos del Bosque||425|9|65.5|14.1|16.6|100||2000000147319
+Granola Granvita||379|12.8|54.2|12.3|4.3|100||2000000147294
+Granola Pick-One Café y Cacao||401|13|49|17|17|100||2000000147303
+Granola Tía Ofilia con Dátil||464|14|50|25|14|100||2000000147323
+Kickin Kombucha||18|0|4.4|0|4.4|100||793573122650
+Leche Alpura Clásica Entera||62|3.1|4.8|3.4|4.8|100||2000000147367
+Leche Great Value Entera||59|3.1|4.8|3|4.8|100||2000000147373
+Mantequilla Pura Kerrygold de Irlanda sin Sal||756|0.6|0.6|82.4|0.6|100||2000000123903
+Marbú||458|7.1|68.5|17.3|13.8|100||7622300347956
+Mayonesa Heinz Light||302|0.8|1.4|32.6|1.4|100||2000000147064
+Mayonesa Heinz con Jugo de Limón||598|1|14.7|59.5|0.8|100||2000000147063
+Mayonesa La Costeña con Jugo de Limón||424|1|6|44|2|100||2000000147065
+Mermelada de Fresa Clemente Jacques||274|0.3|67.9|0.1|52.5|100||2000000147274
+Mostaza Great Value||73|4.6|4.2|4.2|1|100||2000000147163
+Mostaza Heinz||54|3.5|6|1.8|0|100||2000000147161
+Mostaza McCormick Preparada||84|4|8|4|2|100||2000000147166
+Mostaza Orgánica Great Value Amarilla||172|5.9|21.4|7|16.8|100||2000000147164
+Obleas de Amaranto||76|11.4|3.6|1.4|3.6|100||716053513199
+Plant Based Protein||345|51.7|27.6|8.6|0|100||810745031791
+Plantain Chips - Platanitos||18|0.1|2.2|1|0|100||730406002512
+Salsa Pesto Barilla Estilo Genovés||472|5.7|9.8|46|5.5|100||2000000147156
+Salsa de Tomate Gallo Basílico||56|1.1|6|3.1|6|100||2000000029253
+Tartaletas||466|5|62|22|23|100||20899087890
+Tierra de Oro - Tortillas Harina Integrales||308|6.9|44.1|11.5|4.5|300|q|502234691236
+Tortillas Tía Rosa Parrilleras||331|6.9|45|13.7|0|100||2000000123930
+Tortillas de Harina Mission Estilo Casero||316|6.5|48.6|10.6|0.5|100||2000000123924
+Tortillas de Harina Mission Integrales||285|8|41.9|9.5|1.6|100||2000000123919
+Wellness||341|45.1|7.7|10.1|1.4|100||43271
+Yoghurt Griego Vitalínea Sin Azúcar||70|6|7|2|5|100||2000000147207
+Yogurt Chobani Griego Whole Milk Plain||97|9|4|5|4|100||2000000147203
+Yogurt Griego Danone Endulzado||79|5.6|9.8|1.9|7.6|100||2000000147209
+Better Half, Original||67|0|3.3|5|3.3|30||2000000107173
+Alimento Líquido de Coco Orgánico||30|0|3|2|2|100||2000000146982
+Crema de Cacahuate Skippy Cremosa||594|22|19|50|9|100||2000000146944
+Mantequilla Earth's Finest Ghee Clarificada||899|0|0|99.9|0|100||2000000123905
+Mayonesa Great Value con Jugo de Limón||617|1.3|1.8|67.1|1.4|100||2000000147060
+Mayonesa Heinz Limón||650|0.9|2.2|70.9|0.7|100||2000000147055
+Mayonesa Heinz Pouch con Jugo de Limón||598|1|14.7|59.5|0.8|100||2000000147072
+Mayonesa Hellmann's Clásica Reducida en Grasa||400|1|5.4|41.6|2.3|100||2000000147062
+Mostaza Frenchs Classic Yellow||59|4.2|1.2|4.2|0.4|100||2000000147162
+Mostaza La Costeña Clásica||118|5|11|6|7|100||2000000147167
+Mountain Water||0|0|0|0|0|100||77208003393
+Salsa Barilla Tradicional||46|1.7|7.1|1.2|4.9|100||2000000147050
+Atún Dolores Aleta Amarilla en Agua||90|19.5|2.2|0.4|0|100||2000000147138
+Atún Dolores Premium Aleta Amarilla en Agua||106|25.8|0|0.3|0|100||2000000147140
+Atún Nair en Agua||70|12|0|2.5|0|100||2000000147142
+Atún Tuny Clásico en Agua||93|21|0|1|0|100||2000000147139
+Atún Tuny Light Aleta Amarilla en Agua||97|22|0|1|0|100||2000000147144
+Atún en Agua Aurrera||79|16.9|2.2|0.3|0|100||2000000147143
+Bebida Vita Coco||39|0.3|1.2|2.5|0.5|100||2000000146978
+Cátsup Heinz sin Azúcar Añadida||40|1.6|8.4|0.1|1.7|100||2000000147136
+Elote Dorado La Costeña||65|2|12|1|4|100||2000000147009
+Granola Granvita Tradicional con Frutas||374|10.7|56.8|11.5|40.4|400|q|9433141056
+Granos de Elote Del Monte Dorados||28|1|5|0.5|2|100||2000000147012
+Granos de Elote Del Monte Sazonados||45|2|8|2|3|100||2000000147013
+Granos de Elote Great Value en Lata||23|0.7|3.5|0.7|0|100||2000000147014
+Granos de Elote Great Value||77|2.3|11.7|2.3|0|100||2000000147018
+Granos de Elote Herdez Blanco||76|0.3|17|0.7|0|100||2000000147011
+Granos de Elote Herdez||46|2.7|6|1.3|2.3|100||2000000147010
+Kétchup Heinz sin Sal||130|1|31.1|0.1|26.5|100||2000000147137
+Kétchup Heinz||112|1.1|26.9|0|18.7|100||2000000147129
+Leche de Coco Culinary||44|1|2.2|3.5|2.2|100||2000000146977
+Mantequilla Lala Barra||728|0|2|80|2|100||2000000123904
+Salsa Catsup Clemente Jacques||95|0.7|23|0|20.4|100||2000000147132
+Salsa Catsup La Costeña||108|2|25|0|24|100||2000000147135
+Salsa para Pasta Ragú Tradicional||39|1.6|6.4|0.8|6.4|100||2000000147052
+Tomate Cirio Passata Rústica Triturado||24|1|5|0|4|100||2000000147051
+Authentic German Ginger Bread Man Kit||375|3.3|86.7|1.6|63|70|q|80943006512
+Bakers Handcrafted Mom's Chocolate Layer Cake||297|4.1|43.2|14.9|29.7|100||631782206054
+Bebida Seeds sabor Coco||25|0.2|1.8|1.9|0.4|100||2000000146984
+Bebida Vita Coco sin Azúcar||29|0.3|1.2|2.5|0|100||2000000146983
+Beef Chorizo||333|11.1|8.9|28.9|2.2|100||70043015866
+Black Garlic||193|10|34|0.6|18|100||715023971229
+Borrachines - Cappuccino Flavor||308|0|76.9|0|69.2|310|q|805133000527
+Cereal de Trigo Inflado||335|12|76|1.5|23.5|100||643359000019
+Chocolate Chip Cookies||500|5|65|25|35|100||850003113395
+Délice de Poulet||197|12|4|14|4|200|q|5762385985024
+Fish Fry||337|10.1|70.7|0|0|100||52287200888
+Gelatina Pistache||70|4.1|12.4|0.4|12.4|100||735257002681
+Gelatina Piña||50|0|11|0|11|100||735257013168
+Instant Oatmeal||375|12.5|67.5|7.5|2.5|100||850015259968
+Juice Heb||50|0|12.9|0|11.2|100||41220031139
+Muslo Anatomico||199|15.5|0|13.7|0|100||2534045053472
+Pancake And Waffle Mix||150|3|29|2|3|100||853970002020
+Pasta Os With Beef||230|4|15|17|4|100||600350118075
+Pinnaple||330|0|83|0|70|100||7538129610006
+Raspberry Shortbread Cookies||120|1|15|6|6|100||31535597130
+Raíz de Tejocote||0|0|0|0|0|100||1204567890121
+Shredded Pizza Seasoned Toscano Chesse||393|25|3.6|32.1|0|100||31662628
+Yerba Mate (Siempre Mate)||6|0.2|1.2|0|0|500|q|7840078001485
+3 Variety Popcorn||333|3.3|80|1.7|36.7|100||71169336088
+Aceite Comestible Puro de Canola en Aerosol||894|0|1.2|98.8|0|100||18180886
+Agua Gasificada||0|0|0|0|0|100||38619142569
+Almond Butter Granola Cereal||500|16.7|25|38.9|2.8|100||859430005297
+Baby Food||53|0.9|13.3|0|9.7|100||851719006704
+Cajeta Quemada||336|6.1|67.2|4.8|48.8|100||757528041335
+Cake||382|5.5|50.9|18.2|30.9|100||714399652008
+Camelina Seeds||533|26.7|33.3|30|0|100||628055067276
+Camote, Platano y Canela Tostadas de Grano Entero||457|0|51|28.1|4.4|100||787359562945
+Chlorella||300|66.7|0|0|0|100||83851204155
+Choc Keto||618|10|23|54|15|100||68116104708
+Chocolate Amargo||494|5.5|51.9|29.4|48.4|100||7610209060809
+Corned Beef||250|25|2.4|14.3|1.2|100||717434992626
+Cotton Candy||393|0|100|0|100|100||845120041003
+Cream Cheese Frosting||424|0|66.7|15.2|60.6|100||2932036
+Crema de Almendra||668|18.8|16|50|2.8|100||3331803359635
+Else Baby Nutrition Cereal Mango||400|13.3|60|13.3|6.7|100||850016323163
+Espgueti Orgánico||190|23|20|0.5|4.5|100||854183006119
+Ferreroche Colection 162g||550|8|51|35|39|100||8000500248607
+Gin Agua Tónica||36|0|8.5|0|8.5|100||7801610481547
+HEB Liquid Drink Enhancer||1|0|0.2|0|0|100||41220997848
+Habanero Extra Fuerte||0|0|0|0|0|100||7423390500012
+Hidrolyte||0|0|0|0|0|100||525487027178
+Josefinas||440|6|64|17|23|100||648292000065
+Mazapan de la Rosa Zero||395|13.3|38.1|22.4|1.9|100||724869007139
+Medallones de Atún Congelado||121|26.5|0|1.7|0|100||694021231002
+Menudo||53|4.9|4.5|1.8|0.4|100||70132101616
+Mint Chocolate||571|8.6|51.4|40|31.4|100||40232321894
+Mountain Berry Super Fruit Syrup||200|0|46.7|0|43.3|100||703199011382
+Oatmeal Goldies||388|7.5|52.5|15|15|100||837373000197
+Organic Juice Cleanse||42|1.7|8.3|0|0|100||3350553
+Pan Pita Taquero||262|9|55.3|0.6|6.5|100||5507909115194
+Papas Fritas Queso||520|6|48|34|0|100||41220996087
+Pea Vegan Protein||367|67.3|24|0|3|100||709081053096
+Perrier||393|0|92.9|3.6|71.4|100||9781932386745
+Petites Gaufres||161|2|19|9|19|100||4942737110538
+Pita Bread||209|7|39.5|1.2|2.3|100||681942000183
+Polvo para Preparar||5|0|0.3|0|0|100||7802800736102
+Pure’ de Tomate Natural||40|2|9|0|5|100||678163000740
+Salvado de Trigo||214|15.6|64|1.1|2.3|100||2630816015653
+Sea Salt Potato Chips||500|7.1|60.7|25|0|100||36987684766
+Seasoned Bread Crumbs||333|9.5|71.4|0|4.8|100||52287200819
+Shrimp Chips||500|1.7|69|24.1|10.3|100||678108143112
+Singles Americano||195|13|11|11|9.4|100||608875011611
+Sour Belts||360|2|82|2|64|100||25675301214
+Strawberry||64|3.2|10|1|10|100||66589106397
+Sweet And Salty Trail Mix||150|4|14|10|10|100||726338600872
+Tartaletas sabor Fresa||466|5|62|22|22|100||20899001070
+Thai Chili||60|0|14|0|14|100||627987592757
+Trufa Belga||587|4.4|41|45|39|100||5410291021755
+Vail||56|1.5|5.8|3|5.8|100||7395895
+Vanilla Almond||3|0|0|0|0|100||752830955585
+Veg Curry Bowl||158|2.7|26.7|4.3|5|100||879924006272
+Vegan Chocolate Layer Cake||388|2.5|60|15|40|100||44261725173
+Veggie Straws||478|3|58|26|1|100||829515324155
+Whole Wheat||256|7|46.5|5.8|0|100||12093006029
+Zergut Dill Pickles||18|0|3.6|0|3.6|100||43717277303`;

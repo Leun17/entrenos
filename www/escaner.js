@@ -5,14 +5,22 @@ let _MX=null,_MXC=null,_MXM=null;
 function ALI_MX(){if(_MX)return _MX;if(typeof PRODUCTOS_MX==='undefined')return _MX=[];
   _MX=PRODUCTOS_MX.split('\n').map(l=>{const [n,marca,kcal,p,c,g,az,pg,q,cod]=l.split('|'),codigo=cod.length<8?cod.padStart(8,'0'):cod.length<13&&cod.length>8?cod.padStart(13,'0'):cod;
     return {n,marca,kcal:+kcal,p:+p,c:+c,g:+g,az:az===''?null:+az,por:q?'paquete':'porción',pg:+pg||100,codigo,off:true,mx:true,i:700,k:norm(n+' '+marca).replace(/'/g,'')}});return _MX}
+/* lo que se encontró en internet se guarda en el celular: la próxima vez sale sin internet */
+const OFFG_MAX=1500;let _OFFG=null;
+function offGuardados(){if(_OFFG)return _OFFG;let L=[];try{L=JSON.parse(localStorage.getItem('offGuard')||'[]')}catch(e){}
+  return _OFFG=(Array.isArray(L)?L:[]).filter(a=>a&&typeof a.n==='string'&&isFinite(+a.kcal)).map(a=>({n:String(a.n).slice(0,60),marca:String(a.marca||'').slice(0,40),kcal:+a.kcal||0,p:+a.p||0,c:+a.c||0,g:+a.g||0,az:a.az==null?null:+a.az,por:a.por==='paquete'?'paquete':'porción',pg:+a.pg||100,codigo:String(a.codigo||'').replace(/\D/g,'').slice(0,20),...(/^[a-z0-9]{1,14}$/.test(a.chk||'')?{chk:a.chk}:{}),off:true,mx:true,i:700,k:norm(a.n+' '+(a.marca||'')).replace(/'/g,'')}))}
+function guardarOff(L){const ya=offGuardados(),id=a=>a.codigo?'c'+codLimpio(a.codigo):'n'+norm(a.n+'|'+a.marca),mx=new Set(ALI_MX().map(id)),vistos=new Set(ya.map(id));let n=0;
+  for(const a of L){const k=id(a);if(!a||vistos.has(k)||mx.has(k))continue;vistos.add(k);ya.unshift({...a,off:true,mx:true,i:700,k:a.k||norm(a.n+' '+(a.marca||''))});n++}
+  if(!n)return;ya.length=Math.min(ya.length,OFFG_MAX);_MXC=null;_MXM=null;
+  try{localStorage.setItem('offGuard',JSON.stringify(ya.map(({n,marca,kcal,p,c,g,az,por,pg,codigo,chk})=>({n,marca,kcal,p,c,g,az,por,pg,codigo,...(chk?{chk}:{})}))))}catch(e){ya.length=Math.floor(ya.length/2)}}
 /* la palomita se calcula solo para lo que se enseña */
 function mxListo(a){if(a.mx&&!a.chk)a.chk=claveOff(a);return a}
-function mxPorCodigo(c){if(!_MXC){_MXC=new Map();for(const a of ALI_MX())_MXC.set(codLimpio(a.codigo),a)}const a=_MXC.get(codLimpio(c));return a?mxListo(a):null}
+function mxPorCodigo(c){if(!_MXC){_MXC=new Map();for(const a of [...offGuardados(),...ALI_MX()])if(a.codigo)_MXC.set(codLimpio(a.codigo),a)}const a=_MXC.get(codLimpio(c));return a?mxListo(a):null}
 /* palabras que salen en 2 o más productos: así «quest» no se confunde con «queso», ni un error de captura cuenta como palabra */
 function mxPalabras(){if(_MXM)return _MXM;const n=new Map(),m=new Map();for(const a of ALI_MX()){for(const t of new Set(aliToks(a)))n.set(t,(n.get(t)||0)+1);for(const t of new Set(ejToks(a.marca)))m.set(t,(m.get(t)||0)+1)}
   return _MXM={voc:[...n].filter(x=>x[1]>1).map(x=>x[0]),marcas:new Set([...m].filter(x=>x[1]>1&&x[0].length>2).map(x=>x[0]))}}
 /* junta los alimentos de siempre con los productos de tienda. Gana lo que está escrito igual sobre lo que solo se parece */
-function buscarConMX(base,q){const loc=buscarAlimentos(base,q),nl=buscarAlimentos.niv,mx=buscarAlimentos(ALI_MX(),q),nm=buscarAlimentos.niv;buscarAlimentos.niv=Math.min(nl,nm);
+function buscarConMX(base,q){const loc=buscarAlimentos(base,q),nl=buscarAlimentos.niv,mx=buscarAlimentos(offGuardados().length?ALI_MX().concat(offGuardados()):ALI_MX(),q),nm=buscarAlimentos.niv;buscarAlimentos.niv=Math.min(nl,nm);
   return {loc:nl>nm&&nl>1?[]:loc,mx:(nm>nl&&loc.length?[]:mx).slice(0,40).map(mxListo),niv:Math.min(nl,nm)}}
 /* no tenemos esa marca: se quita y se busca el genérico */
 function sinMarca(base,q){const M=mxPalabras().marcas,V=sinMarca.v||(sinMarca.v=new Set(ALI.flatMap(aliToks))),ws=norm(q).split(/\s+/).filter(Boolean),r=ws.filter(w=>!ejToks(w).some(t=>M.has(t)&&!V.has(t)));if(!r.length||r.length===ws.length)return [];
