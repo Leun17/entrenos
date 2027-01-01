@@ -22,6 +22,9 @@ jobs:
           npm install
           echo "window.APP_VER=${{ github.run_number }};window.APP_NOMBRE='Beta $(cat VERSION | tr -d '[:space:]')';" > www/version.js
           echo "NOMBRE_VER=Beta $(cat VERSION | tr -d '[:space:]')" >> $GITHUB_ENV
+          # El lector de texto (etiquetas) va dentro de la app, no se descarga después: así funciona sin internet
+          G=node_modules/@pantrist/capacitor-plugin-ml-kit-text-recognition/android/build.gradle
+          sed -i 's#"com.google.android.gms:play-services-mlkit-text-recognition:[^"]*"#"com.google.mlkit:text-recognition:16.0.1"#' $G; grep -q "com.google.mlkit:text-recognition:16.0.1" $G
           npx cap add android
           sed -i "s/minSdkVersion = [0-9]*/minSdkVersion = 24/" android/variables.gradle
           sed -i "s/compileSdkVersion = [0-9]*/compileSdkVersion = 36/; s/targetSdkVersion = [0-9]*/targetSdkVersion = 36/" android/variables.gradle
@@ -43,8 +46,6 @@ jobs:
           EOF
           cat >> android/app/build.gradle <<'EOG'
           android { defaultConfig { applicationId "com.leun.repzo"; minSdkVersion 24 } }
-          // El lector de texto (etiquetas) va dentro de la app, no se descarga después: así funciona sin internet
-          configurations.all { resolutionStrategy.dependencySubstitution { substitute module('com.google.android.gms:play-services-mlkit-text-recognition') using module('com.google.mlkit:text-recognition:16.0.1') } }
           dependencies {
               implementation "androidx.credentials:credentials:1.3.0"
               implementation "androidx.credentials:credentials-play-services-auth:1.3.0"
