@@ -10,3 +10,6 @@ Los productos de www/productos-mx.js salen de Open Food Facts (https://openfoodf
 Ese archivo se comparte con la misma licencia. Lo genera herramientas/productos.py.
 
 Las recetas de www/recetario-nhlbi.js se adaptaron de «Platillos Latinos ¡Sabrosos y Saludables!» (NIH Publication No. 08-4049, National Heart, Lung, and Blood Institute), obra del gobierno federal de EUA y de dominio público: https://www.nhlbi.nih.gov/files/docs/public/heart/sp_recip.pdf
+
+Parte de los ejercicios y sus guías en www/ejercicios-extra.js y www/tecnica-extra.js salen de este conjunto de datos. Se tradujeron al español y se adaptaron para Repzo:
+Open Exercises Dataset (https://github.com/laurentwu/open-exercises-dataset) by Laurent Wu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
