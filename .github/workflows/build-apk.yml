@@ -87,6 +87,8 @@ jobs:
             ./gradlew bundleRelease
             cp app/build/outputs/bundle/release/app-release.aab ../Repzo-PlayStore.aab
             cp /tmp/version.js "$V"
+            # el APK directo es solo para celulares (ARM); el de Play lo reparte Google según el aparato
+            echo "android { defaultConfig { ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' } } }" >> app/build.gradle
             ./gradlew assembleRelease --stacktrace
             cp app/build/outputs/apk/release/app-release.apk ../Repzo.apk
             unzip -p ../Repzo-PlayStore.aab base/assets/public/version.js | grep -q TIENDA
