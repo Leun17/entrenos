@@ -31,6 +31,8 @@ jobs:
           sed -i "s/com.android.tools.build:gradle:[0-9.]*/com.android.tools.build:gradle:8.9.1/" android/build.gradle
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"$(cat VERSION | tr -d '[:space:]')\"/" android/app/build.gradle
           grep -n "Sdk\|versionCode\|versionName" android/variables.gradle android/app/build.gradle
+          # el lector de texto hace más grande el paquete: con la memoria normal no alcanza a empacarlo
+          sed -i '/^org.gradle.jvmargs/d' android/gradle.properties; echo "org.gradle.jvmargs=-Xmx4096m -XX:MaxMetaspaceSize=1g" >> android/gradle.properties
           cp -r android-extra/. android/
           python3 - <<'EOF'
           p='android/app/src/main/AndroidManifest.xml'
@@ -85,7 +87,7 @@ jobs:
             ./gradlew bundleRelease
             cp app/build/outputs/bundle/release/app-release.aab ../Repzo-PlayStore.aab
             cp /tmp/version.js "$V"
-            ./gradlew assembleRelease
+            ./gradlew assembleRelease --stacktrace
             cp app/build/outputs/apk/release/app-release.apk ../Repzo.apk
             unzip -p ../Repzo-PlayStore.aab base/assets/public/version.js | grep -q TIENDA
             ! unzip -p ../Repzo.apk assets/public/version.js | grep -q TIENDA
