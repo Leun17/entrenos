@@ -21,17 +21,35 @@ function verRecetaPlan(f,cm){const d=db.plan.dias.find(x=>x.f===f),it=d&&d.c[cm]
 /* otra semana: la anterior se puede recuperar */
 function planOtra(){const a=db.plan;generarPlan();if(a&&db.plan!==a){S.planD=null;render();deshacer('Semana nueva lista',()=>{db.plan=a;save();render()})}}
 
+// ---- armar la semana: las 4 comidas de cada día se eligen juntas, para que el total cuadre en calorías, proteína y grasa ----
+function generarPlan(){if(!db.perfil){aviso('Primero completa tu perfil para calcular tus calorías');go('perfil');return}
+  const m=metas(),rep=reparto(),usadas={},dias=[],lote=(db.onb||{}).cocina==='lote',variar=!lote&&((db.onb||{}).dejo||[]).includes('aburrido');
+  const rs=recetasPlan().map(r=>{const t=totRec(r),q=r.porciones||1;return t.kcal>0?{r,id:String(r.id),k:t.kcal/q,p:t.p/q,g:t.g/q}:null}).filter(Boolean),pc=cm=>(rep[cm]||25)/100;
+  const parte=(x,porc)=>({id:x.id,porc,k:x.k*porc,p:x.p*porc,g:x.g*porc,err:0});
+  for(let d=0;d<7;d++){const f=fstr(new Date(Date.now()+d*864e5));let K=0;
+    const C=COMIDAS.map(([cm])=>{const obj=m.kcal*pc(cm),oP=m.p*pc(cm),oG=m.g*pc(cm);K+=obj;
+      if(lote&&(cm==='Comida'||cm==='Cena')&&d%3&&dias[d-1].c[cm]){const it=dias[d-1].c[cm],x=rs.find(z=>z.id===it.id);if(x)return [parte(x,it.porc)]}
+      return rs.filter(x=>x.r.tipos.includes(TIPO_DE[cm])).map(x=>{const c=parte(x,Math.min(2.5,Math.max(.5,Math.round(obj/x.k*2)/2)));
+        c.err=1.8*Math.abs(c.k-obj)/obj+Math.max(0,(oP-c.p)/Math.max(oP,1))+.9*Math.max(0,c.p/Math.max(oP,1)-1.15)+.5*Math.max(0,c.g/Math.max(oG,1)-1.2)+(usadas[x.id]||0)*(variar?3:.6)+(lenta(x.r,f)?.5:0)+Math.random()*.35;return c}).sort((a,b)=>a.err-b.err).slice(0,12)}).map(L=>L.length?L:[null]);
+    let mejor=null,menor=Infinity;const [A1,B1,C1,D1]=C;
+    for(const a of A1)for(const b of B1)for(const c of C1)for(const e of D1){let k=0,p=0,g=0,err=0;const L=[a,b,c,e];for(const x of L)if(x){k+=x.k;p+=x.p;g+=x.g;err+=x.err}
+      if(!lote&&L.some((x,i)=>x&&L.findIndex(y=>y&&y.id===x.id)!==i))err+=2;
+      const t=.3*err+2.5*Math.abs(k-K)/K+2*Math.max(0,1-p/Math.max(m.p,1))+3*Math.max(0,g/Math.max(m.g,1)-1)+.6*Math.max(0,.7-g/Math.max(m.g,1));if(t<menor){menor=t;mejor=L}}
+    const dia={f,c:{}};COMIDAS.forEach(([cm],i)=>{const x=mejor&&mejor[i];if(x){usadas[x.id]=(usadas[x.id]||0)+1;dia.c[cm]={id:x.id,porc:x.porc}}});dias.push(dia)}
+  db.plan={creado:Date.now(),dias};save();SFX.pagina();vib([40,30,80]);render()}
+
 // ---- cambiar un platillo por otro de calorías parecidas ----
 function planOpciones(f,cm){const d=db.plan.dias.find(x=>x.f===f),y=d&&planPlato(d.c[cm]);if(!y)return [];const id=String(y.r.id),usos={},oP=db.perfil?metas().p*(reparto()[cm]||25)/100:y.p;/* proteína que toca en esa comida */
+  const mG=db.perfil?metas().g:0,otros=Object.entries(d.c).reduce((a,[c,it])=>{const x=c!==cm&&planPlato(it);return a+(x?x.g:0)},0);/* grasa de las demás comidas del día */
   db.plan.dias.filter(x=>x.f>=hoy()).forEach(x=>Object.values(x.c).forEach(it=>{usos[it.id]=(usos[it.id]||0)+1}));const hoyIds=new Set(Object.values(d.c).map(it=>String(it.id)));
   return recetasPlan().filter(r=>String(r.id)!==id&&!hoyIds.has(String(r.id))&&r.tipos.includes(TIPO_DE[cm])).map(r=>{const t=totRec(r),pk=t.kcal/(r.porciones||1);if(!(pk>0))return null;
-    const porc=Math.min(2.5,Math.max(.5,Math.round(y.kcal/pk*2)/2)),kcal=pk*porc,p=t.p/(r.porciones||1)*porc,dif=Math.abs(kcal-y.kcal)/y.kcal;
-    return {r,porc,kcal,p,dif,err:1.8*dif+Math.max(0,(oP-p)/Math.max(oP,1))+.9*Math.max(0,p/Math.max(oP,1)-1.15)+(usos[r.id]||0)*.6+(lenta(r,f)?.3:0)}}).filter(x=>x&&x.dif<=.2).sort((a,b)=>a.err-b.err)}
+    const porc=Math.min(2.5,Math.max(.5,Math.round(y.kcal/pk*2)/2)),kcal=pk*porc,p=t.p/(r.porciones||1)*porc,g=t.g/(r.porciones||1)*porc,dif=Math.abs(kcal-y.kcal)/y.kcal;
+    return {r,porc,kcal,p,g,dif,err:1.8*dif+(mG?2*Math.max(0,(otros+g)/mG-1.05):0)+Math.max(0,(oP-p)/Math.max(oP,1))+.9*Math.max(0,p/Math.max(oP,1)-1.15)+(usos[r.id]||0)*.6+(lenta(r,f)?.3:0)}}).filter(x=>x&&x.dif<=.2).sort((a,b)=>a.err-b.err)}
 const _pc={};
 function planCambiar(f,cm){Object.assign(_pc,{f,cm,n:0,L:planOpciones(f,cm)});planCambiaPinta();hap('tick')}
 function planCambiaPinta(){const {f,cm,n,L}=_pc,d=db.plan.dias.find(x=>x.f===f),y=d&&planPlato(d.c[cm]);if(!y)return;const v=L.slice(n,n+5);
   modal(`<h2 style="margin:0">Cambiar ${cm==='Snacks'?'snack':cm.toLowerCase()}</h2><div class="mut" style="font-size:14px;margin:4px 0 12px">${f===hoy()?'Solo hoy':'Solo el '+planNombre(f)}. Ahora: ${esc(y.r.n)}, ${Math.round(y.kcal)} kcal</div>
-  ${v.map((x,i)=>`<button class="plO" onclick="planPon(${n+i})">${planIco(x.r,40)}<span class="grow" style="min-width:0"><b>${esc(x.r.n)}</b><span class="mut">${Math.round(x.kcal)} kcal · ${Math.round(x.p)} g de proteína · ${planPorc(x.porc)}</span></span></button>`).join('')||'<div class="mut" style="padding:10px 0 16px">No hay otra receta con calorías parecidas para tus gustos.</div>'}
+  ${v.map((x,i)=>`<button class="plO" onclick="planPon(${n+i})">${planIco(x.r,40)}<span class="grow" style="min-width:0"><b>${esc(x.r.n)}</b><span class="mut">${Math.round(x.kcal)} kcal · ${Math.round(x.p)} g proteína · ${Math.round(x.g)} g grasa</span></span></button>`).join('')||'<div class="mut" style="padding:10px 0 16px">No hay otra receta con calorías parecidas para tus gustos.</div>'}
   ${L.length>5?`<button class="pill" style="width:100%;margin-top:12px" onclick="_pc.n=_pc.n+5<_pc.L.length?_pc.n+5:0;hap('tick');planCambiaPinta()">Ver otras</button>`:''}<button class="btn ghost" style="margin-top:10px" onclick="cerrar()">Cancelar</button>`)}
 function planPon(i){const {f,cm,L}=_pc,x=L[i],d=((db.plan||{}).dias||[]).find(z=>z.f===f);if(!x||!d)return cerrar();const a=d.c[cm];d.c[cm]={id:String(x.r.id),porc:x.porc};save();cerrar();render();hap('ok');
   deshacer('Platillo cambiado',()=>{const z=((db.plan||{}).dias||[]).find(q=>q.f===f);if(z){z.c[cm]=a;save();render()}})}

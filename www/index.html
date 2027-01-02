@@ -3029,18 +3029,6 @@ function contarCoach(){if(esPro())return true;const h=hoy();db.coachUso=db.coach
 
 // ===== Plan de comidas semanal =====
 function recetasPlan(todas){const rs=[...recetasCatalogo(),...db.recetas.map(r=>({...r,tipos:'DCNS',mia:true}))];if(todas)return rs;const ex=excluidos();return rs.filter(r=>r.mia||recetaPermitida(r,ex))}
-function generarPlan(){if(!db.perfil){aviso('Primero completa tu perfil para calcular tus calorías');go('perfil');return}
-  const m=metas(),rep=reparto(),rs=recetasPlan(),usadas={},dias=[],lote=(db.onb||{}).cocina==='lote',variar=!lote&&((db.onb||{}).dejo||[]).includes('aburrido');
-  for(let d=0;d<7;d++){const f=fstr(new Date(Date.now()+d*864e5)),dia={f,c:{}};
-    for(const [cm] of COMIDAS){const obj=m.kcal*(rep[cm]||25)/100,objP=m.p*(rep[cm]||25)/100,tipo=TIPO_DE[cm];
-      if(lote&&(cm==='Comida'||cm==='Cena')&&d%3&&dias[d-1].c[cm]){dia.c[cm]={...dias[d-1].c[cm]};continue}
-      const cand=rs.filter(r=>r.tipos.includes(tipo)).map(r=>{const t=totRec(r),pk=t.kcal/(r.porciones||1);if(!pk)return null;
-        const porc=Math.min(2.5,Math.max(0.5,Math.round(obj/pk*2)/2)),k=pk*porc,pp=t.p/(r.porciones||1)*porc;
-        const err=1.8*Math.abs(k-obj)/obj+Math.max(0,(objP-pp)/Math.max(objP,1))+.9*Math.max(0,pp/Math.max(objP,1)-1.15)+(usadas[r.id]||0)*(variar?3:.6)+(lenta(r,f)?.5:0);return {r,porc,k,err}}).filter(Boolean).sort((a,b)=>a.err-b.err);
-      const top=cand.slice(0,4),el=top[Math.floor(Math.random()*top.length)];if(!el)continue;
-      usadas[el.r.id]=(usadas[el.r.id]||0)+1;dia.c[cm]={id:String(el.r.id),porc:el.porc}}
-    dias.push(dia)}
-  db.plan={creado:Date.now(),dias};save();SFX.pagina();vib([40,30,80]);render()}
 function recetaPorId(id){return recetasPlan(true).find(r=>String(r.id)===String(id))}
 // vPlan y lo demás del plan: plan.js
 
