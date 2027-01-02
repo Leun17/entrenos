@@ -334,7 +334,7 @@ input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px}
 /* filas dentro de una tarjeta: líneas finas, no cajas dentro de cajas */
 .card .ex{background:none;border-radius:0;margin-top:0;padding:13px 0;border-bottom:1px solid var(--line)}
 .card .ex:last-of-type{border-bottom:0}
-.rutimg,.icoej{border:0;box-shadow:none}.icoej{background:var(--card2)}
+.animej{display:block;width:100%;max-width:400px;aspect-ratio:1;margin:4px auto 12px;border-radius:20px;background:#161820}.rutimg,.icoej{border:0;box-shadow:none}.icoej{background:var(--card2)}
 /* barra inferior fija al borde */
 .tabs{left:0;right:0;bottom:0;border:0;border-top:1px solid var(--line)!important;border-radius:0;padding:4px 8px calc(env(safe-area-inset-bottom) + 6px)}
 .tabs button{padding:8px 0 4px}.tabs button.on:not(.centro){color:var(--accT)}
@@ -387,7 +387,7 @@ html[data-tema=claro] .tabs button.on:not(.centro){color:var(--acc)}
   <button data-t="perfil" onclick="go('perfil')"><i id="tabAvatar"><svg class="ic"><use href="#i-perfil"/></svg></i>Perfil</button>
 </nav>
 <script src="version.js"></script>
-<script src="ejercicios.js"></script><script src="ejercicios-extra.js"></script><script src="tecnica.js"></script><script src="tecnica-extra.js"></script>
+<script src="ejercicios.js"></script><script src="ejercicios-extra.js"></script><script src="tecnica.js"></script><script src="tecnica-extra.js"></script><script src="animaciones.js"></script>
 <script src="cuerpo.js"></script>
 <script src="ejercicios-svg.js"></script>
 <script src="alimentos.js"></script><script src="medidas.js"></script><script src="micros.js"></script><script src="platillos.js"></script><script src="mexicanos.js"></script><script src="productos-mx.js"></script><script src="escaner.js"></script><script src="recetas-social.js"></script><script src="etiqueta.js"></script><script src="cantidad.js"></script><script src="plan.js"></script>
@@ -520,7 +520,7 @@ function vRutina(){
     const u=ultimo(e),d=hechoHoy(e),nh=db.registros.filter(x=>x.ej===e&&x.fecha===hoy()).length;
     const ms=S.edit?0:metaSeries(e),fue=cor&&!cor.s[e];
     o+=`<div class="ex ${d&&nh>=ms?'done':''}" ${fue?'style="opacity:.45"':''} ${S.edit?'':`onclick="go('ejercicio',{ej:${i}})"`}>
-      ${S.edit?`<button class="asa" aria-label="Mover ${esc(e)}: arrastra o toca" onpointerdown="tomarEj(event,${i})" onclick="moverMenu(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 8.5h14M5 15.5h14"/></svg></button>`:icoEj(e,48,d)}
+      ${S.edit?`<button class="asa" aria-label="Mover ${esc(e)}: arrastra o toca" onpointerdown="tomarEj(event,${i})" onclick="moverMenu(${i})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 8.5h14M5 15.5h14"/></svg></button>`:tecDe(e)&&!fue?`<div role="button" aria-label="Cómo se hace ${esc(e)}" onclick="event.stopPropagation();verTecnica(${i})">${icoEj(e,48,d)}</div>`:icoEj(e,48,d)}
       <div class="grow"><b>${esc(e)}</b><div class="mut" style="font-size:12px">${esc(subEj(e))}</div><div class="mut" style="font-size:12px;color:${d?'var(--okT)':'var(--mut)'}">${d?`✓ ${nh}${ms?' de '+ms:''} serie${(ms||nh)===1?'':'s'} hoy`:u?`Última vez: ${serTxt(u)}`:'Sin registros aún'}</div>${fue?'<div class="mut" style="font-size:12.5px;font-weight:600;margin-top:4px">Hoy no</div>':ms&&!d?`<div style="font-size:12.5px;font-weight:600;color:var(--accT);margin-top:4px">Hoy: ${ms} series</div>`:''}${!S.edit&&falta(e).length?`<div style="font-size:12.5px;font-weight:600;color:var(--goldT);margin-top:4px">Pide ${conY(falta(e))}</div>`:''}${(()=>{const Z=S.edit?[]:zonasDe(e);return Z.length?`<div style="font-size:12.5px;font-weight:600;color:var(--goldT);margin-top:4px">Carga ${conY(Z.map(z=>ZONAS[z][3]))}</div>`:''})()}${(()=>{const p=parejaDe(r,e),sg=r.ejercicios[i+1];return p?`<div class="supr"><svg class="ic"><use href="#i-enlace"/></svg> Superserie${S.edit?` · <button class="toca" onclick="separarEj(${esc(JSON.stringify(e))})">Separar</button>`:''}</div>`:S.edit&&sg&&!parejaDe(r,sg)?`<button class="supr toca" onclick="unirEj(${i})"><svg class="ic"><use href="#i-enlace"/></svg> Unir con el de abajo</button>`:''})()}</div>
       ${S.edit?`<button class="x" style="color:var(--warnT)" onclick="borrarEj(${i})">🗑</button>`:'<span class="mut">›</span>'}</div>`;
   });
@@ -769,7 +769,10 @@ function sugerir(q){
 }
 // ---- Cómo se hace: guías cortas de tecnica.js ----
 const tecDe=e=>typeof TEC!=='undefined'&&TEC[e]||null;
-function verTecnica(){const e=rut(S.rut).ejercicios[S.ej],t=tecDe(e);if(!t)return;modal(`<div style="text-align:center"><div style="display:flex;justify-content:center;margin:4px 0 10px">${icoEj(e,150)}</div><h2>${esc(e)}</h2><div class="mut">${esc(subEj(e))}</div></div>
+/* la animación va en bucle; con «menos movimiento» se queda quieta con su botón de reproducir, y si no carga vuelve el dibujo */
+const dibTec=e=>`<div style="display:flex;justify-content:center;margin:4px 0 10px">${icoEj(e,150)}</div>`;
+const animTec=e=>typeof ANIMA!=='undefined'&&ANIMA[e]?`<video class="animej" src="animaciones/${ANIMA[e]}.mp4" aria-label="Animación del recorrido" muted loop playsinline disablepictureinpicture ${matchMedia('(prefers-reduced-motion:reduce)').matches?'controls preload="metadata"':'autoplay'} onerror="this.outerHTML=dibTec(${esc(JSON.stringify(e))})"></video>`:dibTec(e);
+function verTecnica(i=S.ej){const e=rut(S.rut).ejercicios[i],t=tecDe(e);if(!t)return;modal(`<div style="text-align:center">${animTec(e)}<h2>${esc(e)}</h2><div class="mut">${esc(subEj(e))}</div></div>
   <div style="margin-top:10px">${t[1].map((x,i)=>`<div class="set"><div class="n" style="flex:none">${i+1}</div><div class="grow" style="font-size:15px;line-height:1.4">${esc(x)}</div></div>`).join('')}</div>
   <div style="background:var(--card2);border-radius:14px;padding:12px 14px;margin-top:10px"><b style="font-size:14px;color:var(--goldT)">Error común</b><div style="font-size:14px;line-height:1.4;margin-top:2px">${esc(t[2])}</div></div><button class="btn" style="margin-top:14px" onclick="cerrar()">Entendido</button>`)}
 // ---- Tengo poco tiempo: recorta solo el entreno de hoy; la rutina no cambia ----
