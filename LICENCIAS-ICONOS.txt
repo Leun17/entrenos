@@ -13,3 +13,5 @@ Las recetas de www/recetario-nhlbi.js se adaptaron de «Platillos Latinos ¡Sabr
 
 Parte de los ejercicios y sus guías en www/ejercicios-extra.js y www/tecnica-extra.js salen de este conjunto de datos. Se tradujeron al español y se adaptaron para Repzo:
 Open Exercises Dataset (https://github.com/laurentwu/open-exercises-dataset) by Laurent Wu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+Los iconos 3D de www/ejercicios-3d son dibujos propios de Repzo, hechos con Blender. El cuerpo sale de MakeHuman (http://www.makehumancommunity.org), con licencia de dominio público CC0 1.0.
