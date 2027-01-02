@@ -334,7 +334,7 @@ input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px}
 /* filas dentro de una tarjeta: líneas finas, no cajas dentro de cajas */
 .card .ex{background:none;border-radius:0;margin-top:0;padding:13px 0;border-bottom:1px solid var(--line)}
 .card .ex:last-of-type{border-bottom:0}
-.rutimg,.icoej{border:0;box-shadow:none}.icoej{background:var(--card2)}
+.rutimg,.icoej{border:0;box-shadow:none}.icoej{background:var(--card2)}.icoej>img{display:block;width:100%;height:100%;object-fit:contain}
 /* barra inferior fija al borde */
 .tabs{left:0;right:0;bottom:0;border:0;border-top:1px solid var(--line)!important;border-radius:0;padding:4px 8px calc(env(safe-area-inset-bottom) + 6px)}
 .tabs button{padding:8px 0 4px}.tabs button.on:not(.centro){color:var(--accT)}
@@ -389,7 +389,7 @@ html[data-tema=claro] .tabs button.on:not(.centro){color:var(--acc)}
 <script src="version.js"></script>
 <script src="ejercicios.js"></script><script src="ejercicios-extra.js"></script><script src="tecnica.js"></script><script src="tecnica-extra.js"></script>
 <script src="cuerpo.js"></script>
-<script src="ejercicios-svg.js"></script>
+<script src="ejercicios-svg.js"></script><script src="ejercicios-3d.js"></script>
 <script src="alimentos.js"></script><script src="medidas.js"></script><script src="micros.js"></script><script src="platillos.js"></script><script src="mexicanos.js"></script><script src="productos-mx.js"></script><script src="escaner.js"></script><script src="recetas-social.js"></script><script src="etiqueta.js"></script><script src="cantidad.js"></script><script src="plan.js"></script>
 <script src="recetario.js"></script><script src="recetario-extra.js"></script><script src="recetario-nhlbi.js"></script><script src="recetas-fotos.js"></script><script src="sonidos.js"></script><script src="comida-iconos.js"></script><script src="iconos-linea.js"></script>
 <script src="conocimiento.js"></script>
@@ -2026,7 +2026,16 @@ function icoMus(ej,sz,hecho){let s=_musIco[ej];if(!s){const c=catDe(ej);let m=mu
     const y1=ys.length?Math.min(...ys):0,y2=ys.length?Math.max(...ys):200,H=Math.max(104,y2-y1+36),y0=Math.max(-4,Math.min(204-H,(y1+y2)/2-H/2));
     s=_musIco[ej]=`<svg viewBox="${50-H/2} ${y0} ${H} ${H}" width="100%" height="100%" aria-hidden="true">${CUERPO[lado].map(([n,ps])=>ps.map(p=>`<polygon points="${p}" fill="${col(m[n]||0)}" stroke="var(--card2)" stroke-width=".8"/>`).join('')).join('')}</svg>`}
   return `<div class="icoej" style="width:${sz}px;height:${sz}px">${s}${hecho?'<span class="icok">✓</span>':''}</div>`}
-function icoEj(ej,sz=46,hecho=false){{const c=catDe(ej);if(c&&c.x&&!EJ_DIB[ej]&&typeof CUERPO!=='undefined')return icoMus(ej,sz,hecho)}const k=iconoDe(ej),sv=svgEj(k);return `<div class="icoej" style="width:${sz}px;height:${sz}px">${sv||`<img src="ejercicios-img/${k}.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`}${hecho?'<span class="icok">✓</span>':''}</div>`}
+/* iconos 3D: hay un solo dibujo con el músculo en morado; con otro tema se pinta del color del tema y se guarda ya pintado */
+const _ico3d={},colIco=()=>getComputedStyle(document.documentElement).getPropertyValue('--acc').trim().toLowerCase();
+function pinta3d(im){const h=colIco(),f=im.dataset.f,K=h+f;if(h==='#8b5cf6'||im.dataset.k===K||!/^#[0-9a-f]{6}$/.test(h)){im.style.opacity=1;return}
+  try{if(!_ico3d[K]){const c=document.createElement('canvas'),n=c.width=c.height=im.naturalWidth,x=c.getContext('2d',{willReadFrequently:true}),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),H=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));x.drawImage(im,0,0);const d=x.getImageData(0,0,n,n),a=d.data;
+    for(let p=0;p<a.length;p+=4){const g=a[p+1],b=a[p+2];if(!a[p+3]||b<a[p])continue;const mx=Math.max(a[p],g,b),k=cl(cl((b-g)/(mx+1)-.13)/.47);if(!k)continue;const w=cl(k*3.5),l=mx/246,e=Math.max(0,mx-211)*.5,m=mx*.84;
+      for(let z=0;z<3;z++)a[p+z]=(a[p+z]*(1-w)+m*(z===0?.95:z===1?.955:1)*w)*(1-k)+cl(H[z]*l+e,0,255)*k}
+    x.putImageData(d,0,0);_ico3d[K]=c.toDataURL('image/webp',.9)}
+    im.dataset.k=K;im.src=_ico3d[K]}catch(e){}im.style.opacity=1}
+function ico3d(f,sz,hecho){const h=colIco(),y=_ico3d[h+f];return `<div class="icoej" style="width:${sz}px;height:${sz}px"><img src="${y||`ejercicios-3d/${f}.webp`}" data-f="${f}" ${y?`data-k="${h+f}"`:h==='#8b5cf6'?'':'style="opacity:0" onload="pinta3d(this)"'} alt="" ${sz<100?'loading="lazy" decoding="async"':''}>${hecho?'<span class="icok">✓</span>':''}</div>`}
+function icoEj(ej,sz=46,hecho=false){if(typeof EJ3D!=='undefined'&&Object.hasOwn(EJ3D,ej))return ico3d(EJ3D[ej],sz,hecho);{const c=catDe(ej);if(c&&c.x&&!EJ_DIB[ej]&&typeof CUERPO!=='undefined')return icoMus(ej,sz,hecho)}const k=iconoDe(ej),sv=svgEj(k);return `<div class="icoej" style="width:${sz}px;height:${sz}px">${sv||`<img src="ejercicios-img/${k}.webp" alt="" style="display:block;width:100%;height:100%;object-fit:cover">`}${hecho?'<span class="icok">✓</span>':''}</div>`}
 const GR_ES={Pectoral:'Pecho','Serrato anterior':'Pecho',Deltoide:'Hombro','Deltoide lateral':'Hombro','Deltoide posterior':'Hombro','Dorsal ancho':'Espalda','Espalda media':'Espalda',Trapecio:'Trapecio','Erectores espinales':'Lumbar','Bíceps braquial':'Bíceps','Tríceps':'Tríceps','Cuádriceps':'Cuádriceps',Isquiotibiales:'Femoral','Glúteo mayor':'Glúteo','Glúteo medio y menor':'Glúteo',Aductores:'Aductor',Gastrocnemio:'Pantorrilla','Sóleo':'Pantorrilla','Tibial anterior':'Tibial','Recto abdominal':'Abdomen',Oblicuos:'Oblicuos'};
 function subEj(ej){const c=CAT.find(x=>x.n===ej);if(c)return (GR_ES[c.g]||c.g)+' · '+c.e.split('/')[0].trim();const m=Object.entries(musculosDe(ej)).sort((a,b)=>b[1]-a[1])[0];return m?m[0]:''}
 
